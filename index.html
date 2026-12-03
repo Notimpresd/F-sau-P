@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>♡ F sau Punct ♡</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Decor plutitor pastel -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="floater f1">♡</span>
+    <span class="floater f2">✦</span>
+    <span class="floater f3">✿</span>
+    <span class="floater f4">♡</span>
+    <span class="floater f5">✧</span>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="app-header">
+      <h1><span class="heart-beat">♡</span> F sau Punct <span class="heart-beat">♡</span></h1>
+    </header>
+
+    <!-- ECRAN INITIAL: DOAR TITLU + ALEGEREA NUMARULUI -->
+    <section id="setup-view" class="card setup-card">
+      <p class="setup-prompt">Alege numărul tău secret</p>
+
+      <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul tău secret din 4 cifre">
+        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+      </div>
+
+      <p id="secret-hint" class="live-hint">4 cifre diferite • fără 0 la început</p>
+
+      <div class="setup-actions">
+        <button id="btn-random" class="btn secondary" type="button">🎲 Aleator</button>
+        <button id="btn-join" class="btn primary" type="button" disabled>Confirmă ♡</button>
+      </div>
+    </section>
+
+    <!-- ECRAN JOC -->
+    <section id="game-view" class="hidden">
+      <div id="winner-banner" class="winner-banner hidden"></div>
+
+      <div class="card status-bar stagger-1">
+        <div class="secret-pill">
+          <span>Codul tău:</span>
+          <strong id="my-secret" class="secret-mask">••••</strong>
+          <button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button>
+        </div>
+        <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
+      </div>
+
+      <div class="card guess-card stagger-2" id="guess-card">
+        <div class="guess-top">
+          <span class="guess-label">Ghicește numărul colegului</span>
+          <button id="btn-reset" class="btn small secondary" type="button" title="Începe o rundă nouă">↻ Rundă nouă</button>
+        </div>
+
+        <div class="guess-controls">
+          <div id="guess-boxes" class="pin-group compact" role="group" aria-label="Încercarea ta din 4 cifre">
+            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+          </div>
+          <button id="btn-guess" class="btn primary" type="button" disabled>Trimite ♡</button>
+        </div>
+
+        <p id="guess-hint" class="live-hint"></p>
+      </div>
+
+      <!-- LEGENDA + ISTORIC -->
+      <div class="legend-bar stagger-3">
+        <span><strong class="tag-p">P</strong> = cifră pe poziția exactă</span>
+        <span><strong class="tag-f">F</strong> = cifră bună, alt loc</span>
+      </div>
+
+      <div class="history-grid stagger-3">
+        <div class="card">
+          <h3 class="history-title pink">✿ Încercările tale</h3>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
+            </thead>
+            <tbody id="my-history"></tbody>
+          </table>
+          <p id="my-empty" class="empty-note">Încă nu ai trimis niciun număr</p>
+        </div>
+
+        <div class="card">
+          <h3 class="history-title lavender">☆ Încercările colegului</h3>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
+            </thead>
+            <tbody id="opp-history"></tbody>
+          </table>
+          <p id="opp-empty" class="empty-note">Așteptăm mutările colegului</p>
+        </div>
+      </div>
+
+      <!-- BLOCNOTES INTERACTIV -->
+      <div class="card notepad stagger-4">
+        <div class="notepad-header">
+          <span>✎ Blocnotes cifre <em>(apasă pe cifre pentru a le marca)</em></span>
+          <button id="btn-clear-notes" class="btn small secondary" type="button">Curăță</button>
+        </div>
+        <div id="digit-pad" class="digit-pad"></div>
+        <div class="pos-row">
+          <span>Poziții sigure ♡</span>
+          <div class="pos-slots">
+            <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
+            <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
+            <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
+            <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
