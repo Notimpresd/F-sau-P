@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>♡ F sau Punct ♡</title>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <style>
@@ -42,7 +45,7 @@
       font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 10px 8px 132px;
+      padding: 10px 8px 134px;
       background-color: var(--bg-top);
       background-image:
         radial-gradient(var(--dot-color) 1.5px, transparent 1.5px),
@@ -298,12 +301,12 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 45;
-      background: rgba(255, 255, 255, 0.97);
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
       border-top: 2px solid var(--border-strong);
-      box-shadow: 0 -6px 22px rgba(244, 114, 182, 0.16);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 22px rgba(244, 114, 182, 0.18);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
     .mini-numpad {
@@ -548,7 +551,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 55;
+      z-index: 1005;
       overflow: hidden;
     }
 
@@ -639,7 +642,7 @@
     .pill-f { background: var(--peach-bg); color: var(--peach-text); border: 1px solid var(--peach-border); }
 
     @media (max-width: 420px) {
-      body { padding: 8px 6px 128px; }
+      body { padding: 8px 6px 130px; }
       .app-header { margin-bottom: 6px; }
       .app-header h1 { font-size: 1.2rem; }
       .card { margin-bottom: 6px; border-radius: 15px; }
@@ -674,7 +677,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 1010;
       background: rgba(74, 51, 77, 0.32);
       backdrop-filter: blur(5px);
       display: flex;
@@ -758,7 +761,7 @@
     .winner-banner h3 { font-size: 0.96rem; color: var(--pink-dark); margin-bottom: 8px; }
     .winner-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
-    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1002; overflow: hidden; }
     .confetti-piece { position: absolute; top: -20px; animation: confettiFall linear forwards; }
 
     .stagger-1 { animation: popScaleIn 0.3s var(--spring) 0.02s both; }
@@ -876,11 +879,6 @@
           <button id="btn-join" class="btn primary" type="button">Confirmă ♡</button>
         </div>
       </div>
-
-      <!-- TASTATURA FIXA JOS -->
-      <div class="docked-numpad-wrap">
-        <div id="secret-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
-      </div>
     </section>
 
     <!-- 3. ECRAN JOC COMPACT -->
@@ -959,13 +957,17 @@
           <p id="opp-empty" class="empty-note">—</p>
         </div>
       </div>
-
-      <!-- TASTATURA FIXA JOS MEREU -->
-      <div class="docked-numpad-wrap">
-        <div id="guess-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
-      </div>
     </section>
   </main>
+
+  <!-- TASTATURI FIXATE JOS LA MARGINEA ECRANULUI -->
+  <div id="secret-numpad-wrap" class="docked-numpad-wrap hidden">
+    <div id="secret-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
+  </div>
+
+  <div id="guess-numpad-wrap" class="docked-numpad-wrap hidden">
+    <div id="guess-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
+  </div>
 
   <script>
     (function () {
@@ -1017,6 +1019,8 @@
       const lobbyView = $("lobby-view");
       const setupView = $("setup-view");
       const gameView = $("game-view");
+      const secretNumpadWrap = $("secret-numpad-wrap");
+      const guessNumpadWrap = $("guess-numpad-wrap");
       const helpModal = $("help-modal");
       const btnGuess = $("btn-guess");
       const reactionPicker = $("reaction-picker");
@@ -1058,6 +1062,8 @@
         lobbyView.classList.toggle("hidden", name !== "lobby");
         setupView.classList.toggle("hidden", name !== "setup");
         gameView.classList.toggle("hidden", name !== "game");
+        if (secretNumpadWrap) secretNumpadWrap.classList.toggle("hidden", name !== "setup");
+        if (guessNumpadWrap) guessNumpadWrap.classList.toggle("hidden", name !== "game");
         if (reactionPicker) reactionPicker.classList.add("hidden");
       }
 
