@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>♡ F sau Punct ♡</title>
   <style>
     :root {
@@ -30,25 +30,25 @@
       --coral-bg: #ffe4e6;
       --coral-text: #e11d48;
       --coral-border: #fda4af;
-      --radius-lg: 24px;
+      --radius-lg: 22px;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --shadow-card: 0 12px 32px rgba(244, 114, 182, 0.13), 0 3px 8px rgba(167, 139, 250, 0.08);
+      --shadow-card: 0 10px 26px rgba(244, 114, 182, 0.12), 0 2px 6px rgba(167, 139, 250, 0.08);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 28px 14px 72px;
+      padding: 20px 12px 64px;
       background-color: var(--bg-top);
       background-image:
         radial-gradient(var(--dot-color) 1.5px, transparent 1.5px),
         linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       background-size: 22px 22px, 100% 100%;
       overflow-x: hidden;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .container { max-width: 680px; margin: 0 auto; }
@@ -56,15 +56,15 @@
 
     .app-header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       animation: fadeSlideDown 0.5s var(--spring) both;
     }
 
     .app-header h1 {
-      font-size: 2.1rem;
+      font-size: 1.85rem;
       font-weight: 800;
       color: var(--pink-dark);
-      text-shadow: 0 2px 0 #ffffff, 0 6px 16px rgba(255, 107, 157, 0.22);
+      text-shadow: 0 2px 0 #ffffff, 0 5px 14px rgba(255, 107, 157, 0.22);
     }
 
     .heart-beat { display: inline-block; animation: heartPulse 2.4s ease-in-out infinite; }
@@ -73,8 +73,8 @@
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      margin-bottom: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-card);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
@@ -82,8 +82,8 @@
     /* Lobby Sali */
     .lobby-card {
       max-width: 440px;
-      margin: 14px auto 0;
-      padding: 22px 20px;
+      margin: 10px auto 0;
+      padding: 20px 18px;
       animation: popScaleIn 0.42s var(--spring) both;
     }
 
@@ -95,7 +95,7 @@
       border: 1.5px solid var(--border-strong);
       border-radius: 16px;
       padding: 8px 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .name-bar label {
@@ -119,68 +119,47 @@
       outline: none;
     }
 
-    .name-bar input:focus {
-      border-color: var(--pink);
-    }
+    .name-bar input:focus { border-color: var(--pink); }
 
     .lobby-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .lobby-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .lobby-title { font-size: 1rem; font-weight: 800; color: var(--text); }
 
-    .room-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .room-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
 
     .room-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 16px;
       background: var(--surface-soft);
       border: 2px solid var(--border);
       transition: transform 0.15s var(--spring), border-color 0.15s;
     }
 
-    .room-item.open {
-      background: #ffffff;
-      border-color: var(--mint-border);
-    }
-
+    .room-item.open { background: #ffffff; border-color: var(--mint-border); }
     .room-item.open:hover { transform: translateY(-2px); }
 
     .room-info { display: flex; flex-direction: column; gap: 3px; }
-    .room-name { font-weight: 800; font-size: 0.98rem; color: var(--text); }
-    .room-host { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-    .room-meta { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; }
+    .room-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+    .room-meta { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; }
 
-    .room-pill {
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
+    .room-pill { padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
     .room-pill.open { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
     .room-pill.full { background: var(--lavender-soft); color: #6d4ec4; border: 1px solid #d8cbfa; }
 
     .lobby-empty {
       text-align: center;
-      padding: 18px 10px;
+      padding: 16px 10px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       border: 1.5px dashed var(--border);
       border-radius: 16px;
@@ -191,8 +170,8 @@
     /* Ecran alegere numar */
     .setup-card {
       max-width: 400px;
-      margin: 20px auto 0;
-      padding: 22px 22px 26px;
+      margin: 12px auto 0;
+      padding: 20px 18px 22px;
       text-align: center;
       animation: popScaleIn 0.4s var(--spring) both;
     }
@@ -201,30 +180,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .room-tag {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--pink-dark);
       background: var(--pink-soft);
-      padding: 4px 12px;
+      padding: 3px 11px;
       border-radius: 999px;
     }
 
     .setup-actions {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    .quick-api-box, .server-mini {
-      display: flex;
-      gap: 6px;
-      margin-top: 14px;
-    }
+    .quick-api-box, .server-mini { display: flex; gap: 6px; margin-top: 12px; }
 
     .quick-api-box input, .server-mini input {
       flex: 1;
@@ -238,39 +213,41 @@
       outline: none;
     }
 
-    .pin-group { display: flex; justify-content: center; gap: 12px; }
-    .pin-group.compact { gap: 9px; }
+    /* Casute PIN */
+    .pin-group { display: flex; justify-content: center; gap: 10px; }
+    .pin-group.compact { gap: 8px; }
 
     .pin-box {
       font-family: inherit;
-      width: 58px;
-      height: 66px;
-      border-radius: 18px;
+      width: 54px;
+      height: 60px;
+      border-radius: 16px;
       border: 2.5px solid var(--border);
       background: var(--surface-soft);
       color: var(--pink-dark);
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 800;
       text-align: center;
       outline: none;
-      box-shadow: 0 4px 0 var(--border);
+      box-shadow: 0 3px 0 var(--border);
       transition: transform 0.16s var(--spring), border-color 0.18s, box-shadow 0.18s, background 0.18s;
     }
 
     .pin-group.compact .pin-box {
-      width: 48px;
-      height: 54px;
-      font-size: 1.45rem;
-      border-radius: 15px;
+      width: 44px;
+      height: 48px;
+      font-size: 1.38rem;
+      border-radius: 14px;
     }
 
     .pin-box::placeholder { color: #ddb8d4; }
 
-    .pin-box:focus {
+    .pin-box:focus,
+    .pin-box.active-slot {
       background: #ffffff;
       border-color: var(--pink);
-      transform: translateY(-3px) scale(1.04);
-      box-shadow: 0 6px 0 var(--pink), 0 0 0 5px rgba(255, 107, 157, 0.16);
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 5px 0 var(--pink), 0 0 0 4px rgba(255, 107, 157, 0.16);
     }
 
     .pin-box.filled { background: #ffffff; border-color: var(--border-strong); }
@@ -279,35 +256,81 @@
     .pin-box.error-box {
       background: var(--coral-bg);
       border-color: var(--coral-border);
-      box-shadow: 0 4px 0 var(--coral-border);
+      box-shadow: 0 3px 0 var(--coral-border);
       color: var(--coral-text);
     }
 
     .pin-box.valid-box {
       border-color: var(--mint-border);
-      box-shadow: 0 4px 0 var(--mint-border);
+      box-shadow: 0 3px 0 var(--mint-border);
     }
 
     .pin-box:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
     .pin-group.shake { animation: shakeHorizontal 0.35s ease; }
 
     .live-hint {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--coral-text);
-      margin-top: 10px;
-      min-height: 1.2em;
+      margin-top: 8px;
+      min-height: 1.15em;
       text-align: center;
     }
-
     .live-hint.soft { color: var(--muted); }
 
+    /* Tastatura numerica kawaii integrata */
+    .mini-numpad {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      max-width: 340px;
+      margin: 10px auto 2px;
+    }
+
+    .numpad-key {
+      font-family: inherit;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      transition: transform 0.1s, background 0.12s;
+      user-select: none;
+    }
+
+    .numpad-key:active {
+      transform: translateY(2px);
+      background: var(--pink-soft);
+      border-color: var(--pink);
+    }
+
+    .numpad-key.key-del {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+      box-shadow: 0 2px 0 var(--coral-border);
+      color: var(--coral-text);
+      font-size: 0.95rem;
+    }
+
+    .numpad-key.key-kb {
+      background: var(--lavender-soft);
+      border-color: #d8cbfa;
+      box-shadow: 0 2px 0 #d8cbfa;
+      color: var(--lavender);
+      font-size: 0.88rem;
+    }
+
+    /* Butoane */
     .btn {
       font-family: inherit;
       border: none;
       border-radius: 999px;
-      padding: 11px 22px;
-      font-size: 0.96rem;
+      padding: 10px 20px;
+      font-size: 0.94rem;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.15s var(--spring), box-shadow 0.15s ease, opacity 0.15s;
@@ -320,7 +343,7 @@
     .btn.primary {
       background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
       color: #ffffff;
-      box-shadow: 0 4px 0 #d93b72, 0 8px 18px rgba(255, 92, 147, 0.25);
+      box-shadow: 0 4px 0 #d93b72, 0 6px 14px rgba(255, 92, 147, 0.25);
     }
 
     .btn.secondary {
@@ -330,19 +353,19 @@
       box-shadow: 0 3px 0 var(--border);
     }
 
-    .btn.small { padding: 5px 13px; font-size: 0.82rem; }
+    .btn.small { padding: 5px 12px; font-size: 0.8rem; }
 
     .btn-icon {
       background: var(--pink-soft);
       border: 1.5px solid var(--border);
       border-radius: 999px;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: var(--pink-dark);
       font-weight: 800;
       transition: transform 0.18s var(--spring);
@@ -355,32 +378,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 18px;
+      gap: 8px;
+      padding: 10px 14px;
       background: linear-gradient(135deg, #ffffff 0%, #fff7fb 50%, #f7f3ff 100%);
     }
 
     .sb-side {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       min-width: 0;
     }
 
-    .sb-side.right {
-      justify-content: flex-end;
-      text-align: right;
-    }
+    .sb-side.right { justify-content: flex-end; text-align: right; }
 
     .sb-name {
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
     .sb-name.pink { color: var(--pink-dark); }
     .sb-name.lavender { color: var(--lavender); }
 
@@ -388,45 +407,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 34px;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 12px;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 10px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
     }
+    .sb-points.pink { background: var(--pink-soft); color: var(--pink-dark); border: 1.5px solid var(--border-strong); }
+    .sb-points.lavender { background: var(--lavender-soft); color: var(--lavender); border: 1.5px solid #d8cbfa; }
 
-    .sb-points.pink {
-      background: var(--pink-soft);
-      color: var(--pink-dark);
-      border: 1.5px solid var(--border-strong);
-    }
-
-    .sb-points.lavender {
-      background: var(--lavender-soft);
-      color: var(--lavender);
-      border: 1.5px solid #d8cbfa;
-    }
-
-    .sb-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.2;
-    }
-
-    .sb-vs {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 1px;
-    }
-
-    .sb-draws {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .sb-center { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+    .sb-vs { font-size: 0.72rem; font-weight: 800; color: var(--muted); letter-spacing: 1px; }
+    .sb-draws { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
 
     /* Status bar */
     .status-bar {
@@ -434,22 +427,22 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 11px 16px;
+      gap: 6px;
+      padding: 10px 12px;
     }
 
-    .secret-pill, .status-actions { display: flex; align-items: center; gap: 6px; }
+    .secret-pill, .status-actions { display: flex; align-items: center; gap: 5px; }
 
     .secret-mask {
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       color: var(--pink-dark);
       background: var(--pink-soft);
-      padding: 4px 11px;
-      border-radius: 12px;
-      font-size: 0.95rem;
+      padding: 3px 9px;
+      border-radius: 10px;
+      font-size: 0.9rem;
     }
 
-    .badge { padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
 
     .badge.turn {
       background: var(--mint-bg);
@@ -464,10 +457,10 @@
       border: 1.5px solid #d8cbfa;
     }
 
-    .guess-card { padding-bottom: 10px; }
+    .guess-card { padding: 14px 12px 10px; }
     .guess-card.active-turn {
       border-color: var(--mint-border);
-      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.14), 0 3px 8px rgba(244, 114, 182, 0.08);
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.14), 0 2px 6px rgba(244, 114, 182, 0.08);
     }
 
     .guess-controls {
@@ -475,48 +468,94 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* DOUA COLOANE INCLUSIV PE TELEFON */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 560px) { .history-grid { grid-template-columns: 1fr; } }
-
-    .history-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 8px; text-align: center; }
+    .history-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .history-title.pink { color: var(--pink-dark); }
     .history-title.lavender { color: var(--lavender); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-    th, td { padding: 8px 6px; border-bottom: 1.5px dashed var(--border); text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 7px 4px; border-bottom: 1.5px dashed var(--border); text-align: center; }
     tbody tr:last-child td { border-bottom: none; }
     tbody tr.new-row { animation: rowSlideIn 0.35s var(--spring) both; }
-    th { color: var(--muted); font-weight: 800; font-size: 0.76rem; text-transform: uppercase; }
+    th { color: var(--muted); font-weight: 800; font-size: 0.74rem; text-transform: uppercase; }
 
-    .empty-note { text-align: center; color: #cbb5ce; font-size: 0.9rem; font-weight: 700; padding: 10px 0 2px; }
+    .empty-note { text-align: center; color: #cbb5ce; font-size: 0.88rem; font-weight: 700; padding: 8px 0 2px; }
 
     .pill-p, .pill-f {
       display: inline-block;
-      min-width: 36px;
-      padding: 2px 8px;
+      min-width: 34px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .pill-p { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
     .pill-f { background: var(--peach-bg); color: var(--peach-text); border: 1px solid var(--peach-border); }
 
+    /* Optimizari ecrane inguste (telefon) */
+    @media (max-width: 560px) {
+      body { padding: 12px 8px 56px; }
+      .app-header { margin-bottom: 10px; }
+      .app-header h1 { font-size: 1.5rem; }
+      .card { padding: 12px 10px; margin-bottom: 9px; border-radius: 18px; }
+
+      .history-grid { gap: 8px; }
+      .history-grid .card { padding: 10px 6px; border-radius: 16px; }
+      .history-title { font-size: 0.85rem; margin-bottom: 4px; }
+
+      table { font-size: 0.84rem; }
+      th, td { padding: 5px 2px; }
+      th { font-size: 0.68rem; }
+      th:first-child, td:first-child { width: 18px; font-size: 0.72rem; color: var(--muted); }
+
+      .pill-p, .pill-f {
+        min-width: 27px;
+        padding: 1px 5px;
+        font-size: 0.74rem;
+      }
+
+      .pin-group.compact { gap: 6px; }
+      .pin-group.compact .pin-box {
+        width: 40px;
+        height: 44px;
+        font-size: 1.3rem;
+        border-radius: 12px;
+      }
+      #btn-guess { padding: 9px 14px; font-size: 0.86rem; }
+
+      .help-fab { width: 40px; height: 40px; font-size: 1.15rem; bottom: 12px; right: 12px; }
+    }
+
     .help-fab {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 18px;
+      right: 18px;
       z-index: 40;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 2.5px solid #ffffff;
       background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(255, 92, 147, 0.35);
@@ -542,13 +581,13 @@
       background: #ffffff;
       border: 2.5px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 20px 45px rgba(74, 51, 77, 0.22);
       animation: popScaleIn 0.3s var(--spring) both;
     }
 
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-header h2 { font-size: 1.15rem; font-weight: 800; color: var(--pink-dark); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h2 { font-size: 1.12rem; font-weight: 800; color: var(--pink-dark); }
 
     .btn-close {
       background: var(--pink-soft);
@@ -561,22 +600,22 @@
       cursor: pointer;
     }
 
-    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem; font-weight: 700; }
+    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; font-weight: 700; }
     .rules-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .modal-divider { height: 1.5px; border-top: 1.5px dashed var(--border); margin: 14px 0; }
+    .modal-divider { height: 1.5px; border-top: 1.5px dashed var(--border); margin: 12px 0; }
 
-    .notepad-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; }
-    .digit-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 12px; }
+    .notepad-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 800; margin-bottom: 8px; }
+    .digit-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 10px; }
 
     .digit-btn {
       font-family: inherit;
-      height: 38px;
+      height: 36px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       cursor: pointer;
       box-shadow: 0 2px 0 var(--border);
     }
@@ -587,8 +626,8 @@
     .pos-slots { display: flex; justify-content: center; gap: 8px; }
     .pos-box {
       font-family: inherit;
-      width: 42px;
-      height: 40px;
+      width: 40px;
+      height: 38px;
       text-align: center;
       font-weight: 800;
       border-radius: 12px;
@@ -602,13 +641,13 @@
       background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 100%);
       border: 2.5px solid var(--pink);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 16px;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-card);
       animation: popScaleIn 0.4s var(--spring) both;
     }
-    .winner-banner h3 { font-size: 1.08rem; color: var(--pink-dark); margin-bottom: 12px; }
+    .winner-banner h3 { font-size: 1.04rem; color: var(--pink-dark); margin-bottom: 10px; }
     .winner-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
     .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
@@ -708,11 +747,13 @@
       </div>
 
       <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul tău secret din 4 cifre">
-        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-        <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
+        <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
       </div>
+
+      <div id="secret-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
 
       <p id="secret-hint" class="live-hint"></p>
 
@@ -754,7 +795,7 @@
         <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
 
         <div class="status-actions">
-          <button id="btn-rematch" class="btn small secondary" type="button" title="Rundă nouă în aceeași sală">↻ Rundă nouă</button>
+          <button id="btn-rematch" class="btn small secondary" type="button" title="Rundă nouă în aceeași sală">↻ Rundă</button>
           <button id="btn-leave" class="btn-icon" type="button" title="Ieși la lista de săli">✕</button>
         </div>
       </div>
@@ -762,16 +803,19 @@
       <div class="card guess-card stagger-2" id="guess-card">
         <div class="guess-controls">
           <div id="guess-boxes" class="pin-group compact" role="group" aria-label="Încercarea ta din 4 cifre">
-            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
+            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
           </div>
           <button id="btn-guess" class="btn primary" type="button">Trimite ♡</button>
         </div>
+
+        <div id="guess-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
         <p id="guess-hint" class="live-hint"></p>
       </div>
 
+      <!-- DOUA COLOANE SIDE-BY-SIDE INCLUSIV PE TELEFON -->
       <div class="history-grid stagger-3">
         <div class="card">
           <h3 id="my-history-title" class="history-title pink">✿ Tu</h3>
@@ -930,15 +974,24 @@
         closeHelp();
       });
 
-      function createPinController(containerId, hintId, onSubmit) {
+      function createPinController(containerId, numpadId, hintId, onSubmit) {
         const group = $(containerId);
+        const numpad = $(numpadId);
         const hintEl = $(hintId);
         const boxes = Array.from(group.querySelectorAll(".pin-box"));
+        let activeIdx = 0;
+        let nativeKeyboardEnabled = false;
+        let isDisabled = false;
 
         function setHint(text, isSoft = false) {
           if (!hintEl) return;
           hintEl.textContent = text;
           hintEl.classList.toggle("soft", isSoft);
+        }
+
+        function setActiveSlot(idx) {
+          activeIdx = Math.max(0, Math.min(3, idx));
+          boxes.forEach((b, i) => b.classList.toggle("active-slot", !isDisabled && i === activeIdx));
         }
 
         function getValue() { return boxes.map((b) => b.value).join(""); }
@@ -989,6 +1042,35 @@
           return true;
         }
 
+        function inputDigitAtActive(digit) {
+          if (isDisabled) return;
+          const box = boxes[activeIdx];
+          box.value = digit;
+          box.classList.remove("pop");
+          void box.offsetWidth;
+          box.classList.add("pop");
+          validate(false);
+          if (activeIdx < 3) {
+            setActiveSlot(activeIdx + 1);
+          } else {
+            setActiveSlot(3);
+          }
+        }
+
+        function handleBackspace() {
+          if (isDisabled) return;
+          if (boxes[activeIdx].value) {
+            boxes[activeIdx].value = "";
+            validate(false);
+            setActiveSlot(activeIdx);
+          } else if (activeIdx > 0) {
+            const prev = activeIdx - 1;
+            boxes[prev].value = "";
+            validate(false);
+            setActiveSlot(prev);
+          }
+        }
+
         function setValue(code, animate = true) {
           boxes.forEach((b, i) => {
             b.value = code[i] || "";
@@ -998,6 +1080,7 @@
               b.classList.add("pop");
             }
           });
+          setActiveSlot(code.length >= 4 ? 3 : code.length);
           validate(false);
         }
 
@@ -1006,6 +1089,7 @@
             b.value = "";
             b.classList.remove("filled", "error-box", "valid-box", "pop");
           });
+          setActiveSlot(0);
           setHint("");
         }
 
@@ -1016,14 +1100,61 @@
           group.classList.add("shake");
         }
 
-        function setDisabled(disabled) { boxes.forEach((b) => (b.disabled = disabled)); }
+        function setDisabled(disabled) {
+          isDisabled = disabled;
+          boxes.forEach((b) => (b.disabled = disabled));
+          if (numpad) {
+            numpad.querySelectorAll("button").forEach((btn) => (btn.disabled = disabled));
+          }
+          setActiveSlot(activeIdx);
+        }
 
         function focusFirst() {
-          const empty = boxes.find((b) => !b.value) || boxes[0];
-          if (empty) empty.focus();
+          const emptyIdx = boxes.findIndex((b) => !b.value);
+          const target = emptyIdx === -1 ? 0 : emptyIdx;
+          setActiveSlot(target);
+          if (nativeKeyboardEnabled) boxes[target].focus();
+        }
+
+        // Construiește tastatura numerică integrată (1-9, 0, ⌫, ⌨️)
+        if (numpad) {
+          const layout = ["1", "2", "3", "4", "5", "⌫", "6", "7", "8", "9", "0", "⌨️"];
+          layout.forEach((key) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "numpad-key" + (key === "⌫" ? " key-del" : key === "⌨️" ? " key-kb" : "");
+            btn.textContent = key;
+            if (key === "⌨️") {
+              btn.title = "Comută tastatura telefonului";
+              btn.addEventListener("click", () => {
+                nativeKeyboardEnabled = !nativeKeyboardEnabled;
+                boxes.forEach((b) => b.setAttribute("inputmode", nativeKeyboardEnabled ? "numeric" : "none"));
+                if (nativeKeyboardEnabled) {
+                  boxes[activeIdx].focus();
+                } else {
+                  boxes[activeIdx].blur();
+                }
+              });
+            } else if (key === "⌫") {
+              btn.addEventListener("click", handleBackspace);
+            } else {
+              btn.addEventListener("click", () => inputDigitAtActive(key));
+            }
+            numpad.appendChild(btn);
+          });
         }
 
         boxes.forEach((box, idx) => {
+          box.addEventListener("click", () => {
+            setActiveSlot(idx);
+            if (nativeKeyboardEnabled) box.select();
+          });
+
+          box.addEventListener("focus", () => {
+            setActiveSlot(idx);
+            if (nativeKeyboardEnabled) box.select();
+          });
+
           box.addEventListener("input", () => {
             const digits = box.value.replace(/\D/g, "");
             if (!digits) {
@@ -1036,7 +1167,9 @@
               for (let i = 0; i < 4 && i < digits.length; i++) {
                 boxes[i].value = digits[i];
               }
-              boxes[Math.min(digits.length, 3)].focus();
+              const next = Math.min(digits.length, 3);
+              setActiveSlot(next);
+              boxes[next].focus();
               validate(false);
               return;
             }
@@ -1047,32 +1180,36 @@
             box.classList.add("pop");
 
             validate(false);
-            if (idx < 3) boxes[idx + 1].focus();
+            if (idx < 3) {
+              setActiveSlot(idx + 1);
+              boxes[idx + 1].focus();
+            }
           });
 
           box.addEventListener("keydown", (e) => {
-            if (e.key === "Backspace" && !box.value && idx > 0) {
-              boxes[idx - 1].value = "";
-              boxes[idx - 1].focus();
-              validate(false);
+            if (e.key === "Backspace") {
+              e.preventDefault();
+              handleBackspace();
+              if (nativeKeyboardEnabled) boxes[activeIdx].focus();
             } else if (e.key === "ArrowLeft" && idx > 0) {
+              setActiveSlot(idx - 1);
               boxes[idx - 1].focus();
             } else if (e.key === "ArrowRight" && idx < 3) {
+              setActiveSlot(idx + 1);
               boxes[idx + 1].focus();
             } else if (e.key === "Enter") {
               if (validate(true)) onSubmit();
               else triggerShake();
             }
           });
-
-          box.addEventListener("focus", () => box.select());
         });
 
+        setActiveSlot(0);
         return { getValue, setValue, clear, validate, triggerShake, setDisabled, focusFirst };
       }
 
-      const secretPin = createPinController("secret-boxes", "secret-hint", () => confirmSecret());
-      const guessPin = createPinController("guess-boxes", "guess-hint", () => sendGuess());
+      const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", () => confirmSecret());
+      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", () => sendGuess());
 
       // Blocnotes 0-9
       const digitPad = $("digit-pad");
@@ -1405,7 +1542,6 @@
             return;
           }
 
-          // Dacă s-a dat rematch de către coleg, trecem automat la alegerea noului cod secret
           if (st.needs_secret) {
             clearNotes();
             clearMatchUI();
@@ -1423,7 +1559,6 @@
           const roundNum = st.round || 1;
           $("game-room-label").textContent = `${st.label || st.room} • R${roundNum}`;
 
-          // Actualizare Scoreboard & Nume
           const myDisplayName = st.me.name || getEffectiveName();
           $("sb-my-name").textContent = myDisplayName;
           $("sb-my-wins").textContent = String(st.me.wins ?? 0);
@@ -1507,7 +1642,6 @@
             winnerShown = false;
             banner.classList.add("hidden");
 
-            // Căsuțele rămân mereu active ca să poți pregăti guess-ul!
             guessPin.setDisabled(false);
 
             if (!st.opponent) {
