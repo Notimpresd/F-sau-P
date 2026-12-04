@@ -555,6 +555,9 @@
       function safeSet(storage, k, v) {
         try { storage.setItem(k, v); } catch (_) { memStore[k] = v; }
       }
+      function safeRemove(storage, k) {
+        try { storage.removeItem(k); } catch (_) { delete memStore[k]; }
+      }
 
       const urlParams = new URLSearchParams(window.location.search);
       let apiBase = (urlParams.get("api") || safeGet(localStorage, "fsp_api_base") || "")
@@ -821,6 +824,21 @@
         document.querySelectorAll(".pos-box").forEach((inp) => (inp.value = ""));
       }
 
+      function clearMatchUI() {
+        prevMyCount = 0;
+        prevOppCount = 0;
+        prevTurn = false;
+        winnerShown = false;
+        $("my-history").innerHTML = "";
+        $("opp-history").innerHTML = "";
+        $("my-empty").classList.remove("hidden");
+        $("opp-empty").classList.remove("hidden");
+        const banner = $("winner-banner");
+        banner.innerHTML = "";
+        banner.classList.add("hidden");
+        $("guess-card").classList.remove("active-turn");
+      }
+
       function generateRandomCode() {
         const first = "123456789"[Math.floor(Math.random() * 9)];
         const rest = "0123456789".split("").filter((c) => c !== first);
@@ -936,7 +954,11 @@
             return;
           }
 
+          clearMatchUI();
+          guessPin.clear();
           mySecret = secret;
+          secretVisible = false;
+          $("my-secret").textContent = "••••";
           safeSet(sessionStorage, secretKey, secret);
           setupView.classList.add("hidden");
           gameView.classList.remove("hidden");
@@ -988,15 +1010,13 @@
       function returnToSetup() {
         stopPolling();
         clearNotes();
+        clearMatchUI();
         secretPin.clear();
         guessPin.clear();
+        mySecret = "";
+        safeRemove(sessionStorage, secretKey);
         secretVisible = false;
-        prevMyCount = 0;
-        prevOppCount = 0;
-        prevTurn = false;
-        winnerShown = false;
         $("my-secret").textContent = "••••";
-        $("winner-banner").classList.add("hidden");
         gameView.classList.add("hidden");
         setupView.classList.remove("hidden");
         secretPin.focusFirst();
@@ -1006,12 +1026,19 @@
         const tbody = $(tbodyId);
         const emptyEl = $(emptyId);
         emptyEl.classList.toggle("hidden", rows.length > 0);
+
+        if (rows.length === 0) {
+          tbody.innerHTML = "";
+          return;
+        }
+
         if (rows.length === prevCount) return;
+        const startAnimIdx = rows.length < prevCount ? 0 : prevCount;
 
         tbody.innerHTML = rows
           .map(
             (item, i) => `
-            <tr class="${i >= prevCount ? "new-row" : ""}">
+            <tr class="${i >= startAnimIdx ? "new-row" : ""}">
               <td>${i + 1}</td>
               <td><strong>${item.guess}</strong></td>
               <td><span class="pill-p">${item.p}P</span></td>
