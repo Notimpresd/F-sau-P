@@ -19,6 +19,7 @@
       --pink: #ff6b9d;
       --pink-dark: #e64980;
       --pink-soft: #ffe4ef;
+      --lavender: #7c5dfa;
       --lavender-soft: #f1ebff;
       --mint-bg: #dcfce7;
       --mint-text: #15803d;
@@ -55,7 +56,7 @@
 
     .app-header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       animation: fadeSlideDown 0.5s var(--spring) both;
     }
 
@@ -78,12 +79,131 @@
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
+    /* Lobby Sali */
+    .lobby-card {
+      max-width: 440px;
+      margin: 18px auto 0;
+      padding: 24px 20px;
+      animation: popScaleIn 0.42s var(--spring) both;
+    }
+
+    .lobby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .lobby-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .room-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      transition: transform 0.15s var(--spring), border-color 0.15s;
+    }
+
+    .room-item.open {
+      background: #ffffff;
+      border-color: var(--mint-border);
+    }
+
+    .room-item.open:hover {
+      transform: translateY(-2px);
+    }
+
+    .room-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .room-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .room-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .room-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .room-pill.open {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      border: 1px solid var(--mint-border);
+    }
+
+    .room-pill.full {
+      background: var(--lavender-soft);
+      color: #6d4ec4;
+      border: 1px solid #d8cbfa;
+    }
+
+    .lobby-empty {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1.5px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Ecran alegere numar */
     .setup-card {
       max-width: 400px;
-      margin: 34px auto 0;
-      padding: 32px 22px 26px;
+      margin: 24px auto 0;
+      padding: 24px 22px 26px;
       text-align: center;
-      animation: popScaleIn 0.45s var(--spring) both;
+      animation: popScaleIn 0.4s var(--spring) both;
+    }
+
+    .setup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .room-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      background: var(--pink-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
     }
 
     .setup-actions {
@@ -201,7 +321,7 @@
       box-shadow: 0 3px 0 var(--border);
     }
 
-    .btn.small { padding: 5px 12px; font-size: 0.8rem; }
+    .btn.small { padding: 5px 13px; font-size: 0.82rem; }
 
     .btn-icon {
       background: var(--pink-soft);
@@ -275,7 +395,7 @@
 
     .history-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 8px; text-align: center; }
     .history-title.pink { color: var(--pink-dark); }
-    .history-title.lavender { color: #7c5dfa; }
+    .history-title.lavender { color: var(--lavender); }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
     th, td { padding: 8px 6px; border-bottom: 1.5px dashed var(--border); text-align: center; }
@@ -466,7 +586,33 @@
       <h1><span class="heart-beat">♡</span> F sau Punct <span class="heart-beat">♡</span></h1>
     </header>
 
-    <section id="setup-view" class="card setup-card">
+    <!-- 1. LOBBY: LISTA SALI ACTIVE -->
+    <section id="lobby-view" class="card lobby-card">
+      <div class="lobby-top">
+        <span class="lobby-title">✿ Săli active</span>
+        <button id="btn-refresh-rooms" class="btn small secondary" type="button" title="Reîmprospătează lista">↻</button>
+      </div>
+
+      <div id="room-list" class="room-list">
+        <div class="lobby-empty">Se caută săli active...</div>
+      </div>
+
+      <button id="btn-new-room" class="btn primary btn-full" type="button">+ Creează sală nouă ♡</button>
+
+      <div id="quick-api-box" class="quick-api-box hidden">
+        <input id="quick-api-input" type="url" placeholder="Lipește URL-ul HTTPS al serverului" />
+        <button id="btn-quick-api" class="btn small secondary" type="button">OK</button>
+      </div>
+      <p id="lobby-hint" class="live-hint"></p>
+    </section>
+
+    <!-- 2. ALEGEREA CODULUI SECRET -->
+    <section id="setup-view" class="card setup-card hidden">
+      <div class="setup-top">
+        <button id="btn-back-lobby" class="btn small secondary" type="button">← Săli</button>
+        <span id="setup-room-tag" class="room-tag">Sală nouă</span>
+      </div>
+
       <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul tău secret din 4 cifre">
         <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
         <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
@@ -480,18 +626,15 @@
         <button id="btn-random" class="btn secondary" type="button" title="Generează cod aleator">🎲</button>
         <button id="btn-join" class="btn primary" type="button">Confirmă ♡</button>
       </div>
-
-      <div id="quick-api-box" class="quick-api-box hidden">
-        <input id="quick-api-input" type="url" placeholder="Lipește URL-ul HTTPS din server.py" />
-        <button id="btn-quick-api" class="btn small secondary" type="button">OK</button>
-      </div>
     </section>
 
+    <!-- 3. ECRAN JOC -->
     <section id="game-view" class="hidden">
       <div id="winner-banner" class="winner-banner hidden"></div>
 
       <div class="card status-bar stagger-1">
         <div class="secret-pill">
+          <span id="game-room-label" class="room-tag">Sala</span>
           <strong id="my-secret" class="secret-mask">••••</strong>
           <button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button>
         </div>
@@ -499,8 +642,7 @@
         <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
 
         <div class="status-actions">
-          <button id="btn-copy-link" class="btn small secondary" type="button" title="Copiază linkul pentru coleg">🔗 Invită</button>
-          <button id="btn-reset" class="btn-icon" type="button" title="Rundă nouă">↻</button>
+          <button id="btn-reset" class="btn small secondary" type="button" title="Închide sala și revino la listă">↻ Alt joc</button>
         </div>
       </div>
 
@@ -545,6 +687,10 @@
 
   <script>
     (function () {
+      // OPȚIONAL: Pune aici linkul HTTPS al serverului Python (ex: "https://f-sau-punct.onrender.com")
+      // Dacă îl completezi aici, nimeni nu mai trebuie să lipească niciun URL în pagină!
+      const DEFAULT_API_BASE = "";
+
       const $ = (id) => document.getElementById(id);
       const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
 
@@ -559,42 +705,29 @@
         try { storage.removeItem(k); } catch (_) { delete memStore[k]; }
       }
 
-      const urlParams = new URLSearchParams(window.location.search);
-      let apiBase = (urlParams.get("api") || safeGet(localStorage, "fsp_api_base") || "")
+      let apiBase = (DEFAULT_API_BASE || safeGet(localStorage, "fsp_api_base") || "")
         .trim()
         .replace(/\/+$/, "");
 
-      if (urlParams.get("api")) {
-        safeSet(localStorage, "fsp_api_base", apiBase);
-      }
-
-      let roomId = urlParams.get("room");
-      if (!roomId) {
-        roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
-        try {
-          const nextUrl = new URL(window.location.href);
-          nextUrl.searchParams.set("room", roomId);
-          window.history.replaceState(null, "", nextUrl.toString());
-        } catch (_) {}
-      }
-
-      const pidKey = `fsp_pid_${roomId}`;
-      const secretKey = `fsp_secret_${roomId}`;
-
-      let playerId = safeGet(sessionStorage, pidKey);
+      let playerId = safeGet(sessionStorage, "fsp_pid");
       if (!playerId) {
         playerId = "p_" + Math.random().toString(36).slice(2, 10);
-        safeSet(sessionStorage, pidKey, playerId);
+        safeSet(sessionStorage, "fsp_pid", playerId);
       }
 
-      let mySecret = safeGet(sessionStorage, secretKey) || "";
+      let activeRoomId = safeGet(sessionStorage, "fsp_room") || "";
+      let targetRoomId = null; // null = creează sală nouă, string = intră într-o sală existentă
+      let targetRoomLabel = "Sală nouă";
+      let mySecret = safeGet(sessionStorage, "fsp_secret") || "";
       let secretVisible = false;
       let prevMyCount = 0;
       let prevOppCount = 0;
       let prevTurn = false;
       let winnerShown = false;
-      let pollTimer = null;
+      let gamePollTimer = null;
+      let lobbyPollTimer = null;
 
+      const lobbyView = $("lobby-view");
       const setupView = $("setup-view");
       const gameView = $("game-view");
       const helpModal = $("help-modal");
@@ -603,7 +736,6 @@
       const manualApiInput = $("manual-api-input");
       const btnJoin = $("btn-join");
       const btnGuess = $("btn-guess");
-      const btnCopyLink = $("btn-copy-link");
 
       function isValidApiUrl(url) {
         return /^https?:\/\/[^/\s]+/i.test(url);
@@ -617,20 +749,31 @@
 
       function setApiBase(newUrl) {
         apiBase = (newUrl || "").trim().replace(/\/+$/, "");
-        if (apiBase) {
-          safeSet(localStorage, "fsp_api_base", apiBase);
-          try {
-            const nextUrl = new URL(window.location.href);
-            nextUrl.searchParams.set("api", apiBase);
-            nextUrl.searchParams.set("room", roomId);
-            window.history.replaceState(null, "", nextUrl.toString());
-          } catch (_) {}
-        }
+        if (apiBase) safeSet(localStorage, "fsp_api_base", apiBase);
         syncApiInputs();
+        fetchRooms();
       }
 
       syncApiInputs();
 
+      function showScreen(name) {
+        lobbyView.classList.toggle("hidden", name !== "lobby");
+        setupView.classList.toggle("hidden", name !== "setup");
+        gameView.classList.toggle("hidden", name !== "game");
+
+        if (name === "lobby") {
+          stopGamePolling();
+          startLobbyPolling();
+        } else if (name === "setup") {
+          stopLobbyPolling();
+          stopGamePolling();
+        } else {
+          stopLobbyPolling();
+          startGamePolling();
+        }
+      }
+
+      // Popup "?"
       function openHelp() {
         if (manualApiInput) manualApiInput.value = apiBase;
         if (helpModal) helpModal.classList.remove("hidden");
@@ -651,8 +794,7 @@
 
       on("btn-quick-api", "click", () => {
         if (quickApiInput) setApiBase(quickApiInput.value);
-        const hint = $("secret-hint");
-        if (hint) hint.textContent = "";
+        $("lobby-hint").textContent = "";
       });
 
       on("btn-save-api", "click", () => {
@@ -796,9 +938,10 @@
         return { getValue, setValue, clear, validate, triggerShake, setDisabled, focusFirst };
       }
 
-      const secretPin = createPinController("secret-boxes", "secret-hint", () => joinGame());
+      const secretPin = createPinController("secret-boxes", "secret-hint", () => confirmSecret());
       const guessPin = createPinController("guess-boxes", "guess-hint", () => sendGuess());
 
+      // Blocnotes 0-9
       const digitPad = $("digit-pad");
       if (digitPad) {
         for (let d = 0; d <= 9; d++) {
@@ -867,35 +1010,19 @@
         setTimeout(() => (layer.innerHTML = ""), 4500);
       }
 
-      function getInviteUrl() {
-        const invite = new URL(window.location.href);
-        if (apiBase) invite.searchParams.set("api", apiBase);
-        invite.searchParams.set("room", roomId);
-        return invite.toString();
-      }
-
-      async function copyInviteLink() {
-        const inviteUrl = getInviteUrl();
-        try {
-          await navigator.clipboard.writeText(inviteUrl);
-          btnCopyLink.textContent = "✓ Copiat!";
-          setTimeout(() => (btnCopyLink.textContent = "🔗 Invită"), 1600);
-        } catch (_) {
-          window.prompt("Copiază linkul pentru coleg:", inviteUrl);
+      function openSetupFor(roomIdOrNull, label) {
+        if (!isValidApiUrl(apiBase)) {
+          if (quickApiBox) quickApiBox.classList.remove("hidden");
+          $("lobby-hint").textContent = "Lipește mai jos URL-ul HTTPS al serverului și apasă OK.";
+          return;
         }
-      }
-
-      function startPolling() {
-        if (pollTimer) return;
-        pollState();
-        pollTimer = setInterval(pollState, 850);
-      }
-
-      function stopPolling() {
-        if (pollTimer) {
-          clearInterval(pollTimer);
-          pollTimer = null;
-        }
+        $("lobby-hint").textContent = "";
+        targetRoomId = roomIdOrNull;
+        targetRoomLabel = label || "Sală nouă";
+        $("setup-room-tag").textContent = targetRoomLabel;
+        secretPin.clear();
+        showScreen("setup");
+        secretPin.focusFirst();
       }
 
       async function postJsonWithTimeout(endpoint, bodyObj, timeoutMs = 12000) {
@@ -917,35 +1044,82 @@
         }
       }
 
-      async function joinGame() {
+      async function fetchRooms() {
+        const listEl = $("room-list");
+        if (!isValidApiUrl(apiBase)) {
+          listEl.innerHTML = `<div class="lobby-empty">Configurează linkul serverului mai jos pentru a vedea sălile.</div>`;
+          return;
+        }
+
+        try {
+          const res = await fetch(`${apiBase}/api/rooms`);
+          const data = await res.json();
+          const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+
+          if (rooms.length === 0) {
+            listEl.innerHTML = `<div class="lobby-empty">Nicio sală activă momentan.<br/>Apasă butonul de mai jos ca să creezi una!</div>`;
+            return;
+          }
+
+          listEl.innerHTML = "";
+          rooms.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "room-item" + (r.has_space ? " open" : "");
+
+            const info = document.createElement("div");
+            info.className = "room-info";
+
+            const nameEl = document.createElement("div");
+            nameEl.className = "room-name";
+            nameEl.textContent = r.label || r.room;
+
+            const metaEl = document.createElement("div");
+            metaEl.className = "room-meta";
+
+            const pill = document.createElement("span");
+            pill.className = "room-pill " + (r.has_space ? "open" : "full");
+            pill.textContent = r.has_space
+              ? `${r.players}/2 • Loc liber`
+              : `${r.players}/2 • ${r.status === "finished" ? "Terminat" : "În joc"}`;
+
+            metaEl.appendChild(pill);
+            info.append(nameEl, metaEl);
+
+            const joinBtn = document.createElement("button");
+            joinBtn.type = "button";
+            joinBtn.className = "btn small " + (r.has_space ? "primary" : "secondary");
+            joinBtn.textContent = r.has_space ? "Intră ♡" : "Plină";
+            joinBtn.disabled = !r.has_space;
+            if (r.has_space) {
+              joinBtn.addEventListener("click", () => openSetupFor(r.room, r.label || r.room));
+            }
+
+            row.append(info, joinBtn);
+            listEl.appendChild(row);
+          });
+        } catch (_) {
+          listEl.innerHTML = `<div class="lobby-empty">Se conectează la server...</div>`;
+        }
+      }
+
+      async function confirmSecret() {
         if (!secretPin.validate(true)) {
           secretPin.triggerShake();
           return;
         }
 
-        if (!isValidApiUrl(apiBase)) {
-          if (quickApiBox) quickApiBox.classList.remove("hidden");
-          secretPin.triggerShake("Lipește mai jos URL-ul HTTPS din server.py și apasă OK.");
-          return;
-        }
-
-        if (window.location.protocol === "https:" && apiBase.startsWith("http://")) {
-          secretPin.triggerShake("Folosește URL-ul HTTPS generat de server.py.");
-          return;
-        }
-
         const secret = secretPin.getValue();
         btnJoin.disabled = true;
-        btnJoin.textContent = "Se conectează...";
+        btnJoin.textContent = "Se intră...";
+
+        const isCreating = targetRoomId === null;
+        const endpoint = isCreating ? "/api/create" : "/api/join";
+        const payload = isCreating
+          ? { player_id: playerId, name: "Jucător", secret }
+          : { room: targetRoomId, player_id: playerId, name: "Jucător", secret };
 
         try {
-          const { res, data } = await postJsonWithTimeout("/api/join", {
-            room: roomId,
-            player_id: playerId,
-            name: "Jucător",
-            secret,
-          });
-
+          const { res, data } = await postJsonWithTimeout(endpoint, payload);
           btnJoin.disabled = false;
           btnJoin.textContent = "Confirmă ♡";
 
@@ -956,13 +1130,16 @@
 
           clearMatchUI();
           guessPin.clear();
+          activeRoomId = data.room;
           mySecret = secret;
           secretVisible = false;
           $("my-secret").textContent = "••••";
-          safeSet(sessionStorage, secretKey, secret);
-          setupView.classList.add("hidden");
-          gameView.classList.remove("hidden");
-          startPolling();
+          $("game-room-label").textContent = data.label || activeRoomId;
+
+          safeSet(sessionStorage, "fsp_room", activeRoomId);
+          safeSet(sessionStorage, "fsp_secret", secret);
+
+          showScreen("game");
         } catch (err) {
           btnJoin.disabled = false;
           btnJoin.textContent = "Confirmă ♡";
@@ -981,7 +1158,7 @@
 
         try {
           const { res, data } = await postJsonWithTimeout("/api/guess", {
-            room: roomId,
+            room: activeRoomId,
             player_id: playerId,
             guess,
           });
@@ -993,33 +1170,38 @@
           }
 
           guessPin.clear();
-          pollState();
+          pollGameState();
         } catch (_) {
           btnGuess.disabled = false;
           guessPin.triggerShake("Eroare de conexiune.");
         }
       }
 
-      async function resetGame() {
-        try {
-          await postJsonWithTimeout("/api/reset", { room: roomId }, 5000);
-        } catch (_) {}
-        returnToSetup();
+      async function resetAndLeaveRoom() {
+        const rid = activeRoomId;
+        returnToLobby();
+        if (rid && isValidApiUrl(apiBase)) {
+          try {
+            await postJsonWithTimeout("/api/reset", { room: rid }, 5000);
+          } catch (_) {}
+        }
+        fetchRooms();
       }
 
-      function returnToSetup() {
-        stopPolling();
+      function returnToLobby() {
+        stopGamePolling();
         clearNotes();
         clearMatchUI();
         secretPin.clear();
         guessPin.clear();
+        activeRoomId = "";
+        targetRoomId = null;
         mySecret = "";
-        safeRemove(sessionStorage, secretKey);
         secretVisible = false;
+        safeRemove(sessionStorage, "fsp_room");
+        safeRemove(sessionStorage, "fsp_secret");
         $("my-secret").textContent = "••••";
-        gameView.classList.add("hidden");
-        setupView.classList.remove("hidden");
-        secretPin.focusFirst();
+        showScreen("lobby");
       }
 
       function renderHistory(tbodyId, emptyId, rows, prevCount) {
@@ -1048,20 +1230,19 @@
           .join("");
       }
 
-      async function pollState() {
-        if (!isValidApiUrl(apiBase)) return;
+      async function pollGameState() {
+        if (!activeRoomId || !isValidApiUrl(apiBase)) return;
         try {
-          const query = `room=${encodeURIComponent(roomId)}&player_id=${encodeURIComponent(playerId)}`;
+          const query = `room=${encodeURIComponent(activeRoomId)}&player_id=${encodeURIComponent(playerId)}`;
           const res = await fetch(`${apiBase}/api/state?${query}`);
           const st = await res.json();
 
           if (!st.joined) {
-            if (!gameView.classList.contains("hidden")) returnToSetup();
+            returnToLobby();
             return;
           }
 
-          setupView.classList.add("hidden");
-          gameView.classList.remove("hidden");
+          if (st.label) $("game-room-label").textContent = st.label;
 
           renderHistory("my-history", "my-empty", st.me.guesses, prevMyCount);
           prevMyCount = st.me.guesses.length;
@@ -1103,8 +1284,8 @@
 
               const replayBtn = document.createElement("button");
               replayBtn.className = "btn primary";
-              replayBtn.textContent = "Joacă din nou ♡";
-              replayBtn.addEventListener("click", resetGame);
+              replayBtn.textContent = "Înapoi la săli ♡";
+              replayBtn.addEventListener("click", resetAndLeaveRoom);
 
               banner.innerHTML = "";
               banner.append(heading, replayBtn);
@@ -1141,21 +1322,50 @@
         } catch (_) {}
       }
 
+      function startLobbyPolling() {
+        if (lobbyPollTimer) return;
+        fetchRooms();
+        lobbyPollTimer = setInterval(fetchRooms, 1500);
+      }
+
+      function stopLobbyPolling() {
+        if (lobbyPollTimer) {
+          clearInterval(lobbyPollTimer);
+          lobbyPollTimer = null;
+        }
+      }
+
+      function startGamePolling() {
+        if (gamePollTimer) return;
+        pollGameState();
+        gamePollTimer = setInterval(pollGameState, 850);
+      }
+
+      function stopGamePolling() {
+        if (gamePollTimer) {
+          clearInterval(gamePollTimer);
+          gamePollTimer = null;
+        }
+      }
+
+      on("btn-new-room", "click", () => openSetupFor(null, "Sală nouă"));
+      on("btn-refresh-rooms", "click", fetchRooms);
+      on("btn-back-lobby", "click", () => showScreen("lobby"));
       on("btn-random", "click", generateRandomCode);
-      on("btn-join", "click", joinGame);
+      on("btn-join", "click", confirmSecret);
       on("btn-guess", "click", sendGuess);
-      on("btn-reset", "click", resetGame);
+      on("btn-reset", "click", resetAndLeaveRoom);
       on("btn-clear-notes", "click", clearNotes);
-      on("btn-copy-link", "click", copyInviteLink);
 
       on("btn-toggle-secret", "click", () => {
         secretVisible = !secretVisible;
         $("my-secret").textContent = secretVisible ? mySecret : "••••";
       });
 
-      secretPin.focusFirst();
-      if (mySecret && isValidApiUrl(apiBase)) {
-        startPolling();
+      if (activeRoomId && mySecret && isValidApiUrl(apiBase)) {
+        showScreen("game");
+      } else {
+        showScreen("lobby");
       }
     })();
   </script>
