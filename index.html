@@ -45,7 +45,7 @@
       font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 10px 8px 134px;
+      padding: 10px 8px 168px;
       background-color: var(--bg-top);
       background-image:
         radial-gradient(var(--dot-color) 1.5px, transparent 1.5px),
@@ -193,8 +193,8 @@
     /* Ecran alegere numar */
     .setup-card {
       max-width: 380px;
-      margin: 12px auto 0;
-      padding: 16px 14px 18px;
+      margin: 14px auto 0;
+      padding: 16px 14px 14px;
       text-align: center;
       animation: popScaleIn 0.35s var(--spring) both;
     }
@@ -210,7 +210,7 @@
       font-size: 0.9rem;
       font-weight: 800;
       color: var(--pink-dark);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .room-tag {
@@ -223,16 +223,9 @@
       white-space: nowrap;
     }
 
-    .setup-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
     /* Casute PIN */
     .pin-group { display: flex; justify-content: center; gap: 8px; }
-    .pin-group.compact { gap: 6px; }
+    .pin-group.compact { gap: 8px; }
 
     .pin-box {
       font-family: inherit;
@@ -251,10 +244,10 @@
     }
 
     .pin-group.compact .pin-box {
-      width: 40px;
-      height: 44px;
-      font-size: 1.32rem;
-      border-radius: 12px;
+      width: 44px;
+      height: 46px;
+      font-size: 1.38rem;
+      border-radius: 13px;
     }
 
     .pin-box::placeholder { color: #ddb8d4; }
@@ -295,7 +288,7 @@
     }
     .live-hint.soft { color: var(--muted); }
 
-    /* TASTATURA FIXATA JOS MEREU */
+    /* TASTATURA + BUTON CONFIRMA FIXATE JOS MEREU */
     .docked-numpad-wrap {
       position: fixed;
       left: 0;
@@ -306,25 +299,25 @@
       backdrop-filter: blur(10px);
       border-top: 2px solid var(--border-strong);
       box-shadow: 0 -6px 22px rgba(244, 114, 182, 0.18);
-      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 7px 10px calc(9px + env(safe-area-inset-bottom, 0px));
     }
 
     .mini-numpad {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      gap: 5px;
       max-width: 500px;
       margin: 0 auto;
     }
 
     .numpad-key {
       font-family: inherit;
-      height: 46px;
-      border-radius: 13px;
+      height: 40px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 2px 0 var(--border);
@@ -349,7 +342,7 @@
       border-color: var(--coral-border);
       box-shadow: 0 2px 0 var(--coral-border);
       color: var(--coral-text);
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
 
     .numpad-key.key-kb {
@@ -357,7 +350,26 @@
       border-color: #d8cbfa;
       box-shadow: 0 2px 0 #d8cbfa;
       color: var(--lavender);
+      font-size: 0.9rem;
+    }
+
+    .docked-actions {
+      display: flex;
+      gap: 8px;
+      max-width: 500px;
+      margin: 7px auto 0;
+    }
+
+    .docked-actions .btn {
+      height: 41px;
       font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .docked-actions .btn.primary {
+      flex: 1;
     }
 
     /* Butoane */
@@ -374,7 +386,7 @@
       touch-action: manipulation;
     }
 
-    .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.01); }
     .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
     .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
@@ -557,7 +569,7 @@
 
     .reaction-toast {
       position: absolute;
-      bottom: 132px;
+      bottom: 168px;
       transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
@@ -594,8 +606,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: nowrap;
-      gap: 8px;
     }
 
     /* DOUA COLOANE SIDE-BY-SIDE COMPACTE */
@@ -642,17 +652,17 @@
     .pill-f { background: var(--peach-bg); color: var(--peach-text); border: 1px solid var(--peach-border); }
 
     @media (max-width: 420px) {
-      body { padding: 8px 6px 130px; }
+      body { padding: 8px 6px 164px; }
       .app-header { margin-bottom: 6px; }
       .app-header h1 { font-size: 1.2rem; }
       .card { margin-bottom: 6px; border-radius: 15px; }
       .sb-name { max-width: 62px; font-size: 0.78rem; }
-      .pin-group.compact .pin-box { width: 38px; height: 42px; font-size: 1.25rem; }
-      #btn-guess { padding: 9px 12px; font-size: 0.84rem; }
-      .numpad-key { height: 44px; font-size: 1.1rem; }
+      .pin-group.compact .pin-box { width: 42px; height: 44px; font-size: 1.3rem; }
+      .numpad-key { height: 39px; font-size: 1.06rem; }
+      .docked-actions .btn { height: 40px; font-size: 0.92rem; }
     }
 
-    /* Buton "?" sus dreapta (nu incurca tastatura de jos) */
+    /* Buton "?" sus dreapta */
     .help-fab {
       position: fixed;
       top: 8px;
@@ -873,11 +883,6 @@
         </div>
 
         <p id="secret-hint" class="live-hint"></p>
-
-        <div class="setup-actions">
-          <button id="btn-random" class="btn secondary" type="button" title="Generează cod aleator">🎲</button>
-          <button id="btn-join" class="btn primary" type="button">Confirmă ♡</button>
-        </div>
       </div>
     </section>
 
@@ -928,7 +933,6 @@
             <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
             <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
           </div>
-          <button id="btn-guess" class="btn primary" type="button">Trimite ♡</button>
         </div>
         <p id="guess-hint" class="live-hint"></p>
       </div>
@@ -960,13 +964,21 @@
     </section>
   </main>
 
-  <!-- TASTATURI FIXATE JOS LA MARGINEA ECRANULUI -->
+  <!-- TASTATURA + BUTON CONFIRMA JOS (SETUP) -->
   <div id="secret-numpad-wrap" class="docked-numpad-wrap hidden">
     <div id="secret-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
+    <div class="docked-actions">
+      <button id="btn-random" class="btn secondary" type="button" title="Generează cod aleator">🎲 Aleator</button>
+      <button id="btn-join" class="btn primary" type="button">Confirmă ♡</button>
+    </div>
   </div>
 
+  <!-- TASTATURA + BUTON TRIMITE JOS (JOC) -->
   <div id="guess-numpad-wrap" class="docked-numpad-wrap hidden">
     <div id="guess-numpad" class="mini-numpad" aria-label="Tastatură cifre"></div>
+    <div class="docked-actions">
+      <button id="btn-guess" class="btn primary" type="button">Trimite ♡</button>
+    </div>
   </div>
 
   <script>
