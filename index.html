@@ -4,16 +4,426 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>♡ F sau Punct ♡</title>
-  <link rel="stylesheet" href="style.css?v=2" />
-  <script src="app.js?v=2" defer></script>
+  <style>
+    :root {
+      --bg-top: #fff5f8;
+      --bg-mid: #fdf4ff;
+      --bg-bot: #f0f9ff;
+      --dot-color: rgba(244, 114, 182, 0.14);
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-soft: #fff9fb;
+      --border: #f8cfe0;
+      --border-strong: #f3a6c8;
+      --text: #4a334d;
+      --muted: #8f7293;
+      --pink: #ff6b9d;
+      --pink-dark: #e64980;
+      --pink-soft: #ffe4ef;
+      --lavender-soft: #f1ebff;
+      --mint-bg: #dcfce7;
+      --mint-text: #15803d;
+      --mint-border: #86efac;
+      --peach-bg: #fef3c7;
+      --peach-text: #b45309;
+      --peach-border: #fcd34d;
+      --coral-bg: #ffe4e6;
+      --coral-text: #e11d48;
+      --coral-border: #fda4af;
+      --radius-lg: 24px;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --shadow-card: 0 12px 32px rgba(244, 114, 182, 0.13), 0 3px 8px rgba(167, 139, 250, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 14px 72px;
+      background-color: var(--bg-top);
+      background-image:
+        radial-gradient(var(--dot-color) 1.5px, transparent 1.5px),
+        linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-size: 22px 22px, 100% 100%;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 24px;
+      animation: fadeSlideDown 0.5s var(--spring) both;
+    }
+
+    .app-header h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      text-shadow: 0 2px 0 #ffffff, 0 6px 16px rgba(255, 107, 157, 0.22);
+    }
+
+    .heart-beat { display: inline-block; animation: heartPulse 2.4s ease-in-out infinite; }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .setup-card {
+      max-width: 400px;
+      margin: 34px auto 0;
+      padding: 32px 22px 26px;
+      text-align: center;
+      animation: popScaleIn 0.45s var(--spring) both;
+    }
+
+    .setup-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .quick-api-box, .server-mini {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .quick-api-box input, .server-mini input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      outline: none;
+    }
+
+    .pin-group { display: flex; justify-content: center; gap: 12px; }
+    .pin-group.compact { gap: 9px; }
+
+    .pin-box {
+      font-family: inherit;
+      width: 58px;
+      height: 66px;
+      border-radius: 18px;
+      border: 2.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--pink-dark);
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.16s var(--spring), border-color 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+
+    .pin-group.compact .pin-box {
+      width: 48px;
+      height: 54px;
+      font-size: 1.45rem;
+      border-radius: 15px;
+    }
+
+    .pin-box::placeholder { color: #ddb8d4; }
+
+    .pin-box:focus {
+      background: #ffffff;
+      border-color: var(--pink);
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 6px 0 var(--pink), 0 0 0 5px rgba(255, 107, 157, 0.16);
+    }
+
+    .pin-box.filled { background: #ffffff; border-color: var(--border-strong); }
+    .pin-box.pop { animation: digitPop 0.25s var(--spring); }
+
+    .pin-box.error-box {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+      box-shadow: 0 4px 0 var(--coral-border);
+      color: var(--coral-text);
+    }
+
+    .pin-box.valid-box {
+      border-color: var(--mint-border);
+      box-shadow: 0 4px 0 var(--mint-border);
+    }
+
+    .pin-box:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .pin-group.shake { animation: shakeHorizontal 0.35s ease; }
+
+    .live-hint {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--coral-text);
+      margin-top: 10px;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring), box-shadow 0.15s ease, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #d93b72, 0 8px 18px rgba(255, 92, 147, 0.25);
+    }
+
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .btn.small { padding: 5px 12px; font-size: 0.8rem; }
+
+    .btn-icon {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--pink-dark);
+      font-weight: 800;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .btn-icon:hover { transform: scale(1.1); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+    }
+
+    .secret-pill, .status-actions { display: flex; align-items: center; gap: 6px; }
+
+    .secret-mask {
+      letter-spacing: 3px;
+      color: var(--pink-dark);
+      background: var(--pink-soft);
+      padding: 4px 11px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+
+    .badge.turn {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      border: 1.5px solid var(--mint-border);
+      animation: softPulse 1.8s ease-in-out infinite;
+    }
+
+    .badge.wait {
+      background: var(--lavender-soft);
+      color: #6d4ec4;
+      border: 1.5px solid #d8cbfa;
+    }
+
+    .guess-card { padding-bottom: 10px; }
+    .guess-card.active-turn {
+      border-color: var(--mint-border);
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.14), 0 3px 8px rgba(244, 114, 182, 0.08);
+    }
+
+    .guess-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .history-grid { grid-template-columns: 1fr; } }
+
+    .history-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 8px; text-align: center; }
+    .history-title.pink { color: var(--pink-dark); }
+    .history-title.lavender { color: #7c5dfa; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 8px 6px; border-bottom: 1.5px dashed var(--border); text-align: center; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.new-row { animation: rowSlideIn 0.35s var(--spring) both; }
+    th { color: var(--muted); font-weight: 800; font-size: 0.76rem; text-transform: uppercase; }
+
+    .empty-note { text-align: center; color: #cbb5ce; font-size: 0.9rem; font-weight: 700; padding: 10px 0 2px; }
+
+    .pill-p, .pill-f {
+      display: inline-block;
+      min-width: 36px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .pill-p { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
+    .pill-f { background: var(--peach-bg); color: var(--peach-text); border: 1px solid var(--peach-border); }
+
+    .help-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 40;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 92, 147, 0.35);
+      transition: transform 0.2s var(--spring);
+    }
+    .help-fab:hover { transform: translateY(-3px) scale(1.08); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(74, 51, 77, 0.32);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 2.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(74, 51, 77, 0.22);
+      animation: popScaleIn 0.3s var(--spring) both;
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { font-size: 1.15rem; font-weight: 800; color: var(--pink-dark); }
+
+    .btn-close {
+      background: var(--pink-soft);
+      border: none;
+      color: var(--pink-dark);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem; font-weight: 700; }
+    .rules-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-divider { height: 1.5px; border-top: 1.5px dashed var(--border); margin: 14px 0; }
+
+    .notepad-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; }
+    .digit-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 12px; }
+
+    .digit-btn {
+      font-family: inherit;
+      height: 38px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .digit-btn.state-1 { background: var(--coral-bg); border-color: var(--coral-border); color: var(--coral-text); text-decoration: line-through; opacity: 0.78; }
+    .digit-btn.state-2 { background: var(--peach-bg); border-color: var(--peach-border); color: var(--peach-text); }
+    .digit-btn.state-3 { background: var(--mint-bg); border-color: var(--mint-border); color: var(--mint-text); }
+
+    .pos-slots { display: flex; justify-content: center; gap: 8px; }
+    .pos-box {
+      font-family: inherit;
+      width: 42px;
+      height: 40px;
+      text-align: center;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      outline: none;
+    }
+
+    .winner-banner {
+      background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 100%);
+      border: 2.5px solid var(--pink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      animation: popScaleIn 0.4s var(--spring) both;
+    }
+    .winner-banner h3 { font-size: 1.08rem; color: var(--pink-dark); margin-bottom: 10px; }
+
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+    .confetti-piece { position: absolute; top: -20px; animation: confettiFall linear forwards; }
+
+    .stagger-1 { animation: popScaleIn 0.35s var(--spring) 0.03s both; }
+    .stagger-2 { animation: popScaleIn 0.35s var(--spring) 0.09s both; }
+    .stagger-3 { animation: popScaleIn 0.35s var(--spring) 0.15s both; }
+
+    @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popScaleIn { from { opacity: 0; transform: translateY(10px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes digitPop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes shakeHorizontal { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+    @keyframes softPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes heartPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    @keyframes rowSlideIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+  </style>
 </head>
 <body>
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <!-- BUTON PLUTITOR "?" -->
   <button id="btn-help" class="help-fab" type="button" aria-label="Reguli și notițe" title="Reguli & Notițe">?</button>
 
-  <!-- POPUP REGULI & BLOCNOTES -->
   <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -56,7 +466,6 @@
       <h1><span class="heart-beat">♡</span> F sau Punct <span class="heart-beat">♡</span></h1>
     </header>
 
-    <!-- ECRAN INITIAL -->
     <section id="setup-view" class="card setup-card">
       <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul tău secret din 4 cifre">
         <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
@@ -69,7 +478,7 @@
 
       <div class="setup-actions">
         <button id="btn-random" class="btn secondary" type="button" title="Generează cod aleator">🎲</button>
-        <button id="btn-join" class="btn primary" type="button" disabled>Confirmă ♡</button>
+        <button id="btn-join" class="btn primary" type="button">Confirmă ♡</button>
       </div>
 
       <div id="quick-api-box" class="quick-api-box hidden">
@@ -78,7 +487,6 @@
       </div>
     </section>
 
-    <!-- ECRAN JOC -->
     <section id="game-view" class="hidden">
       <div id="winner-banner" class="winner-banner hidden"></div>
 
@@ -104,7 +512,7 @@
             <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
             <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
           </div>
-          <button id="btn-guess" class="btn primary" type="button" disabled>Trimite ♡</button>
+          <button id="btn-guess" class="btn primary" type="button">Trimite ♡</button>
         </div>
         <p id="guess-hint" class="live-hint"></p>
       </div>
@@ -134,5 +542,595 @@
       </div>
     </section>
   </main>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+      const memStore = {};
+      function safeGet(storage, k) {
+        try { return storage.getItem(k); } catch (_) { return memStore[k] || null; }
+      }
+      function safeSet(storage, k, v) {
+        try { storage.setItem(k, v); } catch (_) { memStore[k] = v; }
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      let apiBase = (urlParams.get("api") || safeGet(localStorage, "fsp_api_base") || "")
+        .trim()
+        .replace(/\/+$/, "");
+
+      if (urlParams.get("api")) {
+        safeSet(localStorage, "fsp_api_base", apiBase);
+      }
+
+      let roomId = urlParams.get("room");
+      if (!roomId) {
+        roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
+        try {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("room", roomId);
+          window.history.replaceState(null, "", nextUrl.toString());
+        } catch (_) {}
+      }
+
+      const pidKey = `fsp_pid_${roomId}`;
+      const secretKey = `fsp_secret_${roomId}`;
+
+      let playerId = safeGet(sessionStorage, pidKey);
+      if (!playerId) {
+        playerId = "p_" + Math.random().toString(36).slice(2, 10);
+        safeSet(sessionStorage, pidKey, playerId);
+      }
+
+      let mySecret = safeGet(sessionStorage, secretKey) || "";
+      let secretVisible = false;
+      let prevMyCount = 0;
+      let prevOppCount = 0;
+      let prevTurn = false;
+      let winnerShown = false;
+      let pollTimer = null;
+
+      const setupView = $("setup-view");
+      const gameView = $("game-view");
+      const helpModal = $("help-modal");
+      const quickApiBox = $("quick-api-box");
+      const quickApiInput = $("quick-api-input");
+      const manualApiInput = $("manual-api-input");
+      const btnJoin = $("btn-join");
+      const btnGuess = $("btn-guess");
+      const btnCopyLink = $("btn-copy-link");
+
+      function isValidApiUrl(url) {
+        return /^https?:\/\/[^/\s]+/i.test(url);
+      }
+
+      function syncApiInputs() {
+        if (manualApiInput) manualApiInput.value = apiBase;
+        if (quickApiInput) quickApiInput.value = apiBase;
+        if (quickApiBox) quickApiBox.classList.toggle("hidden", isValidApiUrl(apiBase));
+      }
+
+      function setApiBase(newUrl) {
+        apiBase = (newUrl || "").trim().replace(/\/+$/, "");
+        if (apiBase) {
+          safeSet(localStorage, "fsp_api_base", apiBase);
+          try {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("api", apiBase);
+            nextUrl.searchParams.set("room", roomId);
+            window.history.replaceState(null, "", nextUrl.toString());
+          } catch (_) {}
+        }
+        syncApiInputs();
+      }
+
+      syncApiInputs();
+
+      function openHelp() {
+        if (manualApiInput) manualApiInput.value = apiBase;
+        if (helpModal) helpModal.classList.remove("hidden");
+      }
+
+      function closeHelp() {
+        if (helpModal) helpModal.classList.add("hidden");
+      }
+
+      on("btn-help", "click", openHelp);
+      on("btn-close-help", "click", closeHelp);
+      if (helpModal) {
+        helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelp(); });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && helpModal && !helpModal.classList.contains("hidden")) closeHelp();
+      });
+
+      on("btn-quick-api", "click", () => {
+        if (quickApiInput) setApiBase(quickApiInput.value);
+        const hint = $("secret-hint");
+        if (hint) hint.textContent = "";
+      });
+
+      on("btn-save-api", "click", () => {
+        if (manualApiInput) setApiBase(manualApiInput.value);
+        closeHelp();
+      });
+
+      function createPinController(containerId, hintId, onSubmit) {
+        const group = $(containerId);
+        const hintEl = $(hintId);
+        const boxes = Array.from(group.querySelectorAll(".pin-box"));
+
+        function setHint(text) { if (hintEl) hintEl.textContent = text; }
+        function getValue() { return boxes.map((b) => b.value).join(""); }
+
+        function validate(showMissingMsg = false) {
+          const val = getValue();
+          boxes.forEach((b) => {
+            b.classList.remove("error-box", "valid-box");
+            b.classList.toggle("filled", b.value !== "");
+          });
+
+          if (val.length === 0) {
+            setHint(showMissingMsg ? "Introdu 4 cifre diferite" : "");
+            return false;
+          }
+
+          if (boxes[0].value === "0") {
+            boxes[0].classList.add("error-box");
+            setHint("Prima cifră nu poate fi 0");
+            return false;
+          }
+
+          const seen = {};
+          let hasDup = false;
+          boxes.forEach((b, idx) => {
+            if (!b.value) return;
+            if (seen[b.value] !== undefined) {
+              hasDup = true;
+              b.classList.add("error-box");
+              boxes[seen[b.value]].classList.add("error-box");
+            } else {
+              seen[b.value] = idx;
+            }
+          });
+
+          if (hasDup) {
+            setHint("Cifrele trebuie să fie diferite");
+            return false;
+          }
+
+          if (val.length < 4) {
+            setHint(showMissingMsg ? "Completează toate cele 4 cifre" : "");
+            return false;
+          }
+
+          setHint("");
+          boxes.forEach((b) => b.classList.add("valid-box"));
+          return true;
+        }
+
+        function setValue(code, animate = true) {
+          boxes.forEach((b, i) => {
+            b.value = code[i] || "";
+            if (animate && b.value) {
+              b.classList.remove("pop");
+              void b.offsetWidth;
+              b.classList.add("pop");
+            }
+          });
+          validate(false);
+        }
+
+        function clear() {
+          boxes.forEach((b) => {
+            b.value = "";
+            b.classList.remove("filled", "error-box", "valid-box", "pop");
+          });
+          setHint("");
+        }
+
+        function triggerShake(msg) {
+          if (msg) setHint(msg);
+          group.classList.remove("shake");
+          void group.offsetWidth;
+          group.classList.add("shake");
+        }
+
+        function setDisabled(disabled) { boxes.forEach((b) => (b.disabled = disabled)); }
+
+        function focusFirst() {
+          const empty = boxes.find((b) => !b.value) || boxes[0];
+          if (empty) empty.focus();
+        }
+
+        boxes.forEach((box, idx) => {
+          box.addEventListener("input", () => {
+            const digits = box.value.replace(/\D/g, "");
+            if (!digits) {
+              box.value = "";
+              validate(false);
+              return;
+            }
+
+            if (digits.length > 1) {
+              for (let i = 0; i < 4 && i < digits.length; i++) {
+                boxes[i].value = digits[i];
+              }
+              boxes[Math.min(digits.length, 3)].focus();
+              validate(false);
+              return;
+            }
+
+            box.value = digits;
+            box.classList.remove("pop");
+            void box.offsetWidth;
+            box.classList.add("pop");
+
+            validate(false);
+            if (idx < 3) boxes[idx + 1].focus();
+          });
+
+          box.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !box.value && idx > 0) {
+              boxes[idx - 1].value = "";
+              boxes[idx - 1].focus();
+              validate(false);
+            } else if (e.key === "ArrowLeft" && idx > 0) {
+              boxes[idx - 1].focus();
+            } else if (e.key === "ArrowRight" && idx < 3) {
+              boxes[idx + 1].focus();
+            } else if (e.key === "Enter") {
+              if (validate(true)) onSubmit();
+              else triggerShake();
+            }
+          });
+
+          box.addEventListener("focus", () => box.select());
+        });
+
+        return { getValue, setValue, clear, validate, triggerShake, setDisabled, focusFirst };
+      }
+
+      const secretPin = createPinController("secret-boxes", "secret-hint", () => joinGame());
+      const guessPin = createPinController("guess-boxes", "guess-hint", () => sendGuess());
+
+      const digitPad = $("digit-pad");
+      if (digitPad) {
+        for (let d = 0; d <= 9; d++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "digit-btn";
+          btn.textContent = String(d);
+          btn.dataset.state = "0";
+          btn.addEventListener("click", () => {
+            const next = (Number(btn.dataset.state) + 1) % 4;
+            btn.dataset.state = String(next);
+            btn.className = "digit-btn" + (next ? ` state-${next}` : "");
+          });
+          digitPad.appendChild(btn);
+        }
+      }
+
+      function clearNotes() {
+        document.querySelectorAll(".digit-btn").forEach((b) => {
+          b.dataset.state = "0";
+          b.className = "digit-btn";
+        });
+        document.querySelectorAll(".pos-box").forEach((inp) => (inp.value = ""));
+      }
+
+      function generateRandomCode() {
+        const first = "123456789"[Math.floor(Math.random() * 9)];
+        const rest = "0123456789".split("").filter((c) => c !== first);
+        rest.sort(() => Math.random() - 0.5);
+        secretPin.setValue(first + rest.slice(0, 3).join(""), true);
+      }
+
+      function launchConfetti() {
+        const layer = $("confetti-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+        const symbols = ["♡", "✿", "✦", "✧", "🌸", "✨"];
+        const colors = ["#ff6b9d", "#9b7ede", "#22c55e", "#f59e0b", "#38bdf8"];
+
+        for (let i = 0; i < 34; i++) {
+          const el = document.createElement("span");
+          el.className = "confetti-piece";
+          el.textContent = symbols[i % symbols.length];
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.color = colors[i % colors.length];
+          el.style.fontSize = `${0.9 + Math.random() * 0.8}rem`;
+          el.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+          el.style.animationDelay = `${Math.random() * 0.5}s`;
+          layer.appendChild(el);
+        }
+        setTimeout(() => (layer.innerHTML = ""), 4500);
+      }
+
+      function getInviteUrl() {
+        const invite = new URL(window.location.href);
+        if (apiBase) invite.searchParams.set("api", apiBase);
+        invite.searchParams.set("room", roomId);
+        return invite.toString();
+      }
+
+      async function copyInviteLink() {
+        const inviteUrl = getInviteUrl();
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          btnCopyLink.textContent = "✓ Copiat!";
+          setTimeout(() => (btnCopyLink.textContent = "🔗 Invită"), 1600);
+        } catch (_) {
+          window.prompt("Copiază linkul pentru coleg:", inviteUrl);
+        }
+      }
+
+      function startPolling() {
+        if (pollTimer) return;
+        pollState();
+        pollTimer = setInterval(pollState, 850);
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      async function postJsonWithTimeout(endpoint, bodyObj, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(`${apiBase}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj),
+            signal: controller.signal,
+          });
+          const text = await res.text();
+          let data = {};
+          try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+          return { res, data };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function joinGame() {
+        if (!secretPin.validate(true)) {
+          secretPin.triggerShake();
+          return;
+        }
+
+        if (!isValidApiUrl(apiBase)) {
+          if (quickApiBox) quickApiBox.classList.remove("hidden");
+          secretPin.triggerShake("Lipește mai jos URL-ul HTTPS din server.py și apasă OK.");
+          return;
+        }
+
+        if (window.location.protocol === "https:" && apiBase.startsWith("http://")) {
+          secretPin.triggerShake("Folosește URL-ul HTTPS generat de server.py.");
+          return;
+        }
+
+        const secret = secretPin.getValue();
+        btnJoin.disabled = true;
+        btnJoin.textContent = "Se conectează...";
+
+        try {
+          const { res, data } = await postJsonWithTimeout("/api/join", {
+            room: roomId,
+            player_id: playerId,
+            name: "Jucător",
+            secret,
+          });
+
+          btnJoin.disabled = false;
+          btnJoin.textContent = "Confirmă ♡";
+
+          if (!res.ok) {
+            secretPin.triggerShake(data.error || `Eroare server (${res.status})`);
+            return;
+          }
+
+          mySecret = secret;
+          safeSet(sessionStorage, secretKey, secret);
+          setupView.classList.add("hidden");
+          gameView.classList.remove("hidden");
+          startPolling();
+        } catch (err) {
+          btnJoin.disabled = false;
+          btnJoin.textContent = "Confirmă ♡";
+          const msg = err.name === "AbortError" ? "Serverul nu a răspuns la timp." : "Nu mă pot conecta la server.";
+          secretPin.triggerShake(msg);
+        }
+      }
+
+      async function sendGuess() {
+        if (!guessPin.validate(true)) {
+          guessPin.triggerShake();
+          return;
+        }
+        const guess = guessPin.getValue();
+        btnGuess.disabled = true;
+
+        try {
+          const { res, data } = await postJsonWithTimeout("/api/guess", {
+            room: roomId,
+            player_id: playerId,
+            guess,
+          });
+
+          btnGuess.disabled = false;
+          if (!res.ok) {
+            guessPin.triggerShake(data.error || "Număr invalid.");
+            return;
+          }
+
+          guessPin.clear();
+          pollState();
+        } catch (_) {
+          btnGuess.disabled = false;
+          guessPin.triggerShake("Eroare de conexiune.");
+        }
+      }
+
+      async function resetGame() {
+        try {
+          await postJsonWithTimeout("/api/reset", { room: roomId }, 5000);
+        } catch (_) {}
+        returnToSetup();
+      }
+
+      function returnToSetup() {
+        stopPolling();
+        clearNotes();
+        secretPin.clear();
+        guessPin.clear();
+        secretVisible = false;
+        prevMyCount = 0;
+        prevOppCount = 0;
+        prevTurn = false;
+        winnerShown = false;
+        $("my-secret").textContent = "••••";
+        $("winner-banner").classList.add("hidden");
+        gameView.classList.add("hidden");
+        setupView.classList.remove("hidden");
+        secretPin.focusFirst();
+      }
+
+      function renderHistory(tbodyId, emptyId, rows, prevCount) {
+        const tbody = $(tbodyId);
+        const emptyEl = $(emptyId);
+        emptyEl.classList.toggle("hidden", rows.length > 0);
+        if (rows.length === prevCount) return;
+
+        tbody.innerHTML = rows
+          .map(
+            (item, i) => `
+            <tr class="${i >= prevCount ? "new-row" : ""}">
+              <td>${i + 1}</td>
+              <td><strong>${item.guess}</strong></td>
+              <td><span class="pill-p">${item.p}P</span></td>
+              <td><span class="pill-f">${item.f}F</span></td>
+            </tr>`
+          )
+          .join("");
+      }
+
+      async function pollState() {
+        if (!isValidApiUrl(apiBase)) return;
+        try {
+          const query = `room=${encodeURIComponent(roomId)}&player_id=${encodeURIComponent(playerId)}`;
+          const res = await fetch(`${apiBase}/api/state?${query}`);
+          const st = await res.json();
+
+          if (!st.joined) {
+            if (!gameView.classList.contains("hidden")) returnToSetup();
+            return;
+          }
+
+          setupView.classList.add("hidden");
+          gameView.classList.remove("hidden");
+
+          renderHistory("my-history", "my-empty", st.me.guesses, prevMyCount);
+          prevMyCount = st.me.guesses.length;
+
+          if (st.opponent) {
+            renderHistory("opp-history", "opp-empty", st.opponent.guesses, prevOppCount);
+            prevOppCount = st.opponent.guesses.length;
+          } else {
+            $("opp-history").innerHTML = "";
+            $("opp-empty").classList.remove("hidden");
+            prevOppCount = 0;
+          }
+
+          const badge = $("turn-badge");
+          const guessCard = $("guess-card");
+          const banner = $("winner-banner");
+
+          if (st.winner) {
+            guessPin.setDisabled(true);
+            btnGuess.disabled = true;
+            guessCard.classList.remove("active-turn");
+            badge.className = "badge turn";
+            badge.textContent = "✧ Final ✧";
+
+            if (!winnerShown) {
+              winnerShown = true;
+              banner.classList.remove("hidden");
+              const heading = document.createElement("h3");
+
+              if (st.winner === "draw") {
+                heading.textContent = "Egalitate! (つ≧▽≦)つ";
+                launchConfetti();
+              } else if (st.winner === playerId) {
+                heading.textContent = `Ai câștigat! Codul era ${st.opponent.secret} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+                launchConfetti();
+              } else {
+                heading.textContent = `Colegul a câștigat! Codul era ${st.opponent.secret} (｡•́︿•̀｡)`;
+              }
+
+              const replayBtn = document.createElement("button");
+              replayBtn.className = "btn primary";
+              replayBtn.textContent = "Joacă din nou ♡";
+              replayBtn.addEventListener("click", resetGame);
+
+              banner.innerHTML = "";
+              banner.append(heading, replayBtn);
+            }
+          } else {
+            winnerShown = false;
+            banner.classList.add("hidden");
+
+            if (!st.opponent) {
+              badge.className = "badge wait";
+              badge.textContent = "Așteptăm colegul...";
+              guessPin.setDisabled(true);
+              btnGuess.disabled = true;
+              guessCard.classList.remove("active-turn");
+              prevTurn = false;
+            } else if (st.is_my_turn) {
+              badge.className = "badge turn";
+              badge.textContent = st.p1_solved ? "Ultima șansă! (ง •̀_•́)ง" : "Rândul tău! ✿";
+              guessPin.setDisabled(false);
+              btnGuess.disabled = false;
+              guessCard.classList.add("active-turn");
+
+              if (!prevTurn) guessPin.focusFirst();
+              prevTurn = true;
+            } else {
+              badge.className = "badge wait";
+              badge.textContent = "Mută colegul... ⏳";
+              guessPin.setDisabled(true);
+              btnGuess.disabled = true;
+              guessCard.classList.remove("active-turn");
+              prevTurn = false;
+            }
+          }
+        } catch (_) {}
+      }
+
+      on("btn-random", "click", generateRandomCode);
+      on("btn-join", "click", joinGame);
+      on("btn-guess", "click", sendGuess);
+      on("btn-reset", "click", resetGame);
+      on("btn-clear-notes", "click", clearNotes);
+      on("btn-copy-link", "click", copyInviteLink);
+
+      on("btn-toggle-secret", "click", () => {
+        secretVisible = !secretVisible;
+        $("my-secret").textContent = secretVisible ? mySecret : "••••";
+      });
+
+      secretPin.focusFirst();
+      if (mySecret && isValidApiUrl(apiBase)) {
+        startPolling();
+      }
+    })();
+  </script>
 </body>
 </html>
