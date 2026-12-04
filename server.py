@@ -24,6 +24,7 @@ class GuessEntry:
 class Player:
     name: str
     secret: str
+    wins: int = 0
     guesses: list[GuessEntry] = field(default_factory=list)
 
 
@@ -33,8 +34,10 @@ class RoomState:
     label: str
     players: dict[str, Player] = field(default_factory=dict)
     order: list[str] = field(default_factory=list)
+    round_num: int = 1
     turn_idx: int = 0
-    p1_solved: bool = False
+    starter_solved: bool = False
+    draws: int = 0
     winner: str | None = None
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
@@ -47,6 +50,11 @@ room_counter = 0
 
 def sanitize_room(raw: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "", raw)[:20]
+
+
+def sanitize_name(raw: Any) -> str:
+    cleaned = str(raw or "").strip()[:18]
+    return cleaned or "Jucător"
 
 
 def cleanup_rooms_unlocked() -> None:
@@ -132,6 +140,7 @@ class GameApiHandler(BaseHTTPRequestHandler):
                 for r in rooms.values():
                     count = len(r.order)
                     has_space = count < 2 and r.winner is None
+                    names = [r.players[pid].name for pid in r.order if pid in r.players]
                     if r.winner is not None:
                         status = "finished"
                     elif count < 2:
@@ -144,12 +153,12 @@ class GameApiHandler(BaseHTTPRequestHandler):
                         "label": r.label,
                         "players": count,
                         "max_players": 2,
+                        "player_names": names,
                         "has_space": has_space,
                         "status": status,
                         "age_sec": max(0, int(now - r.created_at)),
                     })
 
-                # Afișează primele sălile cu loc liber, apoi cele mai recente
                 room_list.sort(key=lambda item: (0 if item["has_space"] else 1, item["age_sec"]))
 
             self._json({"rooms": room_list})
@@ -175,29 +184,42 @@ class GameApiHandler(BaseHTTPRequestHandler):
                         opp = room.players.get(other_id)
                         break
 
+                both_ready = (
+                    len(room.order) == 2
+                    and opp is not None
+                    and bool(me.secret)
+                    and bool(opp.secret)
+                )
+
                 opponent_payload: dict[str, Any] | None = None
                 if opp is not None:
                     opponent_payload = {
                         "name": opp.name,
+                        "wins": opp.wins,
+                        "ready": bool(opp.secret),
                         "guesses": [{"guess": g.guess, "p": g.p, "f": g.f} for g in opp.guesses],
                         "secret": opp.secret if room.winner else None,
                     }
 
                 self._json({
                     "joined": True,
+                    "needs_secret": not bool(me.secret),
                     "room": room.room_id,
                     "label": room.label,
+                    "round": room.round_num,
+                    "draws": room.draws,
                     "me": {
                         "name": me.name,
+                        "wins": me.wins,
                         "guesses": [{"guess": g.guess, "p": g.p, "f": g.f} for g in me.guesses],
                     },
                     "opponent": opponent_payload,
                     "is_my_turn": (
-                        len(room.order) == 2
+                        both_ready
                         and room.winner is None
                         and room.order[room.turn_idx] == pid
                     ),
-                    "p1_solved": room.p1_solved,
+                    "starter_solved": room.starter_solved,
                     "winner": room.winner,
                 })
             return
@@ -211,7 +233,7 @@ class GameApiHandler(BaseHTTPRequestHandler):
         pid = str(data.get("player_id", "")).strip()
 
         if self.path == "/api/create":
-            name = str(data.get("name") or "Jucător").strip()[:18]
+            name = sanitize_name(data.get("name"))
             secret = str(data.get("secret", "")).strip()
 
             if not is_valid_code(secret):
@@ -233,7 +255,7 @@ class GameApiHandler(BaseHTTPRequestHandler):
 
         if self.path == "/api/join":
             room_id = sanitize_room(str(data.get("room", "")))
-            name = str(data.get("name") or "Jucător").strip()[:18]
+            name = sanitize_name(data.get("name"))
             secret = str(data.get("secret", "")).strip()
 
             if not is_valid_code(secret):
@@ -247,13 +269,19 @@ class GameApiHandler(BaseHTTPRequestHandler):
                     self._json({"error": "Sala nu mai există. Alege altă sală sau creează una nouă."}, 404)
                     return
 
-                if pid not in room.players and len(room.order) >= 2:
-                    self._json({"error": "Sala este deja plină (2/2)."}, 400)
-                    return
-
-                if pid not in room.players:
+                if pid in room.players:
+                    # Jucătorul își setează noul cod secret pentru runda următoare
+                    existing = room.players[pid]
+                    existing.name = name
+                    existing.secret = secret
+                    existing.guesses = []
+                else:
+                    if len(room.order) >= 2:
+                        self._json({"error": "Sala este deja plină (2/2)."}, 400)
+                        return
                     room.order.append(pid)
-                room.players[pid] = Player(name=name, secret=secret)
+                    room.players[pid] = Player(name=name, secret=secret)
+
                 room.updated_at = time.time()
                 label = room.label
 
@@ -275,32 +303,76 @@ class GameApiHandler(BaseHTTPRequestHandler):
                     return
 
                 opp_id = room.order[1 - room.turn_idx]
-                p, f = calc_pf(room.players[opp_id].secret, guess)
+                opp_player = room.players.get(opp_id)
+                if opp_player is None or not opp_player.secret or not room.players[pid].secret:
+                    self._json({"error": "Ambii jucători trebuie să își aleagă codul mai întâi."}, 400)
+                    return
+
+                p, f = calc_pf(opp_player.secret, guess)
                 room.players[pid].guesses.append(GuessEntry(guess=guess, p=p, f=f))
                 room.updated_at = time.time()
 
-                if room.turn_idx == 0:
+                starter_idx = (room.round_num - 1) % len(room.order)
+                second_idx = 1 - starter_idx
+
+                if room.turn_idx == starter_idx:
                     if p == 4:
-                        room.p1_solved = True
-                    room.turn_idx = 1
+                        room.starter_solved = True
+                    room.turn_idx = second_idx
                 else:
-                    if room.p1_solved and p == 4:
+                    if room.starter_solved and p == 4:
                         room.winner = "draw"
-                    elif room.p1_solved:
-                        room.winner = room.order[0]
+                        room.draws += 1
+                    elif room.starter_solved:
+                        win_pid = room.order[starter_idx]
+                        room.winner = win_pid
+                        room.players[win_pid].wins += 1
                     elif p == 4:
                         room.winner = pid
+                        room.players[pid].wins += 1
                     else:
-                        room.turn_idx = 0
+                        room.turn_idx = starter_idx
 
             self._json({"ok": True})
             return
 
-        if self.path == "/api/reset":
+        if self.path == "/api/rematch":
             room_id = sanitize_room(str(data.get("room", "")))
             with lock:
-                if room_id in rooms:
-                    del rooms[room_id]
+                room = rooms.get(room_id)
+                if room is None:
+                    self._json({"error": "Sala nu mai există."}, 404)
+                    return
+
+                room.round_num += 1
+                room.turn_idx = (room.round_num - 1) % max(1, len(room.order))
+                room.starter_solved = False
+                room.winner = None
+                room.updated_at = time.time()
+                for player in room.players.values():
+                    player.secret = ""
+                    player.guesses = []
+
+            self._json({"ok": True})
+            return
+
+        if self.path in ("/api/leave", "/api/reset"):
+            room_id = sanitize_room(str(data.get("room", "")))
+            with lock:
+                room = rooms.get(room_id)
+                if room is not None:
+                    if pid in room.players:
+                        del room.players[pid]
+                    if pid in room.order:
+                        room.order.remove(pid)
+                    if len(room.order) == 0:
+                        del rooms[room_id]
+                    else:
+                        room.turn_idx = 0
+                        room.starter_solved = False
+                        room.winner = None
+                        for player in room.players.values():
+                            player.guesses = []
             self._json({"ok": True})
             return
 

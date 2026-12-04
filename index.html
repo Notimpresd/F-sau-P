@@ -41,7 +41,7 @@
       font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 32px 14px 72px;
+      padding: 28px 14px 72px;
       background-color: var(--bg-top);
       background-image:
         radial-gradient(var(--dot-color) 1.5px, transparent 1.5px),
@@ -56,7 +56,7 @@
 
     .app-header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       animation: fadeSlideDown 0.5s var(--spring) both;
     }
 
@@ -82,20 +82,56 @@
     /* Lobby Sali */
     .lobby-card {
       max-width: 440px;
-      margin: 18px auto 0;
-      padding: 24px 20px;
+      margin: 14px auto 0;
+      padding: 22px 20px;
       animation: popScaleIn 0.42s var(--spring) both;
+    }
+
+    .name-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--pink-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    .name-bar label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      white-space: nowrap;
+    }
+
+    .name-bar input {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 11px;
+      outline: none;
+    }
+
+    .name-bar input:focus {
+      border-color: var(--pink);
     }
 
     .lobby-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .lobby-title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -124,29 +160,12 @@
       border-color: var(--mint-border);
     }
 
-    .room-item.open:hover {
-      transform: translateY(-2px);
-    }
+    .room-item.open:hover { transform: translateY(-2px); }
 
-    .room-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .room-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--text);
-    }
-
-    .room-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
+    .room-info { display: flex; flex-direction: column; gap: 3px; }
+    .room-name { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+    .room-host { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .room-meta { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; }
 
     .room-pill {
       padding: 2px 9px;
@@ -154,18 +173,8 @@
       font-size: 0.76rem;
       font-weight: 800;
     }
-
-    .room-pill.open {
-      background: var(--mint-bg);
-      color: var(--mint-text);
-      border: 1px solid var(--mint-border);
-    }
-
-    .room-pill.full {
-      background: var(--lavender-soft);
-      color: #6d4ec4;
-      border: 1px solid #d8cbfa;
-    }
+    .room-pill.open { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
+    .room-pill.full { background: var(--lavender-soft); color: #6d4ec4; border: 1px solid #d8cbfa; }
 
     .lobby-empty {
       text-align: center;
@@ -177,15 +186,13 @@
       border-radius: 16px;
     }
 
-    .btn-full {
-      width: 100%;
-    }
+    .btn-full { width: 100%; }
 
     /* Ecran alegere numar */
     .setup-card {
       max-width: 400px;
-      margin: 24px auto 0;
-      padding: 24px 22px 26px;
+      margin: 20px auto 0;
+      padding: 22px 22px 26px;
       text-align: center;
       animation: popScaleIn 0.4s var(--spring) both;
     }
@@ -198,7 +205,7 @@
     }
 
     .room-tag {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--pink-dark);
       background: var(--pink-soft);
@@ -293,6 +300,8 @@
       text-align: center;
     }
 
+    .live-hint.soft { color: var(--muted); }
+
     .btn {
       font-family: inherit;
       border: none;
@@ -306,7 +315,7 @@
 
     .btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
     .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
     .btn.primary {
       background: linear-gradient(135deg, #ff7eb3 0%, #ff5c93 100%);
@@ -341,13 +350,92 @@
 
     .btn-icon:hover { transform: scale(1.1); }
 
+    /* Scoreboard Card */
+    .scoreboard-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #ffffff 0%, #fff7fb 50%, #f7f3ff 100%);
+    }
+
+    .sb-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sb-side.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .sb-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sb-name.pink { color: var(--pink-dark); }
+    .sb-name.lavender { color: var(--lavender); }
+
+    .sb-points {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .sb-points.pink {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .sb-points.lavender {
+      background: var(--lavender-soft);
+      color: var(--lavender);
+      border: 1.5px solid #d8cbfa;
+    }
+
+    .sb-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    .sb-vs {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .sb-draws {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Status bar */
     .status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 11px 16px;
     }
 
     .secret-pill, .status-actions { display: flex; align-items: center; gap: 6px; }
@@ -520,7 +608,8 @@
       box-shadow: var(--shadow-card);
       animation: popScaleIn 0.4s var(--spring) both;
     }
-    .winner-banner h3 { font-size: 1.08rem; color: var(--pink-dark); margin-bottom: 10px; }
+    .winner-banner h3 { font-size: 1.08rem; color: var(--pink-dark); margin-bottom: 12px; }
+    .winner-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
     .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
     .confetti-piece { position: absolute; top: -20px; animation: confettiFall linear forwards; }
@@ -586,10 +675,15 @@
       <h1><span class="heart-beat">♡</span> F sau Punct <span class="heart-beat">♡</span></h1>
     </header>
 
-    <!-- 1. LOBBY: LISTA SALI ACTIVE -->
+    <!-- 1. LOBBY: NUME + LISTA SALI ACTIVE -->
     <section id="lobby-view" class="card lobby-card">
+      <div class="name-bar">
+        <label for="player-name-input">✿ Numele tău:</label>
+        <input id="player-name-input" type="text" maxlength="18" placeholder="ex: Ionuț" autocomplete="off" />
+      </div>
+
       <div class="lobby-top">
-        <span class="lobby-title">✿ Săli active</span>
+        <span class="lobby-title">Săli active</span>
         <button id="btn-refresh-rooms" class="btn small secondary" type="button" title="Reîmprospătează lista">↻</button>
       </div>
 
@@ -632,6 +726,24 @@
     <section id="game-view" class="hidden">
       <div id="winner-banner" class="winner-banner hidden"></div>
 
+      <!-- SCOREBOARD -->
+      <div class="card scoreboard-card stagger-1">
+        <div class="sb-side">
+          <span id="sb-my-name" class="sb-name pink">Tu</span>
+          <span id="sb-my-wins" class="sb-points pink">0</span>
+        </div>
+
+        <div class="sb-center">
+          <span class="sb-vs">SCOR</span>
+          <span id="sb-draws" class="sb-draws hidden">Egal: 0</span>
+        </div>
+
+        <div class="sb-side right">
+          <span id="sb-opp-wins" class="sb-points lavender">0</span>
+          <span id="sb-opp-name" class="sb-name lavender">Coleg</span>
+        </div>
+      </div>
+
       <div class="card status-bar stagger-1">
         <div class="secret-pill">
           <span id="game-room-label" class="room-tag">Sala</span>
@@ -642,7 +754,8 @@
         <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
 
         <div class="status-actions">
-          <button id="btn-reset" class="btn small secondary" type="button" title="Închide sala și revino la listă">↻ Alt joc</button>
+          <button id="btn-rematch" class="btn small secondary" type="button" title="Rundă nouă în aceeași sală">↻ Rundă nouă</button>
+          <button id="btn-leave" class="btn-icon" type="button" title="Ieși la lista de săli">✕</button>
         </div>
       </div>
 
@@ -661,7 +774,7 @@
 
       <div class="history-grid stagger-3">
         <div class="card">
-          <h3 class="history-title pink">✿ Tu</h3>
+          <h3 id="my-history-title" class="history-title pink">✿ Tu</h3>
           <table>
             <thead>
               <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
@@ -672,7 +785,7 @@
         </div>
 
         <div class="card">
-          <h3 class="history-title lavender">☆ Coleg</h3>
+          <h3 id="opp-history-title" class="history-title lavender">☆ Coleg</h3>
           <table>
             <thead>
               <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
@@ -688,7 +801,6 @@
   <script>
     (function () {
       // OPȚIONAL: Pune aici linkul HTTPS al serverului Python (ex: "https://f-sau-punct.onrender.com")
-      // Dacă îl completezi aici, nimeni nu mai trebuie să lipească niciun URL în pagină!
       const DEFAULT_API_BASE = "";
 
       const $ = (id) => document.getElementById(id);
@@ -715,11 +827,27 @@
         safeSet(sessionStorage, "fsp_pid", playerId);
       }
 
+      const nameInput = $("player-name-input");
+      let playerName = safeGet(localStorage, "fsp_player_name") || "";
+      if (nameInput) {
+        nameInput.value = playerName;
+        nameInput.addEventListener("input", () => {
+          playerName = nameInput.value.trim().slice(0, 18);
+          safeSet(localStorage, "fsp_player_name", playerName);
+        });
+      }
+
+      function getEffectiveName() {
+        const raw = (nameInput ? nameInput.value : playerName).trim().slice(0, 18);
+        return raw || "Jucător";
+      }
+
       let activeRoomId = safeGet(sessionStorage, "fsp_room") || "";
-      let targetRoomId = null; // null = creează sală nouă, string = intră într-o sală existentă
+      let targetRoomId = null;
       let targetRoomLabel = "Sală nouă";
       let mySecret = safeGet(sessionStorage, "fsp_secret") || "";
       let secretVisible = false;
+      let canSubmitNow = false;
       let prevMyCount = 0;
       let prevOppCount = 0;
       let prevTurn = false;
@@ -807,7 +935,12 @@
         const hintEl = $(hintId);
         const boxes = Array.from(group.querySelectorAll(".pin-box"));
 
-        function setHint(text) { if (hintEl) hintEl.textContent = text; }
+        function setHint(text, isSoft = false) {
+          if (!hintEl) return;
+          hintEl.textContent = text;
+          hintEl.classList.toggle("soft", isSoft);
+        }
+
         function getValue() { return boxes.map((b) => b.value).join(""); }
 
         function validate(showMissingMsg = false) {
@@ -876,8 +1009,8 @@
           setHint("");
         }
 
-        function triggerShake(msg) {
-          if (msg) setHint(msg);
+        function triggerShake(msg, isSoft = false) {
+          if (msg) setHint(msg, isSoft);
           group.classList.remove("shake");
           void group.offsetWidth;
           group.classList.add("shake");
@@ -972,6 +1105,7 @@
         prevOppCount = 0;
         prevTurn = false;
         winnerShown = false;
+        canSubmitNow = false;
         $("my-history").innerHTML = "";
         $("opp-history").innerHTML = "";
         $("my-empty").classList.remove("hidden");
@@ -1071,7 +1205,10 @@
 
             const nameEl = document.createElement("div");
             nameEl.className = "room-name";
-            nameEl.textContent = r.label || r.room;
+            const playersText = Array.isArray(r.player_names) && r.player_names.length > 0
+              ? ` • ${r.player_names.join(" vs ")}`
+              : "";
+            nameEl.textContent = (r.label || r.room) + playersText;
 
             const metaEl = document.createElement("div");
             metaEl.className = "room-meta";
@@ -1109,14 +1246,15 @@
         }
 
         const secret = secretPin.getValue();
+        const myName = getEffectiveName();
         btnJoin.disabled = true;
         btnJoin.textContent = "Se intră...";
 
         const isCreating = targetRoomId === null;
         const endpoint = isCreating ? "/api/create" : "/api/join";
         const payload = isCreating
-          ? { player_id: playerId, name: "Jucător", secret }
-          : { room: targetRoomId, player_id: playerId, name: "Jucător", secret };
+          ? { player_id: playerId, name: myName, secret }
+          : { room: targetRoomId, player_id: playerId, name: myName, secret };
 
         try {
           const { res, data } = await postJsonWithTimeout(endpoint, payload);
@@ -1130,11 +1268,14 @@
 
           clearMatchUI();
           guessPin.clear();
+          guessPin.setDisabled(false);
           activeRoomId = data.room;
           mySecret = secret;
           secretVisible = false;
           $("my-secret").textContent = "••••";
           $("game-room-label").textContent = data.label || activeRoomId;
+          $("sb-my-name").textContent = myName;
+          $("my-history-title").textContent = `✿ ${myName}`;
 
           safeSet(sessionStorage, "fsp_room", activeRoomId);
           safeSet(sessionStorage, "fsp_secret", secret);
@@ -1149,10 +1290,15 @@
       }
 
       async function sendGuess() {
+        if (!canSubmitNow) {
+          guessPin.triggerShake("Nu e rândul tău încă (･ω･)", true);
+          return;
+        }
         if (!guessPin.validate(true)) {
           guessPin.triggerShake();
           return;
         }
+
         const guess = guessPin.getValue();
         btnGuess.disabled = true;
 
@@ -1163,8 +1309,8 @@
             guess,
           });
 
-          btnGuess.disabled = false;
           if (!res.ok) {
+            btnGuess.disabled = false;
             guessPin.triggerShake(data.error || "Număr invalid.");
             return;
           }
@@ -1177,18 +1323,35 @@
         }
       }
 
-      async function resetAndLeaveRoom() {
+      async function startRematch() {
+        if (!activeRoomId) return;
+        clearNotes();
+        clearMatchUI();
+        mySecret = "";
+        safeRemove(sessionStorage, "fsp_secret");
+
+        try {
+          await postJsonWithTimeout("/api/rematch", { room: activeRoomId }, 6000);
+        } catch (_) {}
+
+        targetRoomId = activeRoomId;
+        secretPin.clear();
+        showScreen("setup");
+        secretPin.focusFirst();
+      }
+
+      async function leaveToLobby() {
         const rid = activeRoomId;
-        returnToLobby();
+        returnToLobbyLocal();
         if (rid && isValidApiUrl(apiBase)) {
           try {
-            await postJsonWithTimeout("/api/reset", { room: rid }, 5000);
+            await postJsonWithTimeout("/api/leave", { room: rid, player_id: playerId }, 5000);
           } catch (_) {}
         }
         fetchRooms();
       }
 
-      function returnToLobby() {
+      function returnToLobbyLocal() {
         stopGamePolling();
         clearNotes();
         clearMatchUI();
@@ -1238,19 +1401,57 @@
           const st = await res.json();
 
           if (!st.joined) {
-            returnToLobby();
+            returnToLobbyLocal();
             return;
           }
 
-          if (st.label) $("game-room-label").textContent = st.label;
+          // Dacă s-a dat rematch de către coleg, trecem automat la alegerea noului cod secret
+          if (st.needs_secret) {
+            clearNotes();
+            clearMatchUI();
+            mySecret = "";
+            safeRemove(sessionStorage, "fsp_secret");
+            targetRoomId = st.room;
+            const roundLabel = `${st.label || st.room} • Runda ${st.round || 2}`;
+            $("setup-room-tag").textContent = roundLabel;
+            secretPin.clear();
+            showScreen("setup");
+            secretPin.focusFirst();
+            return;
+          }
+
+          const roundNum = st.round || 1;
+          $("game-room-label").textContent = `${st.label || st.room} • R${roundNum}`;
+
+          // Actualizare Scoreboard & Nume
+          const myDisplayName = st.me.name || getEffectiveName();
+          $("sb-my-name").textContent = myDisplayName;
+          $("sb-my-wins").textContent = String(st.me.wins ?? 0);
+          $("my-history-title").textContent = `✿ ${myDisplayName}`;
+
+          const drawsEl = $("sb-draws");
+          if ((st.draws ?? 0) > 0) {
+            drawsEl.textContent = `Egal: ${st.draws}`;
+            drawsEl.classList.remove("hidden");
+          } else {
+            drawsEl.classList.add("hidden");
+          }
 
           renderHistory("my-history", "my-empty", st.me.guesses, prevMyCount);
           prevMyCount = st.me.guesses.length;
 
           if (st.opponent) {
+            const oppDisplayName = st.opponent.name || "Coleg";
+            $("sb-opp-name").textContent = oppDisplayName;
+            $("sb-opp-wins").textContent = String(st.opponent.wins ?? 0);
+            $("opp-history-title").textContent = `☆ ${oppDisplayName}`;
+
             renderHistory("opp-history", "opp-empty", st.opponent.guesses, prevOppCount);
             prevOppCount = st.opponent.guesses.length;
           } else {
+            $("sb-opp-name").textContent = "Așteptăm...";
+            $("sb-opp-wins").textContent = "0";
+            $("opp-history-title").textContent = "☆ Coleg";
             $("opp-history").innerHTML = "";
             $("opp-empty").classList.remove("hidden");
             prevOppCount = 0;
@@ -1261,60 +1462,90 @@
           const banner = $("winner-banner");
 
           if (st.winner) {
+            canSubmitNow = false;
             guessPin.setDisabled(true);
             btnGuess.disabled = true;
+            btnGuess.textContent = "Trimite ♡";
             guessCard.classList.remove("active-turn");
             badge.className = "badge turn";
-            badge.textContent = "✧ Final ✧";
+            badge.textContent = "✧ Final rundă ✧";
 
             if (!winnerShown) {
               winnerShown = true;
               banner.classList.remove("hidden");
               const heading = document.createElement("h3");
+              const oppName = st.opponent ? st.opponent.name : "Colegul";
 
               if (st.winner === "draw") {
                 heading.textContent = "Egalitate! (つ≧▽≦)つ";
                 launchConfetti();
               } else if (st.winner === playerId) {
-                heading.textContent = `Ai câștigat! Codul era ${st.opponent.secret} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+                heading.textContent = `Ai câștigat, ${myDisplayName}! Codul lui ${oppName} era ${st.opponent.secret} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
                 launchConfetti();
               } else {
-                heading.textContent = `Colegul a câștigat! Codul era ${st.opponent.secret} (｡•́︿•̀｡)`;
+                heading.textContent = `${oppName} a câștigat! Codul era ${st.opponent.secret} (｡•́︿•̀｡)`;
               }
 
-              const replayBtn = document.createElement("button");
-              replayBtn.className = "btn primary";
-              replayBtn.textContent = "Înapoi la săli ♡";
-              replayBtn.addEventListener("click", resetAndLeaveRoom);
+              const actionsDiv = document.createElement("div");
+              actionsDiv.className = "winner-actions";
 
+              const rematchBtn = document.createElement("button");
+              rematchBtn.className = "btn primary";
+              rematchBtn.textContent = "Rundă nouă ♡";
+              rematchBtn.addEventListener("click", startRematch);
+
+              const leaveBtn = document.createElement("button");
+              leaveBtn.className = "btn secondary";
+              leaveBtn.textContent = "← Înapoi la săli";
+              leaveBtn.addEventListener("click", leaveToLobby);
+
+              actionsDiv.append(rematchBtn, leaveBtn);
               banner.innerHTML = "";
-              banner.append(heading, replayBtn);
+              banner.append(heading, actionsDiv);
             }
           } else {
             winnerShown = false;
             banner.classList.add("hidden");
 
+            // Căsuțele rămân mereu active ca să poți pregăti guess-ul!
+            guessPin.setDisabled(false);
+
             if (!st.opponent) {
+              canSubmitNow = false;
               badge.className = "badge wait";
               badge.textContent = "Așteptăm colegul...";
-              guessPin.setDisabled(true);
               btnGuess.disabled = true;
+              btnGuess.textContent = "Așteaptă ⏳";
+              guessCard.classList.remove("active-turn");
+              prevTurn = false;
+            } else if (!st.opponent.ready) {
+              canSubmitNow = false;
+              badge.className = "badge wait";
+              badge.textContent = `${st.opponent.name} își alege codul...`;
+              btnGuess.disabled = true;
+              btnGuess.textContent = "Așteaptă ⏳";
               guessCard.classList.remove("active-turn");
               prevTurn = false;
             } else if (st.is_my_turn) {
+              canSubmitNow = true;
               badge.className = "badge turn";
-              badge.textContent = st.p1_solved ? "Ultima șansă! (ง •̀_•́)ง" : "Rândul tău! ✿";
-              guessPin.setDisabled(false);
+              badge.textContent = st.starter_solved ? "Ultima șansă! (ง •̀_•́)ง" : "Rândul tău! ✿";
               btnGuess.disabled = false;
+              btnGuess.textContent = "Trimite ♡";
               guessCard.classList.add("active-turn");
 
-              if (!prevTurn) guessPin.focusFirst();
+              if (!prevTurn) {
+                const hintEl = $("guess-hint");
+                if (hintEl && hintEl.classList.contains("soft")) hintEl.textContent = "";
+                guessPin.focusFirst();
+              }
               prevTurn = true;
             } else {
+              canSubmitNow = false;
               badge.className = "badge wait";
-              badge.textContent = "Mută colegul... ⏳";
-              guessPin.setDisabled(true);
+              badge.textContent = `Mută ${st.opponent.name}... ⏳`;
               btnGuess.disabled = true;
+              btnGuess.textContent = "Așteaptă ⏳";
               guessCard.classList.remove("active-turn");
               prevTurn = false;
             }
@@ -1350,11 +1581,12 @@
 
       on("btn-new-room", "click", () => openSetupFor(null, "Sală nouă"));
       on("btn-refresh-rooms", "click", fetchRooms);
-      on("btn-back-lobby", "click", () => showScreen("lobby"));
+      on("btn-back-lobby", "click", leaveToLobby);
       on("btn-random", "click", generateRandomCode);
       on("btn-join", "click", confirmSecret);
       on("btn-guess", "click", sendGuess);
-      on("btn-reset", "click", resetAndLeaveRoom);
+      on("btn-rematch", "click", startRematch);
+      on("btn-leave", "click", leaveToLobby);
       on("btn-clear-notes", "click", clearNotes);
 
       on("btn-toggle-secret", "click", () => {
