@@ -321,15 +321,28 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 2px 0 var(--border);
-      transition: transform 0.08s, background 0.1s;
+      transition: transform 0.08s, background 0.12s, border-color 0.12s, opacity 0.12s;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: manipulation;
     }
 
-    .numpad-key:active:not(:disabled) {
-      transform: translateY(2px);
+    .numpad-key:active:not(:disabled),
+    .numpad-key.holding:not(:disabled) {
+      transform: translateY(2px) scale(0.95);
       background: var(--pink-soft);
       border-color: var(--pink);
+    }
+
+    .numpad-key.crossed {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+      box-shadow: 0 2px 0 var(--coral-border);
+      color: var(--coral-text);
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+      opacity: 0.72;
     }
 
     .numpad-key:disabled {
@@ -812,6 +825,7 @@
         <li>Alegi un cod din <strong>4 cifre diferite</strong>, fără <strong>0</strong> la început.</li>
         <li><span class="pill-p">P</span> Cifră corectă, exact pe poziția ei.</li>
         <li><span class="pill-f">F</span> Cifră prezentă în cod, dar pe altă poziție.</li>
+        <li><strong>Ține apăsat</strong> pe o cifră de pe tastatură ca să o tai.</li>
       </ul>
 
       <div class="modal-divider"></div>
@@ -1011,6 +1025,22 @@
         return raw || "Jucător";
       }
 
+      function encodeCode(code) {
+        if (!code) return "";
+        return btoa(code.split("").map((ch, i) => String.fromCharCode(ch.charCodeAt(0) ^ (17 + i * 7))).join(""));
+      }
+
+      function decodeCode(token) {
+        if (!token) return "";
+        try {
+          const raw = atob(token);
+          const decoded = raw.split("").map((ch, i) => String.fromCharCode(ch.charCodeAt(0) ^ (17 + i * 7))).join("");
+          return /^\d{4}$/.test(decoded) ? decoded : "";
+        } catch (_) {
+          return "";
+        }
+      }
+
       function generateRandom4Digit() {
         const first = "123456789"[Math.floor(Math.random() * 9)];
         const rest = "0123456789".split("").filter((c) => c !== first);
@@ -1038,6 +1068,7 @@
       const reactionPicker = $("reaction-picker");
 
       // Stare joc
+      let activeScreen = "lobby";
       let gameMode = "online";
       let roomId = "";
       let roomLabel = "";
@@ -1062,6 +1093,7 @@
       let oppGuesses = [];
       let oppReady = false;
       let draws = 0;
+      let pendingOppReady = null;
 
       // Local duo
       let duoStep = 1;
@@ -1071,6 +1103,7 @@
       let botCandidates = [];
 
       function showScreen(name) {
+        activeScreen = name;
         lobbyView.classList.toggle("hidden", name !== "lobby");
         setupView.classList.toggle("hidden", name !== "setup");
         gameView.classList.toggle("hidden", name !== "game");
@@ -1162,12 +1195,15 @@
         if (e.key === "Escape" && helpModal && !helpModal.classList.contains("hidden")) closeHelp();
       });
 
-      // PIN Controller + Tastatura integrata fixata jos
-      function createPinController(containerId, numpadId, hintId, onSubmit) {
+      // PIN Controller + Tastatura integrata fixata jos + Long-press pentru taiat cifre
+      function createPinController(containerId, numpadId, hintId, onSubmit, options = {}) {
         const group = $(containerId);
         const numpad = $(numpadId);
         const hintEl = $(hintId);
         const boxes = Array.from(group.querySelectorAll(".pin-box"));
+        const allowCrossOut = Boolean(options.allowCrossOut);
+        const crossedDigits = new Set();
+        const digitButtons = new Map();
         let activeIdx = 0;
         let nativeKeyboardEnabled = false;
         let isDisabled = false;
@@ -1279,6 +1315,11 @@
           setHint("");
         }
 
+        function clearCrossed() {
+          crossedDigits.clear();
+          digitButtons.forEach((btn) => btn.classList.remove("crossed", "holding"));
+        }
+
         function triggerShake(msg, isSoft = false) {
           if (msg) setHint(msg, isSoft);
           group.classList.remove("shake");
@@ -1318,7 +1359,56 @@
             } else if (key === "⌫") {
               btn.addEventListener("click", handleBackspace);
             } else {
-              btn.addEventListener("click", () => inputDigitAtActive(key));
+              digitButtons.set(key, btn);
+              if (allowCrossOut) {
+                let pressTimer = null;
+                let didLongPress = false;
+
+                btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+                btn.addEventListener("pointerdown", (e) => {
+                  if (isDisabled || e.button > 0) return;
+                  didLongPress = false;
+                  btn.classList.add("holding");
+                  pressTimer = setTimeout(() => {
+                    didLongPress = true;
+                    btn.classList.remove("holding");
+                    if (crossedDigits.has(key)) {
+                      crossedDigits.delete(key);
+                      btn.classList.remove("crossed");
+                    } else {
+                      crossedDigits.add(key);
+                      btn.classList.add("crossed");
+                    }
+                    if (navigator.vibrate) {
+                      try { navigator.vibrate(25); } catch (_) {}
+                    }
+                  }, 380);
+                });
+
+                const cancelHold = () => {
+                  if (pressTimer) {
+                    clearTimeout(pressTimer);
+                    pressTimer = null;
+                  }
+                  btn.classList.remove("holding");
+                };
+
+                btn.addEventListener("pointerup", cancelHold);
+                btn.addEventListener("pointerleave", cancelHold);
+                btn.addEventListener("pointercancel", cancelHold);
+
+                btn.addEventListener("click", (e) => {
+                  if (didLongPress) {
+                    didLongPress = false;
+                    e.preventDefault();
+                    return;
+                  }
+                  inputDigitAtActive(key);
+                });
+              } else {
+                btn.addEventListener("click", () => inputDigitAtActive(key));
+              }
             }
             numpad.appendChild(btn);
           });
@@ -1380,11 +1470,11 @@
         });
 
         setActiveSlot(0);
-        return { getValue, setValue, clear, validate, triggerShake, setDisabled, focusFirst };
+        return { getValue, setValue, clear, clearCrossed, validate, triggerShake, setDisabled, focusFirst };
       }
 
-      const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", () => confirmSecret());
-      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", () => sendGuess());
+      const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", () => confirmSecret(), { allowCrossOut: false });
+      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", () => sendGuess(), { allowCrossOut: true });
 
       // Blocnotes 0-9
       const digitPad = $("digit-pad");
@@ -1436,7 +1526,7 @@
       // ==========================================
       // CONEXIUNE SERVERLESS REAL-TIME (MQTT WSS)
       // ==========================================
-      const TOPIC_PREFIX = "fsp_kawaii_v3";
+      const TOPIC_PREFIX = "fsp_kawaii_v4";
       const PRIMARY_BROKER = "wss://broker.emqx.io:8084/mqtt";
       const BACKUP_BROKER = "wss://broker.hivemq.com:8884/mqtt";
 
@@ -1445,7 +1535,7 @@
       let mqttConnected = false;
       let subscribedRoomTopic = "";
       let hostHeartbeatTimer = null;
-      let handshakeRetryTimer = null;
+      let syncRetryTimer = null;
       const lobbyRooms = new Map();
 
       function updateNetPill(isOnline, text) {
@@ -1468,19 +1558,19 @@
         const client = mqtt.connect(brokerUrl, {
           clientId: "fsp_" + playerId + "_" + Math.random().toString(36).slice(2, 6),
           clean: true,
-          connectTimeout: 12000,
-          reconnectPeriod: 2500,
+          connectTimeout: 10000,
+          reconnectPeriod: 2000,
         });
         mqttClient = client;
 
         client.on("connect", () => {
           mqttConnected = true;
           updateNetPill(true, "● Online");
-          client.subscribe(`${TOPIC_PREFIX}/lobby/+`, { qos: 1 });
+          client.subscribe(`${TOPIC_PREFIX}/lobby/+`, { qos: 0 });
           if (subscribedRoomTopic) {
-            client.subscribe(subscribedRoomTopic, { qos: 1 }, () => {
+            client.subscribe(subscribedRoomTopic, { qos: 0 }, () => {
               if (gameMode === "online" && mySecret && !oppReady) {
-                sendHandshakeNow();
+                sendSyncNow();
               }
             });
           }
@@ -1495,7 +1585,7 @@
         client.on("error", () => {
           if (!mqttConnected && activeBroker === PRIMARY_BROKER) {
             try { client.end(true); } catch (_) {}
-            setTimeout(() => connectMqtt(BACKUP_BROKER), 600);
+            setTimeout(() => connectMqtt(BACKUP_BROKER), 500);
           }
         });
 
@@ -1537,7 +1627,7 @@
 
       function publishRoomEvent(payload) {
         if (!mqttClient || !mqttConnected || !subscribedRoomTopic) return;
-        mqttClient.publish(subscribedRoomTopic, JSON.stringify({ ...payload, senderId: playerId }), { qos: 1 });
+        mqttClient.publish(subscribedRoomTopic, JSON.stringify({ ...payload, senderId: playerId }), { qos: 0 });
       }
 
       function subscribeToRoom(rid, onSubscribed) {
@@ -1547,46 +1637,68 @@
         }
         subscribedRoomTopic = nextTopic;
         if (mqttClient && mqttConnected) {
-          mqttClient.subscribe(nextTopic, { qos: 1 }, () => {
+          mqttClient.subscribe(nextTopic, { qos: 0 }, () => {
             if (onSubscribed) onSubscribed();
           });
         }
       }
 
       function unsubscribeRoom() {
-        stopHandshakeRetry();
+        stopSyncRetry();
         if (mqttClient && subscribedRoomTopic) {
           mqttClient.unsubscribe(subscribedRoomTopic);
         }
         subscribedRoomTopic = "";
       }
 
-      function stopHandshakeRetry() {
-        if (handshakeRetryTimer) {
-          clearInterval(handshakeRetryTimer);
-          handshakeRetryTimer = null;
+      function stopSyncRetry() {
+        if (syncRetryTimer) {
+          clearInterval(syncRetryTimer);
+          syncRetryTimer = null;
         }
       }
 
-      function sendHandshakeNow() {
+      function sendSyncNow() {
         if (gameMode !== "online" || !mySecret) return;
         if (myRole === "guest" && roundNum === 1) {
-          publishRoomEvent({ type: "join", name: getMyName() });
+          publishRoomEvent({
+            type: "join",
+            round: roundNum,
+            name: getMyName(),
+            sec: encodeCode(mySecret),
+          });
         } else if (roundNum > 1) {
-          publishRoomEvent({ type: "ready", name: getMyName(), round: roundNum });
+          publishRoomEvent({
+            type: "ready",
+            round: roundNum,
+            name: getMyName(),
+            sec: encodeCode(mySecret),
+          });
         }
       }
 
-      function startHandshakeRetry() {
-        stopHandshakeRetry();
-        sendHandshakeNow();
-        handshakeRetryTimer = setInterval(() => {
+      function startSyncRetry() {
+        stopSyncRetry();
+        sendSyncNow();
+        syncRetryTimer = setInterval(() => {
           if (oppReady || gameMode !== "online" || !mySecret) {
-            stopHandshakeRetry();
+            stopSyncRetry();
             return;
           }
-          sendHandshakeNow();
-        }, 2000);
+          sendSyncNow();
+        }, 1200);
+      }
+
+      function startGuessRetry(payload) {
+        stopSyncRetry();
+        publishRoomEvent(payload);
+        syncRetryTimer = setInterval(() => {
+          if (gameMode !== "online" || isMyTurn || winner) {
+            stopSyncRetry();
+            return;
+          }
+          publishRoomEvent(payload);
+        }, 1200);
       }
 
       function startHostHeartbeat() {
@@ -1679,6 +1791,7 @@
               oppWins = 0;
               draws = 0;
               roundNum = 1;
+              pendingOppReady = null;
               $("setup-room-tag").textContent = roomLabel;
               $("setup-subtitle").textContent = `Intri contra ${oppName}`;
               secretPin.clear();
@@ -1704,8 +1817,12 @@
 
         if (msg.type === "join" && myRole === "host") {
           if (oppId && oppId !== msg.senderId) return;
+          const decoded = decodeCode(msg.sec);
+          if (!decoded) return;
+
           oppId = msg.senderId;
           oppName = (msg.name || "Coleg").slice(0, 18);
+          oppSecret = decoded;
           oppReady = true;
           if (!starterId) starterId = playerId;
           isMyTurn = Boolean(mySecret) && !winner && (starterId === playerId);
@@ -1714,6 +1831,7 @@
           publishRoomEvent({
             type: "welcome",
             hostName: getMyName(),
+            sec: encodeCode(mySecret),
             round: roundNum,
             hostWins: myWins,
             guestWins: oppWins,
@@ -1721,14 +1839,17 @@
             starterId,
             hostReady: Boolean(mySecret),
           });
-          renderGameUI();
+          if (activeScreen === "game") renderGameUI();
           return;
         }
 
         if (msg.type === "welcome" && myRole === "guest") {
-          stopHandshakeRetry();
+          const decoded = decodeCode(msg.sec);
+          if (!decoded) return;
+          stopSyncRetry();
           oppId = msg.senderId;
           oppName = (msg.hostName || "Coleg").slice(0, 18);
+          oppSecret = decoded;
           oppReady = msg.hostReady !== false;
           roundNum = msg.round || 1;
           myWins = msg.guestWins || 0;
@@ -1736,99 +1857,77 @@
           draws = msg.draws || 0;
           starterId = msg.starterId || oppId;
           isMyTurn = Boolean(mySecret) && oppReady && !winner && (starterId === playerId);
-          renderGameUI();
+          publishRoomEvent({ type: "welcome_ack", round: roundNum });
+          if (activeScreen === "game") renderGameUI();
           return;
         }
 
         if (msg.type === "ready") {
+          if (msg.round && msg.round !== roundNum) return;
+          const decoded = decodeCode(msg.sec);
+          if (!decoded) return;
+
+          if (activeScreen === "setup" || !mySecret) {
+            pendingOppReady = {
+              round: roundNum,
+              senderId: msg.senderId,
+              name: (msg.name || oppName).slice(0, 18),
+              secret: decoded,
+            };
+            return;
+          }
+
           oppId = msg.senderId;
           oppName = (msg.name || oppName).slice(0, 18);
+          oppSecret = decoded;
           oppReady = true;
-          if (mySecret && !winner) {
+          if (!winner) {
             isMyTurn = starterId === playerId;
-            publishRoomEvent({ type: "ready_ack", name: getMyName() });
           }
+          publishRoomEvent({
+            type: "ready_ack",
+            round: roundNum,
+            name: getMyName(),
+            sec: encodeCode(mySecret),
+          });
           renderGameUI();
           return;
         }
 
         if (msg.type === "ready_ack") {
-          stopHandshakeRetry();
+          if (msg.round && msg.round !== roundNum) return;
+          const decoded = decodeCode(msg.sec);
+          if (decoded) oppSecret = decoded;
+          stopSyncRetry();
           oppId = msg.senderId;
           oppName = (msg.name || oppName).slice(0, 18);
           oppReady = true;
           if (mySecret && !winner) {
             isMyTurn = starterId === playerId;
           }
-          renderGameUI();
+          if (activeScreen === "game") renderGameUI();
           return;
         }
 
         if (msg.type === "guess") {
-          if (!mySecret || winner) return;
+          if (msg.round && msg.round !== roundNum) return;
+          if (!mySecret) return;
+
           oppId = msg.senderId;
           oppReady = true;
-          const { p, f } = calcPF(mySecret, msg.guess);
-
-          if (oppGuesses.length === msg.index) {
-            oppGuesses.push({ guess: msg.guess, p, f });
-          } else {
-            oppGuesses[msg.index] = { guess: msg.guess, p, f };
+          if (msg.sec) {
+            const decoded = decodeCode(msg.sec);
+            if (decoded) oppSecret = decoded;
           }
 
-          if (msg.secret) {
-            oppSecret = msg.secret;
+          publishRoomEvent({ type: "guess_ack", round: roundNum, index: msg.index });
+
+          if (oppGuesses.length > msg.index) {
+            return;
           }
 
-          const guesserIsStarter = msg.senderId === starterId;
-          if (guesserIsStarter) {
-            if (p === 4) starterSolved = true;
-            isMyTurn = true;
-          } else {
-            if (starterSolved && p === 4) {
-              winner = "draw";
-              draws += 1;
-              isMyTurn = false;
-            } else if (starterSolved) {
-              winner = playerId;
-              myWins += 1;
-              isMyTurn = false;
-            } else if (p === 4) {
-              winner = msg.senderId;
-              oppWins += 1;
-              isMyTurn = false;
-            } else {
-              isMyTurn = true;
-            }
-          }
-
-          publishRoomEvent({
-            type: "result",
-            index: msg.index,
-            guess: msg.guess,
-            p,
-            f,
-            winner,
-            starterSolved,
-            revealSecret: winner ? mySecret : null,
-          });
-
-          if (myRole === "host") startHostHeartbeat();
-          renderGameUI();
-          return;
-        }
-
-        if (msg.type === "result") {
-          if (myGuesses[msg.index]) {
-            myGuesses[msg.index] = { guess: msg.guess, p: msg.p, f: msg.f };
-          } else {
-            myGuesses.push({ guess: msg.guess, p: msg.p, f: msg.f });
-          }
-
+          oppGuesses.push({ guess: msg.guess, p: msg.p, f: msg.f });
           starterSolved = Boolean(msg.starterSolved);
-          if (msg.revealSecret) {
-            oppSecret = msg.revealSecret;
-          }
 
           if (msg.winner) {
             winner = msg.winner;
@@ -1837,7 +1936,7 @@
             else if (winner === playerId) myWins += 1;
             else oppWins += 1;
           } else {
-            isMyTurn = false;
+            isMyTurn = true;
           }
 
           if (myRole === "host") startHostHeartbeat();
@@ -1845,18 +1944,28 @@
           return;
         }
 
+        if (msg.type === "guess_ack") {
+          if (msg.round && msg.round !== roundNum) return;
+          stopSyncRetry();
+          return;
+        }
+
         if (msg.type === "rematch") {
-          beginNextRoundSetup(false);
+          const targetRound = msg.round || (roundNum + 1);
+          if (targetRound > roundNum) {
+            beginNextRoundSetup(false, targetRound);
+          }
           return;
         }
 
         if (msg.type === "leave") {
-          stopHandshakeRetry();
+          stopSyncRetry();
           if (myRole === "host") {
             oppId = "";
             oppName = "Coleg";
             oppReady = false;
             oppSecret = "";
+            pendingOppReady = null;
             myGuesses = [];
             oppGuesses = [];
             winner = null;
@@ -1918,7 +2027,7 @@
             isMyTurn = true;
           }
           renderGameUI();
-        }, 550);
+        }, 450);
       }
 
       // ==========================================
@@ -1941,6 +2050,7 @@
         $("my-empty").classList.remove("hidden");
         $("opp-empty").classList.remove("hidden");
         guessPin.clear();
+        guessPin.clearCrossed();
         guessPin.setDisabled(false);
         clearNotes();
       }
@@ -1959,6 +2069,7 @@
         oppId = "";
         oppName = "Coleg";
         oppReady = false;
+        pendingOppReady = null;
         myWins = 0;
         oppWins = 0;
         draws = 0;
@@ -2065,6 +2176,14 @@
         oppName = keptOppName;
         oppReady = keptOppReady;
 
+        if (pendingOppReady && pendingOppReady.round === roundNum) {
+          oppId = pendingOppReady.senderId;
+          oppName = pendingOppReady.name;
+          oppSecret = pendingOppReady.secret;
+          oppReady = true;
+          pendingOppReady = null;
+        }
+
         if (myRole === "host") {
           if (roundNum === 1) {
             starterId = playerId;
@@ -2076,15 +2195,31 @@
             isMyTurn = oppReady && (starterId === playerId);
             subscribeToRoom(roomId, () => {
               startHostHeartbeat();
-              if (!oppReady) startHandshakeRetry();
-              else publishRoomEvent({ type: "ready", name: getMyName(), round: roundNum });
+              if (!oppReady) {
+                startSyncRetry();
+              } else {
+                publishRoomEvent({
+                  type: "ready_ack",
+                  round: roundNum,
+                  name: getMyName(),
+                  sec: encodeCode(mySecret),
+                });
+              }
             });
           }
         } else {
           isMyTurn = oppReady && (starterId === playerId);
           subscribeToRoom(roomId, () => {
-            if (!oppReady) startHandshakeRetry();
-            else publishRoomEvent({ type: "ready", name: getMyName(), round: roundNum });
+            if (!oppReady) {
+              startSyncRetry();
+            } else {
+              publishRoomEvent({
+                type: "ready_ack",
+                round: roundNum,
+                name: getMyName(),
+                sec: encodeCode(mySecret),
+              });
+            }
           });
         }
 
@@ -2146,27 +2281,52 @@
           return;
         }
 
-        // Online
+        // Online: calcul instant local
+        const { p, f } = calcPF(oppSecret, guess);
         const idx = myGuesses.length;
-        myGuesses.push({ guess, p: "…", f: "…" });
-        isMyTurn = false;
+        myGuesses.push({ guess, p, f });
 
-        const isLastChance = starterSolved && starterId !== playerId;
-        publishRoomEvent({
+        const amIStarter = starterId === playerId;
+        if (amIStarter) {
+          if (p === 4) starterSolved = true;
+        } else {
+          if (starterSolved && p === 4) {
+            winner = "draw";
+            draws += 1;
+          } else if (starterSolved) {
+            winner = oppId;
+            oppWins += 1;
+          } else if (p === 4) {
+            winner = playerId;
+            myWins += 1;
+          }
+        }
+
+        isMyTurn = false;
+        if (myRole === "host") startHostHeartbeat();
+
+        startGuessRetry({
           type: "guess",
-          guess,
+          round: roundNum,
           index: idx,
-          secret: isLastChance ? mySecret : null,
+          guess,
+          p,
+          f,
+          starterSolved,
+          winner,
+          sec: encodeCode(mySecret),
         });
+
         renderGameUI();
       }
 
-      function beginNextRoundSetup(notifyPeer) {
-        stopHandshakeRetry();
+      function beginNextRoundSetup(notifyPeer, forcedRound = null) {
+        stopSyncRetry();
+        roundNum = forcedRound !== null ? forcedRound : (roundNum + 1);
         if (notifyPeer && gameMode === "online") {
-          publishRoomEvent({ type: "rematch" });
+          publishRoomEvent({ type: "rematch", round: roundNum });
         }
-        roundNum += 1;
+
         resetMatchState();
         oppReady = gameMode !== "online";
 
@@ -2190,7 +2350,7 @@
       }
 
       function exitToLobby(notifyPeer = true) {
-        stopHandshakeRetry();
+        stopSyncRetry();
         if (gameMode === "online") {
           if (notifyPeer) publishRoomEvent({ type: "leave" });
           if (myRole === "host") {
@@ -2203,6 +2363,7 @@
         roomId = "";
         oppId = "";
         oppReady = false;
+        pendingOppReady = null;
         showScreen("lobby");
         renderLobbyRooms();
       }
@@ -2217,8 +2378,8 @@
             <tr class="${i === rows.length - 1 ? "new-row" : ""}">
               <td>${i + 1}</td>
               <td><strong>${item.guess}</strong></td>
-              <td><span class="pill-p">${item.p === "…" ? "…" : item.p + "P"}</span></td>
-              <td><span class="pill-f">${item.f === "…" ? "…" : item.f + "F"}</span></td>
+              <td><span class="pill-p">${item.p}P</span></td>
+              <td><span class="pill-f">${item.f}F</span></td>
             </tr>`
           )
           .join("");
@@ -2283,13 +2444,13 @@
               }
               launchConfetti();
             } else if (winner === "draw") {
-              heading.textContent = `Egalitate! Codul era ${oppSecret || "?"} (つ≧▽≦)つ`;
+              heading.textContent = `Egalitate! Codul era ${oppSecret || "••••"} (つ≧▽≦)つ`;
               launchConfetti();
             } else if (winner === playerId) {
-              heading.textContent = `Ai câștigat, ${p1Name}! Codul era ${oppSecret || "?"} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+              heading.textContent = `Ai câștigat, ${p1Name}! Codul era ${oppSecret || "••••"} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
               launchConfetti();
             } else {
-              heading.textContent = `${oppName} a câștigat! Codul era ${oppSecret || "?"} (｡•́︿•̀｡)`;
+              heading.textContent = `${oppName} a câștigat! Codul era ${oppSecret || "••••"} (｡•́︿•̀｡)`;
             }
 
             const actionsDiv = document.createElement("div");
