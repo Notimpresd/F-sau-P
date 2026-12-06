@@ -146,10 +146,7 @@
       white-space: nowrap;
     }
 
-    .digits-choices {
-      display: flex;
-      gap: 5px;
-    }
+    .digits-choices { display: flex; gap: 5px; }
 
     .digit-choice-btn {
       font-family: inherit;
@@ -418,10 +415,7 @@
       opacity: 0.72;
     }
 
-    .numpad-key:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .numpad-key:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .numpad-key.key-del {
       background: var(--coral-bg);
@@ -454,9 +448,7 @@
       justify-content: center;
     }
 
-    .docked-actions .btn.primary {
-      flex: 1;
-    }
+    .docked-actions .btn.primary { flex: 1; }
 
     /* Butoane */
     .btn {
@@ -676,10 +668,7 @@
       box-shadow: 0 10px 24px rgba(124, 93, 250, 0.25);
     }
 
-    .reaction-toast .r-big {
-      font-size: 1.45rem;
-      line-height: 1;
-    }
+    .reaction-toast .r-big { font-size: 1.45rem; line-height: 1; }
 
     /* Zona Guess compacta */
     .guess-card { padding: 9px 10px 6px; }
@@ -701,9 +690,7 @@
       gap: 8px;
     }
 
-    .history-card {
-      padding: 8px 6px;
-    }
+    .history-card { padding: 8px 6px; }
 
     .history-title {
       font-size: 0.84rem;
@@ -1073,22 +1060,38 @@
       const memStore = {};
       function safeGet(s, k) { try { return s.getItem(k); } catch (_) { return memStore[k] || null; } }
       function safeSet(s, k, v) { try { s.setItem(k, v); } catch (_) { memStore[k] = v; } }
+      function safeRemove(s, k) { try { s.removeItem(k); } catch (_) { delete memStore[k]; } }
 
-      // Identificator persistent per dispozitiv + unic per tab
+      // Identificator persistent pe dispozitiv pentru reconectare automata la reintrare
       let deviceId = safeGet(localStorage, "fsp_dev_id");
       if (!deviceId) {
         deviceId = "d_" + Math.random().toString(36).slice(2, 10);
         safeSet(localStorage, "fsp_dev_id", deviceId);
       }
 
-      let tabId = safeGet(sessionStorage, "fsp_tab_id");
-      if (!tabId) {
-        tabId = Math.random().toString(36).slice(2, 6);
-        safeSet(sessionStorage, "fsp_tab_id", tabId);
-      }
-      const playerId = `${deviceId}_${tabId}`;
+      const isTabRefresh = safeGet(sessionStorage, "fsp_tab_claimed") === "1";
+      const lastPing = Number(safeGet(localStorage, "fsp_last_ping") || "0");
+      const anotherTabActive = !isTabRefresh && (Date.now() - lastPing < 3500);
 
-      // Cheie unică per IP public (fallback pe deviceId dacă blocat)
+      let playerId = deviceId;
+      if (anotherTabActive) {
+        let extraTab = safeGet(sessionStorage, "fsp_extra_tab");
+        if (!extraTab) {
+          extraTab = Math.random().toString(36).slice(2, 6);
+          safeSet(sessionStorage, "fsp_extra_tab", extraTab);
+        }
+        playerId = `${deviceId}_${extraTab}`;
+      }
+      safeSet(sessionStorage, "fsp_tab_claimed", "1");
+
+      if (!anotherTabActive) {
+        safeSet(localStorage, "fsp_last_ping", String(Date.now()));
+        setInterval(() => {
+          safeSet(localStorage, "fsp_last_ping", String(Date.now()));
+        }, 1500);
+      }
+
+      // Cheie unică per IP public (fallback pe deviceId)
       let myIpKey = safeGet(localStorage, "fsp_ip_key") || `dev_${deviceId}`;
 
       async function detectPublicIpKey() {
@@ -1215,6 +1218,63 @@
       // Bot
       let botCandidates = [];
 
+      // Persistenta sesiune activa in localStorage pentru reintrare automata in sala
+      const SESSION_STORAGE_KEY = "fsp_active_session_v1";
+      const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+
+      function saveActiveSession() {
+        if (anotherTabActive) return;
+        if (gameMode !== "online" || !roomId || (activeScreen !== "setup" && activeScreen !== "game")) {
+          return;
+        }
+        const snapshot = {
+          savedAt: Date.now(),
+          screen: activeScreen,
+          roomId,
+          roomLabel,
+          myRole,
+          codeLength,
+          roundNum,
+          starterId,
+          starterSolved,
+          winner,
+          mySecret,
+          myWins,
+          myGuesses,
+          oppId,
+          oppName,
+          oppSecret,
+          oppWins,
+          oppGuesses,
+          oppReady,
+          draws,
+        };
+        safeSet(localStorage, SESSION_STORAGE_KEY, JSON.stringify(snapshot));
+      }
+
+      function clearActiveSession() {
+        if (anotherTabActive) return;
+        safeRemove(localStorage, SESSION_STORAGE_KEY);
+      }
+
+      function loadSavedSession() {
+        if (anotherTabActive) return null;
+        const raw = safeGet(localStorage, SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        try {
+          const data = JSON.parse(raw);
+          if (!data || !data.roomId || !data.savedAt) return null;
+          if (Date.now() - data.savedAt > SESSION_MAX_AGE_MS) {
+            clearActiveSession();
+            return null;
+          }
+          return data;
+        } catch (_) {
+          clearActiveSession();
+          return null;
+        }
+      }
+
       // Calcul determinist al turei: imposibil sa fie randul amandurora simultan!
       function getCurrentTurnId() {
         if (gameMode !== "online") return null;
@@ -1248,6 +1308,8 @@
         if (name === "lobby") {
           requestLobbyDiscovery();
           renderLobbyRooms();
+        } else {
+          saveActiveSession();
         }
       }
 
@@ -1733,10 +1795,10 @@
       // ==========================================
       // CONEXIUNE SERVERLESS REAL-TIME (MQTT WSS)
       // ==========================================
-      const TOPIC_PREFIX = "fsp_kawaii_v6";
+      const TOPIC_PREFIX = "fsp_kawaii_v7";
       const PRIMARY_BROKER = "wss://broker.emqx.io:8084/mqtt";
       const BACKUP_BROKER = "wss://broker.hivemq.com:8884/mqtt";
-      const ROOM_STALE_MS = 10000;
+      const ROOM_STALE_MS = 8500;
 
       let mqttClient = null;
       let activeBroker = PRIMARY_BROKER;
@@ -1768,21 +1830,12 @@
         activeBroker = brokerUrl;
         updateNetPill(false, "Se conectează...");
 
-        // Last Will & Testament: sterge automat sala acestui IP daca pica conexiunea/browserul!
-        const lwtTopic = `${TOPIC_PREFIX}/lobby/${myIpKey}`;
-
         const client = mqtt.connect(brokerUrl, {
           clientId: "fsp_" + playerId + "_" + Math.random().toString(36).slice(2, 6),
           clean: true,
-          keepalive: 15,
+          keepalive: 12,
           connectTimeout: 9000,
           reconnectPeriod: 2000,
-          will: {
-            topic: lwtTopic,
-            payload: "",
-            qos: 1,
-            retain: true,
-          },
         });
         mqttClient = client;
 
@@ -1792,16 +1845,16 @@
           client.subscribe(`${TOPIC_PREFIX}/lobby/+`, { qos: 1 });
           client.subscribe(`${TOPIC_PREFIX}/discover`, { qos: 0 });
 
-          if (subscribedRoomTopic) {
+          if (subscribedRoomTopic && gameMode === "online" && roomId) {
             client.subscribe(subscribedRoomTopic, { qos: 1 }, () => {
-              if (gameMode === "online" && mySecret) {
-                if (myRole === "host") {
-                  startHostHeartbeat();
-                }
+              if (myRole === "host") {
+                startHostHeartbeat();
+              }
+              if (mySecret) {
                 if (!oppReady) {
-                  sendSyncNow();
+                  startSyncRetry();
                 } else {
-                  publishRoomEvent({ type: "sync_req", round: roundNum });
+                  startRejoinSyncRetry();
                 }
               }
             });
@@ -1827,7 +1880,7 @@
           const raw = payloadBuf.toString();
 
           if (topic === `${TOPIC_PREFIX}/discover`) {
-            if (gameMode === "online" && myRole === "host" && roomId && mySecret) {
+            if (gameMode === "online" && myRole === "host" && roomId && (activeScreen === "setup" || activeScreen === "game")) {
               publishHostRoomMeta();
             }
             return;
@@ -1840,8 +1893,8 @@
             } else {
               try {
                 const info = JSON.parse(raw);
-                // Curata automat daca e o sala veche creata chiar de acest tab
-                if (info.hostId === playerId && activeScreen === "lobby") {
+                // Dacă suntem în lobby (fără sesiune activă) și vedem o sală veche a acestui dispozitiv, o curățăm
+                if (activeScreen === "lobby" && (info.hostId === playerId || info.hostDeviceId === deviceId)) {
                   mqttClient.publish(topic, "", { retain: true, qos: 1 });
                   lobbyRooms.delete(rid);
                 } else {
@@ -1956,11 +2009,31 @@
         }, 1200);
       }
 
+      function startRejoinSyncRetry() {
+        stopSyncRetry();
+        let attempts = 0;
+        const sendRejoin = () => {
+          if (gameMode !== "online" || !mySecret || activeScreen !== "game") {
+            stopSyncRetry();
+            return;
+          }
+          sendStateSync();
+          attempts++;
+          if (attempts >= 5) {
+            stopSyncRetry();
+          }
+        };
+        sendRejoin();
+        syncRetryTimer = setInterval(sendRejoin, 1400);
+      }
+
       function startGuessRetry(payload) {
         stopSyncRetry();
+        let attempts = 0;
         publishRoomEvent(payload);
         syncRetryTimer = setInterval(() => {
-          if (gameMode !== "online" || isMyTurnNow() || winner) {
+          attempts++;
+          if (gameMode !== "online" || attempts > 12) {
             stopSyncRetry();
             return;
           }
@@ -1972,12 +2045,12 @@
         stopHostHeartbeat();
         publishHostRoomMeta();
         hostHeartbeatTimer = setInterval(() => {
-          if (gameMode !== "online" || myRole !== "host" || !roomId) {
+          if (gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") {
             stopHostHeartbeat();
             return;
           }
           publishHostRoomMeta();
-        }, 3500);
+        }, 3000);
       }
 
       function stopHostHeartbeat() {
@@ -1987,7 +2060,7 @@
         }
       }
 
-      // Curata periodic salile expirate din UI chiar daca nu vin mesaje noi
+      // Curata periodic salile expirate din UI
       setInterval(() => {
         if (activeScreen === "lobby") {
           renderLobbyRooms();
@@ -2005,7 +2078,9 @@
             lobbyRooms.delete(rid);
             continue;
           }
-          if (info.hostId === playerId) continue;
+          if (info.hostId === playerId || info.hostDeviceId === deviceId) {
+            continue;
+          }
           active.push(info);
         }
 
@@ -2082,10 +2157,11 @@
       // ==========================================
       // LOGICA MESAJE ONLINE
       // ==========================================
-      function sendStateSync() {
+      function sendStateSync(replyBack = false) {
         if (gameMode !== "online" || !mySecret) return;
         publishRoomEvent({
           type: "state_sync",
+          replyBack,
           round: roundNum,
           digits: codeLength,
           name: getMyName(),
@@ -2107,16 +2183,18 @@
           return;
         }
 
-        if (msg.type === "sync_req") {
-          if (msg.round && msg.round !== roundNum) return;
-          sendStateSync();
-          return;
-        }
-
         if (msg.type === "state_sync") {
-          if (msg.round && msg.round !== roundNum) return;
+          if (msg.round && msg.round < roundNum) return;
           const decoded = decodeCode(msg.sec);
           if (!decoded || !mySecret) return;
+
+          if (msg.round && msg.round > roundNum) {
+            roundNum = msg.round;
+            myGuesses = [];
+            oppGuesses = [];
+            starterSolved = false;
+            winner = null;
+          }
 
           oppId = msg.senderId;
           oppName = (msg.name || oppName).slice(0, 18);
@@ -2129,16 +2207,22 @@
           starterSolved = Boolean(msg.starterSolved) || starterSolved;
           if (msg.winner && !winner) {
             winner = msg.winner;
-            if (typeof msg.oppWins === "number") myWins = Math.max(myWins, msg.oppWins);
-            if (typeof msg.myWins === "number") oppWins = Math.max(oppWins, msg.myWins);
-            if (typeof msg.draws === "number") draws = Math.max(draws, msg.draws);
           }
+          if (typeof msg.oppWins === "number") myWins = Math.max(myWins, msg.oppWins);
+          if (typeof msg.myWins === "number") oppWins = Math.max(oppWins, msg.myWins);
+          if (typeof msg.draws === "number") draws = Math.max(draws, msg.draws);
+
+          if (msg.replyBack) {
+            sendStateSync(false);
+          }
+          if (myRole === "host") startHostHeartbeat();
+          saveActiveSession();
           if (activeScreen === "game") renderGameUI();
           return;
         }
 
         if (msg.type === "join" && myRole === "host") {
-          if (oppId && oppId !== msg.senderId) return;
+          if (oppId && oppId !== msg.senderId && oppReady) return;
           const decoded = decodeCode(msg.sec);
           if (!decoded || decoded.length !== codeLength) return;
 
@@ -2148,6 +2232,7 @@
           oppReady = true;
           starterId = playerId;
           startHostHeartbeat();
+          saveActiveSession();
 
           publishRoomEvent({
             type: "welcome",
@@ -2179,6 +2264,7 @@
           oppWins = msg.hostWins || 0;
           draws = msg.draws || 0;
           starterId = msg.starterId || oppId;
+          saveActiveSession();
           if (activeScreen === "game") renderGameUI();
           return;
         }
@@ -2203,11 +2289,11 @@
           oppSecret = decoded;
           oppReady = true;
 
-          // Host-ul stabileste autoritativ cine incepe runda
           if (myRole === "host") {
             starterId = (roundNum % 2 === 1) ? playerId : oppId;
           }
 
+          saveActiveSession();
           publishRoomEvent({
             type: "ready_ack",
             round: roundNum,
@@ -2228,6 +2314,7 @@
           oppName = (msg.name || oppName).slice(0, 18);
           oppReady = true;
           if (msg.starterId) starterId = msg.starterId;
+          saveActiveSession();
           if (activeScreen === "game") renderGameUI();
           return;
         }
@@ -2260,6 +2347,7 @@
           }
 
           if (myRole === "host") startHostHeartbeat();
+          saveActiveSession();
           renderGameUI();
           return;
         }
@@ -2292,6 +2380,7 @@
             starterSolved = false;
             starterId = playerId;
             startHostHeartbeat();
+            saveActiveSession();
             renderGameUI();
           } else {
             alert("Gazda a închis sala.");
@@ -2540,6 +2629,7 @@
         }
 
         showScreen("game");
+        saveActiveSession();
         renderGameUI();
       }
 
@@ -2626,6 +2716,7 @@
         }
 
         if (myRole === "host") startHostHeartbeat();
+        saveActiveSession();
 
         startGuessRetry({
           type: "guess",
@@ -2673,6 +2764,7 @@
 
       function exitToLobby(notifyPeer = true) {
         stopSyncRetry();
+        clearActiveSession();
         const oldRoomId = roomId;
         if (gameMode === "online") {
           if (notifyPeer) publishRoomEvent({ type: "leave" });
@@ -2878,14 +2970,59 @@
       });
 
       window.addEventListener("beforeunload", () => {
-        if (gameMode === "online" && myRole === "host" && roomId) {
-          publishLobbyMeta(roomId, null);
+        if (!anotherTabActive) {
+          safeRemove(localStorage, "fsp_last_ping");
         }
+        saveActiveSession();
       });
 
+      // Restaurare automata a salii la reintrarea pe site
+      function restoreSavedRoomIfAny() {
+        const saved = loadSavedSession();
+        if (!saved) {
+          showScreen("lobby");
+          return;
+        }
+
+        gameMode = "online";
+        roomId = saved.roomId;
+        roomLabel = saved.roomLabel || "Sala";
+        myRole = saved.myRole || "host";
+        applyCodeLength(saved.codeLength || 4);
+        roundNum = saved.roundNum || 1;
+        starterId = saved.starterId || (myRole === "host" ? playerId : saved.oppId || "");
+        starterSolved = Boolean(saved.starterSolved);
+        winner = saved.winner || null;
+
+        mySecret = saved.mySecret || "";
+        myWins = saved.myWins || 0;
+        myGuesses = Array.isArray(saved.myGuesses) ? saved.myGuesses : [];
+
+        oppId = saved.oppId || "";
+        oppName = saved.oppName || "Coleg";
+        oppSecret = saved.oppSecret || "";
+        oppWins = saved.oppWins || 0;
+        oppGuesses = Array.isArray(saved.oppGuesses) ? saved.oppGuesses : [];
+        oppReady = Boolean(saved.oppReady);
+        draws = saved.draws || 0;
+
+        subscribedRoomTopic = `${TOPIC_PREFIX}/room/${roomId}`;
+
+        if (saved.screen === "game" && mySecret) {
+          showScreen("game");
+          renderGameUI();
+        } else {
+          $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`;
+          $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
+          secretPin.clear();
+          showScreen("setup");
+          secretPin.focusFirst();
+        }
+      }
+
+      restoreSavedRoomIfAny();
       detectPublicIpKey().finally(() => {
         connectMqtt();
-        showScreen("lobby");
       });
     })();
   </script>
