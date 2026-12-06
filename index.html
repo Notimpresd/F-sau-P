@@ -31,6 +31,9 @@
       --peach-bg: #fef3c7;
       --peach-text: #b45309;
       --peach-border: #fcd34d;
+      --sky-bg: #e0f2fe;
+      --sky-text: #0369a1;
+      --sky-border: #7dd3fc;
       --coral-bg: #ffe4e6;
       --coral-text: #e11d48;
       --coral-border: #fda4af;
@@ -53,6 +56,10 @@
       background-size: 20px 20px, 100% 100%;
       overflow-x: hidden;
       line-height: 1.35;
+    }
+
+    body.spectator-mode {
+      padding-bottom: 24px;
     }
 
     .container { max-width: 640px; margin: 0 auto; }
@@ -86,7 +93,7 @@
 
     /* Lobby Sali */
     .lobby-card {
-      max-width: 420px;
+      max-width: 430px;
       margin: 6px auto 0;
       padding: 14px;
       animation: popScaleIn 0.38s var(--spring) both;
@@ -208,9 +215,9 @@
     }
 
     .room-item.open { background: #ffffff; border-color: var(--mint-border); }
-    .room-item.open:hover { transform: translateY(-1px); }
+    .room-item:hover { transform: translateY(-1px); }
 
-    .room-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .room-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
     .room-name {
       font-weight: 800;
       font-size: 0.9rem;
@@ -220,11 +227,13 @@
       white-space: nowrap;
     }
     .room-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 0.75rem; font-weight: 700; }
+    .room-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .room-pill { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .room-pill.open { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
     .room-pill.full { background: var(--lavender-soft); color: #6d4ec4; border: 1px solid #d8cbfa; }
     .room-pill.digits { background: var(--pink-soft); color: var(--pink-dark); border: 1px solid var(--border-strong); }
+    .room-pill.specs { background: var(--sky-bg); color: var(--sky-text); border: 1px solid var(--sky-border); }
 
     .lobby-empty {
       text-align: center;
@@ -481,6 +490,13 @@
       box-shadow: 0 2px 0 var(--border);
     }
 
+    .btn.spectate-btn {
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border: 1.5px solid var(--sky-border);
+      box-shadow: 0 2px 0 var(--sky-border);
+    }
+
     .btn.small { padding: 4px 10px; font-size: 0.76rem; }
 
     .btn-icon {
@@ -503,7 +519,7 @@
 
     .btn-icon:hover { transform: scale(1.08); }
 
-    /* Bara superioara compacta: Sala + Scor + Actiuni */
+    /* Bara superioara compacta: Sala + Scor + Actiuni + Spectatori */
     .top-hud {
       padding: 7px 10px;
       background: linear-gradient(135deg, #ffffff 0%, #fff7fb 50%, #f7f3ff 100%);
@@ -568,6 +584,14 @@
       font-size: 0.84rem;
     }
 
+    .secret-mask.spec-badge {
+      letter-spacing: 0;
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border: 1px solid var(--sky-border);
+      font-size: 0.76rem;
+    }
+
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-align: center; }
 
     .badge.turn {
@@ -581,6 +605,28 @@
       background: var(--lavender-soft);
       color: #6d4ec4;
       border: 1.5px solid #d8cbfa;
+    }
+
+    /* Bara cine se uita (Spectatori) */
+    .spectators-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-text);
+      font-size: 0.76rem;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .spectators-bar .spec-list {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
     }
 
     /* Buton si Bara de Reactii */
@@ -663,9 +709,18 @@
       animation: reactionFloat 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    body.spectator-mode .reaction-toast {
+      bottom: 36px;
+    }
+
     .reaction-toast.opp {
       border-color: var(--lavender);
       box-shadow: 0 10px 24px rgba(124, 93, 250, 0.25);
+    }
+
+    .reaction-toast.spec {
+      border-color: var(--sky-border);
+      box-shadow: 0 10px 24px rgba(3, 105, 161, 0.22);
     }
 
     .reaction-toast .r-big { font-size: 1.45rem; line-height: 1; }
@@ -726,6 +781,7 @@
 
     @media (max-width: 420px) {
       body { padding: 8px 6px 164px; }
+      body.spectator-mode { padding-bottom: 20px; }
       .app-header { margin-bottom: 6px; }
       .app-header h1 { font-size: 1.2rem; }
       .card { margin-bottom: 6px; border-radius: 15px; }
@@ -966,7 +1022,7 @@
     <section id="game-view" class="hidden">
       <div id="winner-banner" class="winner-banner hidden"></div>
 
-      <!-- HUD COMPACT: SCOR + STATUS + REACTII -->
+      <!-- HUD COMPACT: SCOR + STATUS + REACTII + SPECTATORI -->
       <div class="card top-hud stagger-1">
         <div class="hud-row">
           <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
@@ -997,10 +1053,15 @@
           <button id="btn-react" class="btn-react" type="button" title="Trimite o reacție">😊</button>
         </div>
 
+        <div id="spectators-bar" class="spectators-bar hidden">
+          <span id="spectators-count">👁️ Se uită (0):</span>
+          <span id="spectators-names" class="spec-list"></span>
+        </div>
+
         <div id="reaction-picker" class="reaction-picker hidden" role="group" aria-label="Alege o reacție"></div>
       </div>
 
-      <!-- ZONA GUESS COMPACTA -->
+      <!-- ZONA GUESS COMPACTA (Ascunsa pentru spectatori) -->
       <div class="card guess-card stagger-2" id="guess-card">
         <div class="guess-controls">
           <div id="guess-boxes" class="pin-group compact" role="group" aria-label="Încercarea ta"></div>
@@ -1189,7 +1250,7 @@
       let gameMode = "online";
       let roomId = "";
       let roomLabel = "";
-      let myRole = "host";
+      let myRole = "host"; // "host" | "guest" | "spectator"
       let roundNum = 1;
       let starterId = "";
       let starterSolved = false;
@@ -1197,7 +1258,7 @@
       let secretVisible = false;
       let winnerShown = false;
 
-      // Date jucatori
+      // Date jucatori (cand sunt host sau guest)
       let mySecret = "";
       let myWins = 0;
       let myGuesses = [];
@@ -1211,6 +1272,26 @@
       let draws = 0;
       let pendingOppReady = null;
 
+      // Date jucatori (cand sunt spectator: stanga = Host, dreapta = Guest)
+      let specHostId = "";
+      let specHostName = "Gazdă";
+      let specHostWins = 0;
+      let specHostGuesses = [];
+      let specHostReady = false;
+      let specHostSecret = "";
+
+      let specGuestId = "";
+      let specGuestName = "Coleg";
+      let specGuestWins = 0;
+      let specGuestGuesses = [];
+      let specGuestReady = false;
+      let specGuestSecret = "";
+      let specHasSynced = false;
+
+      // Lista spectatori activi in camera curenta: id -> { id, name, lastSeen }
+      const spectators = new Map();
+      const SPECTATOR_STALE_MS = 9000;
+
       // Local duo
       let duoStep = 1;
       let duoActivePlayer = 1;
@@ -1219,7 +1300,7 @@
       let botCandidates = [];
 
       // Persistenta sesiune activa in localStorage pentru reintrare automata in sala
-      const SESSION_STORAGE_KEY = "fsp_active_session_v1";
+      const SESSION_STORAGE_KEY = "fsp_active_session_v2";
       const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
       function saveActiveSession() {
@@ -1248,6 +1329,18 @@
           oppGuesses,
           oppReady,
           draws,
+          specHostId,
+          specHostName,
+          specHostWins,
+          specHostGuesses,
+          specHostReady,
+          specHostSecret,
+          specGuestId,
+          specGuestName,
+          specGuestWins,
+          specGuestGuesses,
+          specGuestReady,
+          specGuestSecret,
         };
         safeSet(localStorage, SESSION_STORAGE_KEY, JSON.stringify(snapshot));
       }
@@ -1275,21 +1368,17 @@
         }
       }
 
-      // Calcul determinist al turei: imposibil sa fie randul amandurora simultan!
+      // Calcul determinist al turei pentru jucatori
       function getCurrentTurnId() {
-        if (gameMode !== "online") return null;
+        if (gameMode !== "online" || myRole === "spectator") return null;
         if (!oppId || !oppReady || !mySecret || !oppSecret || winner || !starterId) return null;
 
         const amIStarter = starterId === playerId;
         const starterMoves = amIStarter ? myGuesses.length : oppGuesses.length;
         const secondMoves = amIStarter ? oppGuesses.length : myGuesses.length;
 
-        if (starterMoves === secondMoves) {
-          return starterId;
-        }
-        if (starterMoves > secondMoves) {
-          return amIStarter ? oppId : playerId;
-        }
+        if (starterMoves === secondMoves) return starterId;
+        if (starterMoves > secondMoves) return amIStarter ? oppId : playerId;
         return starterId;
       }
 
@@ -1297,13 +1386,34 @@
         return getCurrentTurnId() === playerId;
       }
 
+      // Calcul determinist al turei pentru spectatori
+      function getSpectatorTurnInfo() {
+        if (!specHostId || !specGuestId || !specHostReady || !specGuestReady || winner || !starterId) {
+          return null;
+        }
+        const hostIsStarter = starterId === specHostId;
+        const starterMoves = hostIsStarter ? specHostGuesses.length : specGuestGuesses.length;
+        const secondMoves = hostIsStarter ? specGuestGuesses.length : specHostGuesses.length;
+
+        if (starterMoves === secondMoves) {
+          return hostIsStarter ? { id: specHostId, name: specHostName } : { id: specGuestId, name: specGuestName };
+        }
+        if (starterMoves > secondMoves) {
+          return hostIsStarter ? { id: specGuestId, name: specGuestName } : { id: specHostId, name: specHostName };
+        }
+        return hostIsStarter ? { id: specHostId, name: specHostName } : { id: specGuestId, name: specGuestName };
+      }
+
       function showScreen(name) {
         activeScreen = name;
+        const isSpecInGame = name === "game" && myRole === "spectator";
+        document.body.classList.toggle("spectator-mode", isSpecInGame);
+
         lobbyView.classList.toggle("hidden", name !== "lobby");
         setupView.classList.toggle("hidden", name !== "setup");
         gameView.classList.toggle("hidden", name !== "game");
         if (secretNumpadWrap) secretNumpadWrap.classList.toggle("hidden", name !== "setup");
-        if (guessNumpadWrap) guessNumpadWrap.classList.toggle("hidden", name !== "game");
+        if (guessNumpadWrap) guessNumpadWrap.classList.toggle("hidden", name !== "game" || isSpecInGame);
         if (reactionPicker) reactionPicker.classList.add("hidden");
         if (name === "lobby") {
           requestLobbyDiscovery();
@@ -1311,6 +1421,57 @@
         } else {
           saveActiveSession();
         }
+      }
+
+      // ==========================================
+      // GESTIONARE LISTA SPECTATORI ("CINE SE UITA")
+      // ==========================================
+      function pruneSpectators() {
+        const now = Date.now();
+        let changed = false;
+        for (const [sid, info] of spectators.entries()) {
+          if (sid === playerId && myRole === "spectator" && activeScreen === "game") {
+            info.name = getMyName();
+            info.lastSeen = now;
+            continue;
+          }
+          if (!info || now - info.lastSeen > SPECTATOR_STALE_MS) {
+            spectators.delete(sid);
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function getSpectatorNamesList() {
+        pruneSpectators();
+        const names = [];
+        for (const info of spectators.values()) {
+          if (info && info.name) names.push(info.name);
+        }
+        return names;
+      }
+
+      function renderSpectatorsBar() {
+        const bar = $("spectators-bar");
+        const countEl = $("spectators-count");
+        const namesEl = $("spectators-names");
+        if (!bar || !countEl || !namesEl) return;
+
+        if (gameMode !== "online") {
+          bar.classList.add("hidden");
+          return;
+        }
+
+        const names = getSpectatorNamesList();
+        if (names.length === 0) {
+          bar.classList.add("hidden");
+          return;
+        }
+
+        bar.classList.remove("hidden");
+        countEl.textContent = `👁️ Se uită (${names.length}):`;
+        namesEl.textContent = names.join(", ");
       }
 
       // ==========================================
@@ -1347,12 +1508,16 @@
         }
       });
 
-      function showReactionBubble(senderName, emoji, isOpponent) {
+      function showReactionBubble(senderName, emoji, styleType = "self") {
         const stage = $("reaction-stage");
         if (!stage) return;
         const toast = document.createElement("div");
-        toast.className = "reaction-toast" + (isOpponent ? " opp" : "");
-        const offsetPct = isOpponent ? 62 + (Math.random() * 14 - 7) : 38 + (Math.random() * 14 - 7);
+        toast.className = "reaction-toast" + (styleType === "opp" ? " opp" : styleType === "spec" ? " spec" : "");
+        const offsetPct = styleType === "opp"
+          ? 64 + (Math.random() * 12 - 6)
+          : styleType === "spec"
+            ? 50 + (Math.random() * 24 - 12)
+            : 36 + (Math.random() * 12 - 6);
         toast.style.left = `${offsetPct}%`;
 
         const emojiSpan = document.createElement("span");
@@ -1373,15 +1538,21 @@
         lastReactionTime = now;
 
         const myDisplay = getMyName();
-        showReactionBubble(myDisplay, emoji, false);
+        const isSpec = myRole === "spectator";
+        showReactionBubble(isSpec ? `👁️ ${myDisplay}` : myDisplay, emoji, isSpec ? "spec" : "self");
 
         if (gameMode === "online") {
-          publishRoomEvent({ type: "react", emoji, name: myDisplay });
+          publishRoomEvent({
+            type: "react",
+            emoji,
+            name: myDisplay,
+            fromSpectator: isSpec,
+          });
         } else if (gameMode === "bot") {
           if (Math.random() < 0.65) {
             const botReplies = ["🤖", "🔥", "🤔", "😈", "👏", "😂"];
             const reply = botReplies[Math.floor(Math.random() * botReplies.length)];
-            setTimeout(() => showReactionBubble("Robot", reply, true), 500);
+            setTimeout(() => showReactionBubble("Robot", reply, "opp"), 500);
           }
         }
       }
@@ -1748,7 +1919,9 @@
         renderNotepadSlots(codeLength);
         const rulesTxt = $("rules-digits-text");
         if (rulesTxt) rulesTxt.textContent = `${codeLength} cifre diferite`;
-        $("my-secret").textContent = secretVisible ? mySecret : "•".repeat(codeLength);
+        if (myRole !== "spectator") {
+          $("my-secret").textContent = secretVisible ? mySecret : "•".repeat(codeLength);
+        }
       }
 
       // Selector cifre din Lobby
@@ -1795,7 +1968,7 @@
       // ==========================================
       // CONEXIUNE SERVERLESS REAL-TIME (MQTT WSS)
       // ==========================================
-      const TOPIC_PREFIX = "fsp_kawaii_v7";
+      const TOPIC_PREFIX = "fsp_kawaii_v8";
       const PRIMARY_BROKER = "wss://broker.emqx.io:8084/mqtt";
       const BACKUP_BROKER = "wss://broker.hivemq.com:8884/mqtt";
       const ROOM_STALE_MS = 8500;
@@ -1805,6 +1978,7 @@
       let mqttConnected = false;
       let subscribedRoomTopic = "";
       let hostHeartbeatTimer = null;
+      let spectatorHeartbeatTimer = null;
       let syncRetryTimer = null;
       const lobbyRooms = new Map();
 
@@ -1847,6 +2021,10 @@
 
           if (subscribedRoomTopic && gameMode === "online" && roomId) {
             client.subscribe(subscribedRoomTopic, { qos: 1 }, () => {
+              if (myRole === "spectator") {
+                startSpectatorHeartbeat();
+                return;
+              }
               if (myRole === "host") {
                 startHostHeartbeat();
               }
@@ -1893,7 +2071,6 @@
             } else {
               try {
                 const info = JSON.parse(raw);
-                // Dacă suntem în lobby (fără sesiune activă) și vedem o sală veche a acestui dispozitiv, o curățăm
                 if (activeScreen === "lobby" && (info.hostId === playerId || info.hostDeviceId === deviceId)) {
                   mqttClient.publish(topic, "", { retain: true, qos: 1 });
                   lobbyRooms.delete(rid);
@@ -1928,6 +2105,7 @@
 
       function publishHostRoomMeta() {
         if (gameMode !== "online" || myRole !== "host" || !roomId) return;
+        const specNames = getSpectatorNamesList();
         publishLobbyMeta(roomId, {
           roomId,
           ipKey: myIpKey,
@@ -1938,6 +2116,8 @@
           hostName: getMyName(),
           guestId: oppId || null,
           guestName: oppId ? oppName : null,
+          spectatorCount: specNames.length,
+          spectatorNames: specNames,
           status: winner ? "finished" : oppId ? "playing" : "waiting",
           updatedAt: Date.now(),
         });
@@ -1963,6 +2143,7 @@
 
       function unsubscribeRoom() {
         stopSyncRetry();
+        stopSpectatorHeartbeat();
         if (mqttClient && subscribedRoomTopic) {
           mqttClient.unsubscribe(subscribedRoomTopic);
         }
@@ -1977,7 +2158,7 @@
       }
 
       function sendSyncNow() {
-        if (gameMode !== "online" || !mySecret) return;
+        if (gameMode !== "online" || !mySecret || myRole === "spectator") return;
         if (myRole === "guest" && roundNum === 1) {
           publishRoomEvent({
             type: "join",
@@ -2001,7 +2182,7 @@
         stopSyncRetry();
         sendSyncNow();
         syncRetryTimer = setInterval(() => {
-          if (oppReady || gameMode !== "online" || !mySecret) {
+          if (oppReady || gameMode !== "online" || !mySecret || myRole === "spectator") {
             stopSyncRetry();
             return;
           }
@@ -2013,11 +2194,11 @@
         stopSyncRetry();
         let attempts = 0;
         const sendRejoin = () => {
-          if (gameMode !== "online" || !mySecret || activeScreen !== "game") {
+          if (gameMode !== "online" || !mySecret || activeScreen !== "game" || myRole === "spectator") {
             stopSyncRetry();
             return;
           }
-          sendStateSync();
+          sendStateSync(true);
           attempts++;
           if (attempts >= 5) {
             stopSyncRetry();
@@ -2060,10 +2241,42 @@
         }
       }
 
-      // Curata periodic salile expirate din UI
+      function startSpectatorHeartbeat() {
+        stopSpectatorHeartbeat();
+        const sendSpecPing = () => {
+          if (gameMode !== "online" || myRole !== "spectator" || !roomId || activeScreen !== "game") {
+            stopSpectatorHeartbeat();
+            return;
+          }
+          const myDisp = getMyName();
+          spectators.set(playerId, { id: playerId, name: myDisp, lastSeen: Date.now() });
+          renderSpectatorsBar();
+          publishRoomEvent({
+            type: "spec_ping",
+            name: myDisp,
+            requestSync: !specHasSynced,
+          });
+        };
+        sendSpecPing();
+        spectatorHeartbeatTimer = setInterval(sendSpecPing, 3000);
+      }
+
+      function stopSpectatorHeartbeat() {
+        if (spectatorHeartbeatTimer) {
+          clearInterval(spectatorHeartbeatTimer);
+          spectatorHeartbeatTimer = null;
+        }
+      }
+
+      // Curata periodic salile expirate si spectatorii deconectati
       setInterval(() => {
         if (activeScreen === "lobby") {
           renderLobbyRooms();
+        } else if (activeScreen === "game" && gameMode === "online") {
+          if (pruneSpectators()) {
+            renderSpectatorsBar();
+            if (myRole === "host") publishHostRoomMeta();
+          }
         }
       }, 2000);
 
@@ -2097,6 +2310,9 @@
         active.forEach((r) => {
           const isOpen = r.status === "waiting" && !r.guestId;
           const roomDigits = clampDigits(r.digits || 4);
+          const specCount = Number(r.spectatorCount || 0);
+          const specNames = Array.isArray(r.spectatorNames) ? r.spectatorNames : [];
+
           const row = document.createElement("div");
           row.className = "room-item" + (isOpen ? " open" : "");
 
@@ -2120,14 +2336,34 @@
           digitsPill.textContent = `${roomDigits} cifre`;
 
           metaEl.append(statusPill, digitsPill);
+
+          if (specCount > 0) {
+            const specPill = document.createElement("span");
+            specPill.className = "room-pill specs";
+            specPill.textContent = `👁️ ${specCount}`;
+            if (specNames.length > 0) {
+              specPill.title = `Se uită: ${specNames.join(", ")}`;
+            }
+            metaEl.appendChild(specPill);
+          }
+
           info.append(nameEl, metaEl);
 
-          const joinBtn = document.createElement("button");
-          joinBtn.type = "button";
-          joinBtn.className = "btn small " + (isOpen ? "primary" : "secondary");
-          joinBtn.textContent = isOpen ? "Intră ♡" : "Plină";
-          joinBtn.disabled = !isOpen;
+          const actionsWrap = document.createElement("div");
+          actionsWrap.className = "room-actions";
+
           if (isOpen) {
+            const watchMiniBtn = document.createElement("button");
+            watchMiniBtn.type = "button";
+            watchMiniBtn.className = "btn small spectate-btn";
+            watchMiniBtn.textContent = "👁️";
+            watchMiniBtn.title = "Urmărește ca spectator";
+            watchMiniBtn.addEventListener("click", () => enterRoomAsSpectator(r));
+
+            const joinBtn = document.createElement("button");
+            joinBtn.type = "button";
+            joinBtn.className = "btn small primary";
+            joinBtn.textContent = "Intră ♡";
             joinBtn.addEventListener("click", () => {
               gameMode = "online";
               myRole = "guest";
@@ -2141,24 +2377,85 @@
               draws = 0;
               roundNum = 1;
               pendingOppReady = null;
+              spectators.clear();
               $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
               $("setup-subtitle").textContent = `Intri contra ${oppName} (${codeLength} cifre)`;
               secretPin.clear();
               showScreen("setup");
               secretPin.focusFirst();
             });
+
+            actionsWrap.append(watchMiniBtn, joinBtn);
+          } else {
+            const watchBtn = document.createElement("button");
+            watchBtn.type = "button";
+            watchBtn.className = "btn small spectate-btn";
+            watchBtn.textContent = "👁️ Urmărește";
+            watchBtn.addEventListener("click", () => enterRoomAsSpectator(r));
+            actionsWrap.appendChild(watchBtn);
           }
 
-          row.append(info, joinBtn);
+          row.append(info, actionsWrap);
           listEl.appendChild(row);
         });
       }
 
       // ==========================================
-      // LOGICA MESAJE ONLINE
+      // INTRARE CA SPECTATOR
+      // ==========================================
+      function enterRoomAsSpectator(roomInfo) {
+        if (!mqttConnected) {
+          $("lobby-hint").textContent = "Se conectează la rețea... mai încearcă o secundă.";
+          return;
+        }
+        $("lobby-hint").textContent = "";
+
+        resetMatchState();
+        spectators.clear();
+
+        gameMode = "online";
+        myRole = "spectator";
+        roomId = roomInfo.roomId;
+        roomLabel = roomInfo.label || "Sala";
+        applyCodeLength(clampDigits(roomInfo.digits || 4));
+
+        roundNum = 1;
+        starterId = roomInfo.hostId || "";
+        starterSolved = false;
+        winner = null;
+        winnerShown = false;
+        draws = 0;
+        specHasSynced = false;
+
+        specHostId = roomInfo.hostId || "";
+        specHostName = roomInfo.hostName || "Gazdă";
+        specHostWins = 0;
+        specHostGuesses = [];
+        specHostReady = true;
+        specHostSecret = "";
+
+        specGuestId = roomInfo.guestId || "";
+        specGuestName = roomInfo.guestName || "Coleg";
+        specGuestWins = 0;
+        specGuestGuesses = [];
+        specGuestReady = Boolean(roomInfo.guestId);
+        specGuestSecret = "";
+
+        spectators.set(playerId, { id: playerId, name: getMyName(), lastSeen: Date.now() });
+
+        subscribeToRoom(roomId, () => {
+          startSpectatorHeartbeat();
+        });
+
+        showScreen("game");
+        renderGameUI();
+      }
+
+      // ==========================================
+      // LOGICA MESAJE ONLINE (JUCATORI + SPECTATORI)
       // ==========================================
       function sendStateSync(replyBack = false) {
-        if (gameMode !== "online" || !mySecret) return;
+        if (gameMode !== "online" || !mySecret || myRole === "spectator") return;
         publishRoomEvent({
           type: "state_sync",
           replyBack,
@@ -2173,16 +2470,229 @@
           myWins,
           oppWins,
           draws,
+          specNames: getSpectatorNamesList(),
         });
       }
 
       function handleRoomMessage(msg) {
+        // Reactii (de la jucatori sau spectatori)
         if (msg.type === "react") {
-          const sender = (msg.name || oppName || "Coleg").slice(0, 18);
-          showReactionBubble(sender, msg.emoji || "❤️", true);
+          const rawSender = (msg.name || (msg.senderId === oppId ? oppName : "Spectator")).slice(0, 18);
+          if (msg.fromSpectator) {
+            showReactionBubble(`👁️ ${rawSender}`, msg.emoji || "❤️", "spec");
+          } else if (myRole === "spectator") {
+            const isHostSender = msg.senderId === specHostId;
+            showReactionBubble(rawSender, msg.emoji || "❤️", isHostSender ? "self" : "opp");
+          } else {
+            showReactionBubble(rawSender, msg.emoji || "❤️", "opp");
+          }
           return;
         }
 
+        // Prezenta spectatorilor
+        if (msg.type === "spec_ping") {
+          const sName = (msg.name || "Spectator").slice(0, 18);
+          const isNew = !spectators.has(msg.senderId);
+          spectators.set(msg.senderId, { id: msg.senderId, name: sName, lastSeen: Date.now() });
+          if (activeScreen === "game") renderSpectatorsBar();
+          if (myRole === "host" && isNew) publishHostRoomMeta();
+
+          if (msg.requestSync && myRole !== "spectator" && mySecret) {
+            sendStateSync(false);
+          }
+          return;
+        }
+
+        if (msg.type === "spec_leave") {
+          if (spectators.delete(msg.senderId)) {
+            if (activeScreen === "game") renderSpectatorsBar();
+            if (myRole === "host") publishHostRoomMeta();
+          }
+          return;
+        }
+
+        // ==========================================
+        // RAMURA SPECTATOR (asculta toate evenimentele)
+        // ==========================================
+        if (myRole === "spectator") {
+          if (msg.type === "state_sync") {
+            if (msg.round && msg.round < roundNum) return;
+            specHasSynced = true;
+
+            if (msg.round && msg.round > roundNum) {
+              roundNum = msg.round;
+              specHostGuesses = [];
+              specGuestGuesses = [];
+              starterSolved = false;
+              winner = null;
+              winnerShown = false;
+              specHostSecret = "";
+              specGuestSecret = "";
+            }
+
+            if (msg.digits) applyCodeLength(msg.digits);
+            if (msg.starterId) starterId = msg.starterId;
+            starterSolved = Boolean(msg.starterSolved) || starterSolved;
+
+            if (msg.senderId === specHostId || !specHostId) {
+              specHostId = msg.senderId;
+              specHostName = (msg.name || specHostName).slice(0, 18);
+              specHostReady = true;
+              if (Array.isArray(msg.guesses) && msg.guesses.length >= specHostGuesses.length) {
+                specHostGuesses = msg.guesses;
+              }
+              if (typeof msg.myWins === "number") specHostWins = Math.max(specHostWins, msg.myWins);
+              if (typeof msg.oppWins === "number") specGuestWins = Math.max(specGuestWins, msg.oppWins);
+              if (typeof msg.draws === "number") draws = Math.max(draws, msg.draws);
+              if (msg.winner && msg.sec) {
+                specHostSecret = decodeCode(msg.sec);
+              }
+            } else {
+              specGuestId = msg.senderId;
+              specGuestName = (msg.name || specGuestName).slice(0, 18);
+              specGuestReady = true;
+              if (Array.isArray(msg.guesses) && msg.guesses.length >= specGuestGuesses.length) {
+                specGuestGuesses = msg.guesses;
+              }
+              if (typeof msg.myWins === "number") specGuestWins = Math.max(specGuestWins, msg.myWins);
+              if (typeof msg.oppWins === "number") specHostWins = Math.max(specHostWins, msg.oppWins);
+              if (typeof msg.draws === "number") draws = Math.max(draws, msg.draws);
+              if (msg.winner && msg.sec) {
+                specGuestSecret = decodeCode(msg.sec);
+              }
+            }
+
+            if (msg.winner && !winner) {
+              winner = msg.winner;
+            }
+            saveActiveSession();
+            renderGameUI();
+            return;
+          }
+
+          if (msg.type === "join") {
+            specGuestId = msg.senderId;
+            specGuestName = (msg.name || "Coleg").slice(0, 18);
+            specGuestReady = true;
+            specGuestGuesses = [];
+            saveActiveSession();
+            renderGameUI();
+            return;
+          }
+
+          if (msg.type === "welcome") {
+            specHostId = msg.senderId;
+            specHostName = (msg.hostName || specHostName).slice(0, 18);
+            specHostReady = msg.hostReady !== false;
+            roundNum = msg.round || roundNum;
+            specHostWins = msg.hostWins || 0;
+            specGuestWins = msg.guestWins || 0;
+            draws = msg.draws || 0;
+            starterId = msg.starterId || specHostId;
+            saveActiveSession();
+            renderGameUI();
+            return;
+          }
+
+          if (msg.type === "ready" || msg.type === "ready_ack") {
+            if (msg.round && msg.round !== roundNum) return;
+            if (msg.starterId) starterId = msg.starterId;
+            if (msg.senderId === specHostId) {
+              specHostName = (msg.name || specHostName).slice(0, 18);
+              specHostReady = true;
+            } else {
+              specGuestId = msg.senderId;
+              specGuestName = (msg.name || specGuestName).slice(0, 18);
+              specGuestReady = true;
+            }
+            saveActiveSession();
+            renderGameUI();
+            return;
+          }
+
+          if (msg.type === "guess") {
+            if (msg.round && msg.round !== roundNum) return;
+            const entry = { guess: msg.guess, p: msg.p, f: msg.f };
+
+            if (msg.senderId === specHostId) {
+              specHostReady = true;
+              if (specHostGuesses.length <= msg.index) {
+                specHostGuesses[msg.index] = entry;
+              }
+              if (msg.winner && msg.sec) {
+                specHostSecret = decodeCode(msg.sec);
+              }
+            } else {
+              specGuestId = msg.senderId;
+              specGuestReady = true;
+              if (specGuestGuesses.length <= msg.index) {
+                specGuestGuesses[msg.index] = entry;
+              }
+              if (msg.winner && msg.sec) {
+                specGuestSecret = decodeCode(msg.sec);
+              }
+            }
+
+            starterSolved = Boolean(msg.starterSolved);
+
+            if (msg.winner && !winner) {
+              winner = msg.winner;
+              if (winner === "draw") draws += 1;
+              else if (winner === specHostId) specHostWins += 1;
+              else if (winner === specGuestId) specGuestWins += 1;
+              // Cere ambilor jucatori starea finala ca sa aflam si al doilea secret
+              specHasSynced = false;
+              publishRoomEvent({ type: "spec_ping", name: getMyName(), requestSync: true });
+            }
+
+            saveActiveSession();
+            renderGameUI();
+            return;
+          }
+
+          if (msg.type === "rematch") {
+            const targetRound = msg.round || (roundNum + 1);
+            if (targetRound > roundNum) {
+              roundNum = targetRound;
+              specHostGuesses = [];
+              specGuestGuesses = [];
+              specHostReady = false;
+              specGuestReady = false;
+              specHostSecret = "";
+              specGuestSecret = "";
+              starterSolved = false;
+              winner = null;
+              winnerShown = false;
+              starterId = (roundNum % 2 === 1) ? specHostId : specGuestId;
+              saveActiveSession();
+              renderGameUI();
+            }
+            return;
+          }
+
+          if (msg.type === "leave") {
+            if (msg.senderId === specHostId) {
+              alert("Gazda a închis sala.");
+              exitToLobby(false);
+            } else if (msg.senderId === specGuestId) {
+              specGuestId = "";
+              specGuestName = "Coleg";
+              specGuestReady = false;
+              specGuestGuesses = [];
+              specHostGuesses = [];
+              winner = null;
+              winnerShown = false;
+              starterSolved = false;
+              saveActiveSession();
+              renderGameUI();
+            }
+          }
+          return;
+        }
+
+        // ==========================================
+        // RAMURA JUCATOR (HOST / GUEST)
+        // ==========================================
         if (msg.type === "state_sync") {
           if (msg.round && msg.round < roundNum) return;
           const decoded = decodeCode(msg.sec);
@@ -2344,6 +2854,8 @@
             if (winner === "draw") draws += 1;
             else if (winner === playerId) myWins += 1;
             else oppWins += 1;
+            // Trimite starea finala pentru ca si eventualii spectatori sa vada ambele secrete
+            sendStateSync(false);
           }
 
           if (myRole === "host") startHostHeartbeat();
@@ -2445,6 +2957,10 @@
         oppSecret = "";
         myGuesses = [];
         oppGuesses = [];
+        specHostGuesses = [];
+        specGuestGuesses = [];
+        specHostSecret = "";
+        specGuestSecret = "";
         starterSolved = false;
         winner = null;
         winnerShown = false;
@@ -2469,8 +2985,8 @@
         }
         $("lobby-hint").textContent = "";
         applyCodeLength(preferredDigits);
+        spectators.clear();
 
-        // Unic per IP: fiecare IP are un singur slot de sala
         const code = Math.floor(100 + Math.random() * 900);
         gameMode = "online";
         myRole = "host";
@@ -2495,6 +3011,7 @@
 
       function startBotGame() {
         applyCodeLength(preferredDigits);
+        spectators.clear();
         gameMode = "bot";
         myRole = "host";
         roomId = "bot";
@@ -2517,6 +3034,7 @@
 
       function startLocalDuoGame() {
         applyCodeLength(preferredDigits);
+        spectators.clear();
         gameMode = "local_duo";
         myRole = "host";
         roomId = "duo";
@@ -2634,6 +3152,8 @@
       }
 
       function sendGuess() {
+        if (myRole === "spectator") return;
+
         if (gameMode === "online") {
           if (!isMyTurnNow() || winner) {
             guessPin.triggerShake("Nu e rândul tău încă (･ω･)", true);
@@ -2734,6 +3254,7 @@
       }
 
       function beginNextRoundSetup(notifyPeer, forcedRound = null) {
+        if (myRole === "spectator") return;
         stopSyncRetry();
         roundNum = forcedRound !== null ? forcedRound : (roundNum + 1);
         if (notifyPeer && gameMode === "online") {
@@ -2764,17 +3285,22 @@
 
       function exitToLobby(notifyPeer = true) {
         stopSyncRetry();
+        stopSpectatorHeartbeat();
         clearActiveSession();
         const oldRoomId = roomId;
         if (gameMode === "online") {
-          if (notifyPeer) publishRoomEvent({ type: "leave" });
+          if (notifyPeer) {
+            publishRoomEvent({ type: myRole === "spectator" ? "spec_leave" : "leave" });
+          }
           if (myRole === "host") {
             stopHostHeartbeat();
             publishLobbyMeta(oldRoomId, null);
           }
           unsubscribeRoom();
         }
+        spectators.clear();
         resetMatchState();
+        myRole = "host";
         roomId = "";
         oppId = "";
         oppReady = false;
@@ -2786,11 +3312,12 @@
       function renderTableRows(tbodyId, emptyId, rows) {
         const tbody = $(tbodyId);
         const emptyEl = $(emptyId);
-        emptyEl.classList.toggle("hidden", rows.length > 0);
-        tbody.innerHTML = rows
+        const validRows = Array.isArray(rows) ? rows.filter(Boolean) : [];
+        emptyEl.classList.toggle("hidden", validRows.length > 0);
+        tbody.innerHTML = validRows
           .map(
             (item, i) => `
-            <tr class="${i === rows.length - 1 ? "new-row" : ""}">
+            <tr class="${i === validRows.length - 1 ? "new-row" : ""}">
               <td>${i + 1}</td>
               <td><strong>${item.guess}</strong></td>
               <td><span class="pill-p">${item.p}P</span></td>
@@ -2801,18 +3328,11 @@
       }
 
       function renderGameUI() {
-        const p1Name = getMyName();
-        const p2Name = oppId ? oppName : "Așteptăm...";
+        const isSpec = myRole === "spectator";
         const dots = "•".repeat(codeLength);
 
         $("game-room-label").textContent = `${roomLabel} • ${codeLength}c • R${roundNum}`;
-        $("sb-my-name").textContent = p1Name;
-        $("sb-my-wins").textContent = String(myWins);
-        $("sb-opp-name").textContent = p2Name;
-        $("sb-opp-wins").textContent = String(oppWins);
-
-        $("my-history-title").textContent = `✿ ${p1Name}`;
-        $("opp-history-title").textContent = `☆ ${oppId ? oppName : "Coleg"}`;
+        renderSpectatorsBar();
 
         const drawsEl = $("sb-draws");
         if (draws > 0) {
@@ -2822,20 +3342,119 @@
           drawsEl.classList.add("hidden");
         }
 
+        const badge = $("turn-badge");
+        const guessCard = $("guess-card");
+        const banner = $("winner-banner");
+        const rematchBtnTop = $("btn-rematch");
+        const secretEl = $("my-secret");
+        const toggleSecretBtn = $("btn-toggle-secret");
+
+        // ==========================================
+        // AFISARE PENTRU SPECTATOR
+        // ==========================================
+        if (isSpec) {
+          const leftName = specHostName || "Gazdă";
+          const rightName = specGuestId ? (specGuestName || "Coleg") : "Așteptăm...";
+
+          $("sb-my-name").textContent = leftName;
+          $("sb-my-wins").textContent = String(specHostWins);
+          $("sb-opp-name").textContent = rightName;
+          $("sb-opp-wins").textContent = String(specGuestWins);
+
+          $("my-history-title").textContent = `✿ ${leftName}`;
+          $("opp-history-title").textContent = `☆ ${specGuestId ? rightName : "Coleg"}`;
+
+          secretEl.textContent = "👁️ Spectator";
+          secretEl.classList.add("spec-badge");
+          toggleSecretBtn.classList.add("hidden");
+          rematchBtnTop.classList.add("hidden");
+          guessCard.classList.add("hidden");
+
+          renderTableRows("my-history", "my-empty", specHostGuesses);
+          renderTableRows("opp-history", "opp-empty", specGuestGuesses);
+
+          if (winner) {
+            badge.className = "badge turn";
+            badge.textContent = "✧ Final rundă ✧";
+
+            if (!winnerShown) {
+              winnerShown = true;
+              banner.classList.remove("hidden");
+              const heading = document.createElement("h3");
+              const codesText = (specHostSecret || specGuestSecret)
+                ? ` (${specHostSecret || dots} / ${specGuestSecret || dots})`
+                : "";
+
+              if (winner === "draw") {
+                heading.textContent = `Egalitate!${codesText} (つ≧▽≦)つ`;
+              } else if (winner === specHostId) {
+                heading.textContent = `${leftName} a câștigat!${codesText} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+              } else {
+                heading.textContent = `${rightName} a câștigat!${codesText} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+              }
+
+              const actionsDiv = document.createElement("div");
+              actionsDiv.className = "winner-actions";
+
+              const leaveBtn = document.createElement("button");
+              leaveBtn.className = "btn secondary";
+              leaveBtn.textContent = "← Înapoi la săli";
+              leaveBtn.addEventListener("click", () => exitToLobby(true));
+
+              actionsDiv.append(leaveBtn);
+              banner.innerHTML = "";
+              banner.append(heading, actionsDiv);
+            }
+            return;
+          }
+
+          winnerShown = false;
+          banner.classList.add("hidden");
+
+          if (!specGuestId) {
+            badge.className = "badge wait";
+            badge.textContent = "Așteptăm al 2-lea jucător...";
+          } else if (!specHostReady || !specGuestReady) {
+            badge.className = "badge wait";
+            badge.textContent = "Jucătorii aleg codurile...";
+          } else {
+            const turnInfo = getSpectatorTurnInfo();
+            badge.className = "badge turn";
+            badge.textContent = starterSolved
+              ? `Ultima șansă: ${turnInfo ? turnInfo.name : ""}!`
+              : `Mută ${turnInfo ? turnInfo.name : "..."} ✿`;
+          }
+          return;
+        }
+
+        // ==========================================
+        // AFISARE PENTRU JUCATOR (HOST / GUEST / OFFLINE)
+        // ==========================================
+        secretEl.classList.remove("spec-badge");
+        rematchBtnTop.classList.remove("hidden");
+        guessCard.classList.remove("hidden");
+
+        const p1Name = getMyName();
+        const p2Name = oppId ? oppName : "Așteptăm...";
+
+        $("sb-my-name").textContent = p1Name;
+        $("sb-my-wins").textContent = String(myWins);
+        $("sb-opp-name").textContent = p2Name;
+        $("sb-opp-wins").textContent = String(oppWins);
+
+        $("my-history-title").textContent = `✿ ${p1Name}`;
+        $("opp-history-title").textContent = `☆ ${oppId ? oppName : "Coleg"}`;
+
         if (gameMode === "local_duo") {
-          $("my-secret").textContent = "ASCUNS";
-          $("btn-toggle-secret").classList.add("hidden");
+          secretEl.textContent = "ASCUNS";
+          toggleSecretBtn.classList.add("hidden");
         } else {
-          $("btn-toggle-secret").classList.remove("hidden");
-          $("my-secret").textContent = secretVisible ? mySecret : dots;
+          toggleSecretBtn.classList.remove("hidden");
+          secretEl.textContent = secretVisible ? mySecret : dots;
         }
 
         renderTableRows("my-history", "my-empty", myGuesses);
         renderTableRows("opp-history", "opp-empty", oppGuesses);
-
-        const badge = $("turn-badge");
-        const guessCard = $("guess-card");
-        const banner = $("winner-banner");
 
         if (winner) {
           guessPin.setDisabled(true);
@@ -2965,6 +3584,7 @@
       on("btn-clear-notes", "click", clearNotes);
 
       on("btn-toggle-secret", "click", () => {
+        if (myRole === "spectator") return;
         secretVisible = !secretVisible;
         $("my-secret").textContent = secretVisible ? mySecret : "•".repeat(codeLength);
       });
@@ -2976,7 +3596,7 @@
         saveActiveSession();
       });
 
-      // Restaurare automata a salii la reintrarea pe site
+      // Restaurare automata a salii (jucator sau spectator) la reintrarea pe site
       function restoreSavedRoomIfAny() {
         const saved = loadSavedSession();
         if (!saved) {
@@ -2993,6 +3613,30 @@
         starterId = saved.starterId || (myRole === "host" ? playerId : saved.oppId || "");
         starterSolved = Boolean(saved.starterSolved);
         winner = saved.winner || null;
+        draws = saved.draws || 0;
+
+        if (myRole === "spectator") {
+          specHostId = saved.specHostId || "";
+          specHostName = saved.specHostName || "Gazdă";
+          specHostWins = saved.specHostWins || 0;
+          specHostGuesses = Array.isArray(saved.specHostGuesses) ? saved.specHostGuesses : [];
+          specHostReady = Boolean(saved.specHostReady);
+          specHostSecret = saved.specHostSecret || "";
+
+          specGuestId = saved.specGuestId || "";
+          specGuestName = saved.specGuestName || "Coleg";
+          specGuestWins = saved.specGuestWins || 0;
+          specGuestGuesses = Array.isArray(saved.specGuestGuesses) ? saved.specGuestGuesses : [];
+          specGuestReady = Boolean(saved.specGuestReady);
+          specGuestSecret = saved.specGuestSecret || "";
+          specHasSynced = false;
+
+          spectators.set(playerId, { id: playerId, name: getMyName(), lastSeen: Date.now() });
+          subscribedRoomTopic = `${TOPIC_PREFIX}/room/${roomId}`;
+          showScreen("game");
+          renderGameUI();
+          return;
+        }
 
         mySecret = saved.mySecret || "";
         myWins = saved.myWins || 0;
@@ -3004,7 +3648,6 @@
         oppWins = saved.oppWins || 0;
         oppGuesses = Array.isArray(saved.oppGuesses) ? saved.oppGuesses : [];
         oppReady = Boolean(saved.oppReady);
-        draws = saved.draws || 0;
 
         subscribedRoomTopic = `${TOPIC_PREFIX}/room/${roomId}`;
 
