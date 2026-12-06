@@ -100,7 +100,7 @@
       border: 1.5px solid var(--border-strong);
       border-radius: 14px;
       padding: 6px 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .name-bar label {
@@ -125,6 +125,56 @@
     }
 
     .name-bar input:focus { border-color: var(--pink); }
+
+    /* Selector numar cifre */
+    .digits-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--lavender-soft);
+      border: 1.5px solid #d8cbfa;
+      border-radius: 14px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+
+    .digits-bar span {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #6d4ec4;
+      white-space: nowrap;
+    }
+
+    .digits-choices {
+      display: flex;
+      gap: 5px;
+    }
+
+    .digit-choice-btn {
+      font-family: inherit;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1.5px solid #d8cbfa;
+      background: #ffffff;
+      color: #6d4ec4;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s var(--spring), background 0.15s, color 0.15s, border-color 0.15s;
+      touch-action: manipulation;
+    }
+
+    .digit-choice-btn:hover { transform: translateY(-1px); }
+
+    .digit-choice-btn.active {
+      background: linear-gradient(135deg, #9b7ede 0%, #7c5dfa 100%);
+      color: #ffffff;
+      border-color: #6d4ec4;
+      box-shadow: 0 2px 0 #5b3fd6;
+    }
 
     .lobby-top {
       display: flex;
@@ -163,13 +213,21 @@
     .room-item.open { background: #ffffff; border-color: var(--mint-border); }
     .room-item.open:hover { transform: translateY(-1px); }
 
-    .room-info { display: flex; flex-direction: column; gap: 2px; }
-    .room-name { font-weight: 800; font-size: 0.9rem; color: var(--text); }
-    .room-meta { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; }
+    .room-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .room-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .room-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 0.75rem; font-weight: 700; }
 
     .room-pill { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .room-pill.open { background: var(--mint-bg); color: var(--mint-text); border: 1px solid var(--mint-border); }
     .room-pill.full { background: var(--lavender-soft); color: #6d4ec4; border: 1px solid #d8cbfa; }
+    .room-pill.digits { background: var(--pink-soft); color: var(--pink-dark); border: 1px solid var(--border-strong); }
 
     .lobby-empty {
       text-align: center;
@@ -192,9 +250,9 @@
 
     /* Ecran alegere numar */
     .setup-card {
-      max-width: 380px;
+      max-width: 400px;
       margin: 14px auto 0;
-      padding: 16px 14px 14px;
+      padding: 16px 12px 14px;
       text-align: center;
       animation: popScaleIn 0.35s var(--spring) both;
     }
@@ -223,19 +281,20 @@
       white-space: nowrap;
     }
 
-    /* Casute PIN */
-    .pin-group { display: flex; justify-content: center; gap: 8px; }
-    .pin-group.compact { gap: 8px; }
+    /* Casute PIN (adaptabile la 3-6 cifre) */
+    .pin-group { display: flex; justify-content: center; gap: 7px; }
+    .pin-group.compact { gap: 6px; }
+    .pin-group.many { gap: 5px; }
 
     .pin-box {
       font-family: inherit;
-      width: 52px;
-      height: 58px;
-      border-radius: 15px;
+      width: 50px;
+      height: 56px;
+      border-radius: 14px;
       border: 2px solid var(--border);
       background: var(--surface-soft);
       color: var(--pink-dark);
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
       text-align: center;
       outline: none;
@@ -243,11 +302,25 @@
       transition: transform 0.14s var(--spring), border-color 0.16s, box-shadow 0.16s, background 0.16s;
     }
 
+    .pin-group.many .pin-box {
+      width: 42px;
+      height: 48px;
+      font-size: 1.35rem;
+      border-radius: 12px;
+    }
+
     .pin-group.compact .pin-box {
       width: 44px;
       height: 46px;
       font-size: 1.38rem;
       border-radius: 13px;
+    }
+
+    .pin-group.compact.many .pin-box {
+      width: 38px;
+      height: 42px;
+      font-size: 1.24rem;
+      border-radius: 11px;
     }
 
     .pin-box::placeholder { color: #ddb8d4; }
@@ -467,7 +540,7 @@
     .sb-name {
       font-weight: 800;
       font-size: 0.84rem;
-      max-width: 82px;
+      max-width: 76px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -669,8 +742,9 @@
       .app-header { margin-bottom: 6px; }
       .app-header h1 { font-size: 1.2rem; }
       .card { margin-bottom: 6px; border-radius: 15px; }
-      .sb-name { max-width: 62px; font-size: 0.78rem; }
+      .sb-name { max-width: 56px; font-size: 0.76rem; }
       .pin-group.compact .pin-box { width: 42px; height: 44px; font-size: 1.3rem; }
+      .pin-group.compact.many .pin-box { width: 35px; height: 40px; font-size: 1.18rem; }
       .numpad-key { height: 39px; font-size: 1.06rem; }
       .docked-actions .btn { height: 40px; font-size: 0.92rem; }
     }
@@ -822,7 +896,7 @@
       </div>
 
       <ul class="rules-list">
-        <li>Alegi un cod din <strong>4 cifre diferite</strong>, fără <strong>0</strong> la început.</li>
+        <li>Alegi un cod din <strong id="rules-digits-text">4 cifre diferite</strong>, fără <strong>0</strong> la început.</li>
         <li><span class="pill-p">P</span> Cifră corectă, exact pe poziția ei.</li>
         <li><span class="pill-f">F</span> Cifră prezentă în cod, dar pe altă poziție.</li>
         <li><strong>Ține apăsat</strong> pe o cifră de pe tastatură ca să o tai.</li>
@@ -836,12 +910,7 @@
           <button id="btn-clear-notes" class="btn small secondary" type="button">Curăță</button>
         </div>
         <div id="digit-pad" class="digit-pad"></div>
-        <div class="pos-slots">
-          <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
-          <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
-          <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
-          <input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />
-        </div>
+        <div id="pos-slots" class="pos-slots"></div>
       </div>
     </div>
   </div>
@@ -851,11 +920,21 @@
       <h1><span class="heart-beat">♡</span> F sau Punct <span class="heart-beat">♡</span></h1>
     </header>
 
-    <!-- 1. LOBBY: NUME + SALI LIVE + MODURI OFFLINE -->
+    <!-- 1. LOBBY: NUME + CIFRE + SALI LIVE + MODURI OFFLINE -->
     <section id="lobby-view" class="card lobby-card">
       <div class="name-bar">
         <label for="player-name-input">✿ Nume:</label>
         <input id="player-name-input" type="text" maxlength="18" placeholder="ex: Ionuț" autocomplete="off" />
+      </div>
+
+      <div class="digits-bar">
+        <span>🔢 Număr cifre:</span>
+        <div id="digits-choices" class="digits-choices" role="group" aria-label="Alege numărul de cifre">
+          <button type="button" class="digit-choice-btn" data-digits="3">3</button>
+          <button type="button" class="digit-choice-btn active" data-digits="4">4</button>
+          <button type="button" class="digit-choice-btn" data-digits="5">5</button>
+          <button type="button" class="digit-choice-btn" data-digits="6">6</button>
+        </div>
       </div>
 
       <div class="lobby-top">
@@ -884,17 +963,12 @@
       <div class="card setup-card">
         <div class="setup-top">
           <button id="btn-back-lobby" class="btn small secondary" type="button">← Înapoi</button>
-          <span id="setup-room-tag" class="room-tag">Sală nouă</span>
+          <span id="setup-room-tag" class="room-tag">Sală nouă • 4 cifre</span>
         </div>
 
-        <p id="setup-subtitle" class="setup-subtitle">Alege numărul tău secret</p>
+        <p id="setup-subtitle" class="setup-subtitle">Alege numărul tău secret (4 cifre)</p>
 
-        <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul secret din 4 cifre">
-          <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-          <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-          <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-          <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="•" />
-        </div>
+        <div id="secret-boxes" class="pin-group" role="group" aria-label="Codul secret"></div>
 
         <p id="secret-hint" class="live-hint"></p>
       </div>
@@ -907,7 +981,7 @@
       <!-- HUD COMPACT: SCOR + STATUS + REACTII -->
       <div class="card top-hud stagger-1">
         <div class="hud-row">
-          <span id="game-room-label" class="room-tag">Sala</span>
+          <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
 
           <div class="sb-inline">
             <span id="sb-my-name" class="sb-name pink">Tu</span>
@@ -941,12 +1015,7 @@
       <!-- ZONA GUESS COMPACTA -->
       <div class="card guess-card stagger-2" id="guess-card">
         <div class="guess-controls">
-          <div id="guess-boxes" class="pin-group compact" role="group" aria-label="Încercarea ta din 4 cifre">
-            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-            <input class="pin-box" type="text" inputmode="none" pattern="[0-9]*" maxlength="1" autocomplete="off" placeholder="?" />
-          </div>
+          <div id="guess-boxes" class="pin-group compact" role="group" aria-label="Încercarea ta"></div>
         </div>
         <p id="guess-hint" class="live-hint"></p>
       </div>
@@ -1025,6 +1094,14 @@
         return raw || "Jucător";
       }
 
+      function clampDigits(val) {
+        const n = Number(val);
+        return [3, 4, 5, 6].includes(n) ? n : 4;
+      }
+
+      let preferredDigits = clampDigits(safeGet(localStorage, "fsp_digits") || 4);
+      let codeLength = preferredDigits;
+
       function encodeCode(code) {
         if (!code) return "";
         return btoa(code.split("").map((ch, i) => String.fromCharCode(ch.charCodeAt(0) ^ (17 + i * 7))).join(""));
@@ -1035,23 +1112,24 @@
         try {
           const raw = atob(token);
           const decoded = raw.split("").map((ch, i) => String.fromCharCode(ch.charCodeAt(0) ^ (17 + i * 7))).join("");
-          return /^\d{4}$/.test(decoded) ? decoded : "";
+          return /^\d{3,6}$/.test(decoded) ? decoded : "";
         } catch (_) {
           return "";
         }
       }
 
-      function generateRandom4Digit() {
+      function generateRandomCode(len = codeLength) {
         const first = "123456789"[Math.floor(Math.random() * 9)];
         const rest = "0123456789".split("").filter((c) => c !== first);
         rest.sort(() => Math.random() - 0.5);
-        return first + rest.slice(0, 3).join("");
+        return first + rest.slice(0, len - 1).join("");
       }
 
       function calcPF(secret, guess) {
         let p = 0;
         let f = 0;
-        for (let i = 0; i < 4; i++) {
+        const n = secret.length;
+        for (let i = 0; i < n; i++) {
           if (secret[i] === guess[i]) p++;
           else if (secret.includes(guess[i])) f++;
         }
@@ -1195,15 +1273,16 @@
         if (e.key === "Escape" && helpModal && !helpModal.classList.contains("hidden")) closeHelp();
       });
 
-      // PIN Controller + Tastatura integrata fixata jos + Long-press pentru taiat cifre
-      function createPinController(containerId, numpadId, hintId, onSubmit, options = {}) {
+      // PIN Controller dinamic (3-6 cifre) + Tastatura fixata jos + Long-press taiere cifre
+      function createPinController(containerId, numpadId, hintId, placeholderChar, onSubmit, options = {}) {
         const group = $(containerId);
         const numpad = $(numpadId);
         const hintEl = $(hintId);
-        const boxes = Array.from(group.querySelectorAll(".pin-box"));
         const allowCrossOut = Boolean(options.allowCrossOut);
         const crossedDigits = new Set();
         const digitButtons = new Map();
+        let boxes = [];
+        let length = 4;
         let activeIdx = 0;
         let nativeKeyboardEnabled = false;
         let isDisabled = false;
@@ -1215,7 +1294,7 @@
         }
 
         function setActiveSlot(idx) {
-          activeIdx = Math.max(0, Math.min(3, idx));
+          activeIdx = Math.max(0, Math.min(length - 1, idx));
           boxes.forEach((b, i) => b.classList.toggle("active-slot", !isDisabled && i === activeIdx));
         }
 
@@ -1229,11 +1308,11 @@
           });
 
           if (val.length === 0) {
-            setHint(showMissingMsg ? "Introdu 4 cifre diferite" : "");
+            setHint(showMissingMsg ? `Introdu ${length} cifre diferite` : "");
             return false;
           }
 
-          if (boxes[0].value === "0") {
+          if (boxes[0] && boxes[0].value === "0") {
             boxes[0].classList.add("error-box");
             setHint("Prima cifră nu poate fi 0");
             return false;
@@ -1257,8 +1336,8 @@
             return false;
           }
 
-          if (val.length < 4) {
-            setHint(showMissingMsg ? "Completează toate cele 4 cifre" : "");
+          if (val.length < length) {
+            setHint(showMissingMsg ? `Completează toate cele ${length} cifre` : "");
             return false;
           }
 
@@ -1268,19 +1347,19 @@
         }
 
         function inputDigitAtActive(digit) {
-          if (isDisabled) return;
+          if (isDisabled || !boxes[activeIdx]) return;
           const box = boxes[activeIdx];
           box.value = digit;
           box.classList.remove("pop");
           void box.offsetWidth;
           box.classList.add("pop");
           validate(false);
-          if (activeIdx < 3) setActiveSlot(activeIdx + 1);
-          else setActiveSlot(3);
+          if (activeIdx < length - 1) setActiveSlot(activeIdx + 1);
+          else setActiveSlot(length - 1);
         }
 
         function handleBackspace() {
-          if (isDisabled) return;
+          if (isDisabled || !boxes[activeIdx]) return;
           if (boxes[activeIdx].value) {
             boxes[activeIdx].value = "";
             validate(false);
@@ -1302,7 +1381,7 @@
               b.classList.add("pop");
             }
           });
-          setActiveSlot(code.length >= 4 ? 3 : code.length);
+          setActiveSlot(code.length >= length ? length - 1 : code.length);
           validate(false);
         }
 
@@ -1338,7 +1417,85 @@
           const emptyIdx = boxes.findIndex((b) => !b.value);
           const target = emptyIdx === -1 ? 0 : emptyIdx;
           setActiveSlot(target);
-          if (nativeKeyboardEnabled) boxes[target].focus();
+          if (nativeKeyboardEnabled && boxes[target]) boxes[target].focus();
+        }
+
+        function setLength(newLen) {
+          length = clampDigits(newLen);
+          group.classList.toggle("many", length >= 5);
+          group.innerHTML = "";
+          boxes = [];
+
+          for (let idx = 0; idx < length; idx++) {
+            const box = document.createElement("input");
+            box.className = "pin-box";
+            box.type = "text";
+            box.setAttribute("inputmode", nativeKeyboardEnabled ? "numeric" : "none");
+            box.setAttribute("pattern", "[0-9]*");
+            box.maxLength = 1;
+            box.autocomplete = "off";
+            box.placeholder = placeholderChar;
+            box.disabled = isDisabled;
+
+            box.addEventListener("click", () => {
+              setActiveSlot(idx);
+              if (nativeKeyboardEnabled) box.select();
+            });
+
+            box.addEventListener("focus", () => {
+              setActiveSlot(idx);
+              if (nativeKeyboardEnabled) box.select();
+            });
+
+            box.addEventListener("input", () => {
+              const digits = box.value.replace(/\D/g, "");
+              if (!digits) {
+                box.value = "";
+                validate(false);
+                return;
+              }
+              if (digits.length > 1) {
+                for (let i = 0; i < length && i < digits.length; i++) boxes[i].value = digits[i];
+                const next = Math.min(digits.length, length - 1);
+                setActiveSlot(next);
+                boxes[next].focus();
+                validate(false);
+                return;
+              }
+              box.value = digits;
+              box.classList.remove("pop");
+              void box.offsetWidth;
+              box.classList.add("pop");
+              validate(false);
+              if (idx < length - 1) {
+                setActiveSlot(idx + 1);
+                boxes[idx + 1].focus();
+              }
+            });
+
+            box.addEventListener("keydown", (e) => {
+              if (e.key === "Backspace") {
+                e.preventDefault();
+                handleBackspace();
+                if (nativeKeyboardEnabled && boxes[activeIdx]) boxes[activeIdx].focus();
+              } else if (e.key === "ArrowLeft" && idx > 0) {
+                setActiveSlot(idx - 1);
+                boxes[idx - 1].focus();
+              } else if (e.key === "ArrowRight" && idx < length - 1) {
+                setActiveSlot(idx + 1);
+                boxes[idx + 1].focus();
+              } else if (e.key === "Enter") {
+                if (validate(true)) onSubmit();
+                else triggerShake();
+              }
+            });
+
+            group.appendChild(box);
+            boxes.push(box);
+          }
+
+          setActiveSlot(0);
+          setHint("");
         }
 
         if (numpad) {
@@ -1353,8 +1510,8 @@
               btn.addEventListener("click", () => {
                 nativeKeyboardEnabled = !nativeKeyboardEnabled;
                 boxes.forEach((b) => b.setAttribute("inputmode", nativeKeyboardEnabled ? "numeric" : "none"));
-                if (nativeKeyboardEnabled) boxes[activeIdx].focus();
-                else boxes[activeIdx].blur();
+                if (nativeKeyboardEnabled && boxes[activeIdx]) boxes[activeIdx].focus();
+                else if (boxes[activeIdx]) boxes[activeIdx].blur();
               });
             } else if (key === "⌫") {
               btn.addEventListener("click", handleBackspace);
@@ -1414,69 +1571,14 @@
           });
         }
 
-        boxes.forEach((box, idx) => {
-          box.addEventListener("click", () => {
-            setActiveSlot(idx);
-            if (nativeKeyboardEnabled) box.select();
-          });
-
-          box.addEventListener("focus", () => {
-            setActiveSlot(idx);
-            if (nativeKeyboardEnabled) box.select();
-          });
-
-          box.addEventListener("input", () => {
-            const digits = box.value.replace(/\D/g, "");
-            if (!digits) {
-              box.value = "";
-              validate(false);
-              return;
-            }
-            if (digits.length > 1) {
-              for (let i = 0; i < 4 && i < digits.length; i++) boxes[i].value = digits[i];
-              const next = Math.min(digits.length, 3);
-              setActiveSlot(next);
-              boxes[next].focus();
-              validate(false);
-              return;
-            }
-            box.value = digits;
-            box.classList.remove("pop");
-            void box.offsetWidth;
-            box.classList.add("pop");
-            validate(false);
-            if (idx < 3) {
-              setActiveSlot(idx + 1);
-              boxes[idx + 1].focus();
-            }
-          });
-
-          box.addEventListener("keydown", (e) => {
-            if (e.key === "Backspace") {
-              e.preventDefault();
-              handleBackspace();
-              if (nativeKeyboardEnabled) boxes[activeIdx].focus();
-            } else if (e.key === "ArrowLeft" && idx > 0) {
-              setActiveSlot(idx - 1);
-              boxes[idx - 1].focus();
-            } else if (e.key === "ArrowRight" && idx < 3) {
-              setActiveSlot(idx + 1);
-              boxes[idx + 1].focus();
-            } else if (e.key === "Enter") {
-              if (validate(true)) onSubmit();
-              else triggerShake();
-            }
-          });
-        });
-
-        setActiveSlot(0);
-        return { getValue, setValue, clear, clearCrossed, validate, triggerShake, setDisabled, focusFirst };
+        setLength(length);
+        return { getValue, setValue, setLength, clear, clearCrossed, validate, triggerShake, setDisabled, focusFirst };
       }
 
-      const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", () => confirmSecret(), { allowCrossOut: false });
-      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", () => sendGuess(), { allowCrossOut: true });
+      const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", "•", () => confirmSecret(), { allowCrossOut: false });
+      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", "?", () => sendGuess(), { allowCrossOut: true });
 
-      // Blocnotes 0-9
+      // Blocnotes 0-9 + sloturi poziții
       const digitPad = $("digit-pad");
       if (digitPad) {
         for (let d = 0; d <= 9; d++) {
@@ -1494,6 +1596,20 @@
         }
       }
 
+      function renderNotepadSlots(len) {
+        const slotsWrap = $("pos-slots");
+        if (!slotsWrap) return;
+        slotsWrap.innerHTML = "";
+        for (let i = 0; i < len; i++) {
+          const inp = document.createElement("input");
+          inp.className = "pos-box";
+          inp.maxLength = 1;
+          inp.setAttribute("inputmode", "numeric");
+          inp.placeholder = "•";
+          slotsWrap.appendChild(inp);
+        }
+      }
+
       function clearNotes() {
         document.querySelectorAll(".digit-btn").forEach((b) => {
           b.dataset.state = "0";
@@ -1501,6 +1617,36 @@
         });
         document.querySelectorAll(".pos-box").forEach((inp) => (inp.value = ""));
       }
+
+      function applyCodeLength(len) {
+        codeLength = clampDigits(len);
+        secretPin.setLength(codeLength);
+        guessPin.setLength(codeLength);
+        renderNotepadSlots(codeLength);
+        const rulesTxt = $("rules-digits-text");
+        if (rulesTxt) rulesTxt.textContent = `${codeLength} cifre diferite`;
+        $("my-secret").textContent = secretVisible ? mySecret : "•".repeat(codeLength);
+      }
+
+      // Selector cifre din Lobby
+      const choiceBtns = Array.from(document.querySelectorAll(".digit-choice-btn"));
+      function updateDigitChoiceUI() {
+        choiceBtns.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.digits) === preferredDigits);
+        });
+      }
+
+      choiceBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          preferredDigits = clampDigits(btn.dataset.digits);
+          safeSet(localStorage, "fsp_digits", String(preferredDigits));
+          updateDigitChoiceUI();
+          applyCodeLength(preferredDigits);
+        });
+      });
+
+      updateDigitChoiceUI();
+      applyCodeLength(preferredDigits);
 
       function launchConfetti() {
         const layer = $("confetti-layer");
@@ -1526,7 +1672,7 @@
       // ==========================================
       // CONEXIUNE SERVERLESS REAL-TIME (MQTT WSS)
       // ==========================================
-      const TOPIC_PREFIX = "fsp_kawaii_v4";
+      const TOPIC_PREFIX = "fsp_kawaii_v5";
       const PRIMARY_BROKER = "wss://broker.emqx.io:8084/mqtt";
       const BACKUP_BROKER = "wss://broker.hivemq.com:8884/mqtt";
 
@@ -1664,6 +1810,7 @@
           publishRoomEvent({
             type: "join",
             round: roundNum,
+            digits: codeLength,
             name: getMyName(),
             sec: encodeCode(mySecret),
           });
@@ -1671,6 +1818,7 @@
           publishRoomEvent({
             type: "ready",
             round: roundNum,
+            digits: codeLength,
             name: getMyName(),
             sec: encodeCode(mySecret),
           });
@@ -1708,6 +1856,7 @@
           publishLobbyMeta({
             roomId,
             label: roomLabel,
+            digits: codeLength,
             hostId: playerId,
             hostName: getMyName(),
             guestId: oppId || null,
@@ -1754,6 +1903,7 @@
 
         active.forEach((r) => {
           const isOpen = r.status === "waiting" && !r.guestId;
+          const roomDigits = clampDigits(r.digits || 4);
           const row = document.createElement("div");
           row.className = "room-item" + (isOpen ? " open" : "");
 
@@ -1768,10 +1918,15 @@
           const metaEl = document.createElement("div");
           metaEl.className = "room-meta";
 
-          const pill = document.createElement("span");
-          pill.className = "room-pill " + (isOpen ? "open" : "full");
-          pill.textContent = isOpen ? "1/2 • Loc liber" : "2/2 • În joc";
-          metaEl.appendChild(pill);
+          const statusPill = document.createElement("span");
+          statusPill.className = "room-pill " + (isOpen ? "open" : "full");
+          statusPill.textContent = isOpen ? "1/2 • Loc liber" : "2/2 • În joc";
+
+          const digitsPill = document.createElement("span");
+          digitsPill.className = "room-pill digits";
+          digitsPill.textContent = `${roomDigits} cifre`;
+
+          metaEl.append(statusPill, digitsPill);
           info.append(nameEl, metaEl);
 
           const joinBtn = document.createElement("button");
@@ -1785,6 +1940,7 @@
               myRole = "guest";
               roomId = r.roomId;
               roomLabel = r.label;
+              applyCodeLength(roomDigits);
               oppId = r.hostId;
               oppName = r.hostName || "Coleg";
               myWins = 0;
@@ -1792,8 +1948,8 @@
               draws = 0;
               roundNum = 1;
               pendingOppReady = null;
-              $("setup-room-tag").textContent = roomLabel;
-              $("setup-subtitle").textContent = `Intri contra ${oppName}`;
+              $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+              $("setup-subtitle").textContent = `Intri contra ${oppName} (${codeLength} cifre)`;
               secretPin.clear();
               showScreen("setup");
               secretPin.focusFirst();
@@ -1818,7 +1974,7 @@
         if (msg.type === "join" && myRole === "host") {
           if (oppId && oppId !== msg.senderId) return;
           const decoded = decodeCode(msg.sec);
-          if (!decoded) return;
+          if (!decoded || decoded.length !== codeLength) return;
 
           oppId = msg.senderId;
           oppName = (msg.name || "Coleg").slice(0, 18);
@@ -1831,6 +1987,7 @@
           publishRoomEvent({
             type: "welcome",
             hostName: getMyName(),
+            digits: codeLength,
             sec: encodeCode(mySecret),
             round: roundNum,
             hostWins: myWins,
@@ -1847,6 +2004,7 @@
           const decoded = decodeCode(msg.sec);
           if (!decoded) return;
           stopSyncRetry();
+          if (msg.digits) applyCodeLength(msg.digits);
           oppId = msg.senderId;
           oppName = (msg.hostName || "Coleg").slice(0, 18);
           oppSecret = decoded;
@@ -1984,20 +2142,21 @@
       // ==========================================
       // MODURI OFFLINE (BOT & 2 PE UN TELEFON)
       // ==========================================
-      function buildAllValidCodes() {
+      function buildAllValidCodes(len = codeLength) {
         const list = [];
-        for (let a = 1; a <= 9; a++) {
-          for (let b = 0; b <= 9; b++) {
-            if (b === a) continue;
-            for (let c = 0; c <= 9; c++) {
-              if (c === a || c === b) continue;
-              for (let d = 0; d <= 9; d++) {
-                if (d === a || d === b || d === c) continue;
-                list.push(`${a}${b}${c}${d}`);
-              }
+        function backtrack(current, usedMask) {
+          if (current.length === len) {
+            list.push(current);
+            return;
+          }
+          const startDigit = current.length === 0 ? 1 : 0;
+          for (let d = startDigit; d <= 9; d++) {
+            if ((usedMask & (1 << d)) === 0) {
+              backtrack(current + String(d), usedMask | (1 << d));
             }
           }
         }
+        backtrack("", 0);
         return list;
       }
 
@@ -2014,13 +2173,13 @@
             return sim.p === p && sim.f === f;
           });
 
-          if (starterSolved && p === 4) {
+          if (starterSolved && p === codeLength) {
             winner = "draw";
             draws += 1;
           } else if (starterSolved) {
             winner = playerId;
             myWins += 1;
-          } else if (p === 4) {
+          } else if (p === codeLength) {
             winner = "bot";
             oppWins += 1;
           } else {
@@ -2042,7 +2201,7 @@
         winner = null;
         winnerShown = false;
         secretVisible = false;
-        $("my-secret").textContent = "••••";
+        $("my-secret").textContent = "•".repeat(codeLength);
         $("winner-banner").innerHTML = "";
         $("winner-banner").classList.add("hidden");
         $("my-history").innerHTML = "";
@@ -2061,6 +2220,7 @@
           return;
         }
         $("lobby-hint").textContent = "";
+        applyCodeLength(preferredDigits);
         const code = Math.floor(100 + Math.random() * 900);
         gameMode = "online";
         myRole = "host";
@@ -2076,14 +2236,15 @@
         roundNum = 1;
         starterId = playerId;
 
-        $("setup-room-tag").textContent = roomLabel;
-        $("setup-subtitle").textContent = "Alege numărul tău secret";
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear();
         showScreen("setup");
         secretPin.focusFirst();
       }
 
       function startBotGame() {
+        applyCodeLength(preferredDigits);
         gameMode = "bot";
         myRole = "host";
         roomId = "bot";
@@ -2097,14 +2258,15 @@
         roundNum = 1;
         starterId = playerId;
 
-        $("setup-room-tag").textContent = roomLabel;
-        $("setup-subtitle").textContent = "Alege numărul tău secret";
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear();
         showScreen("setup");
         secretPin.focusFirst();
       }
 
       function startLocalDuoGame() {
+        applyCodeLength(preferredDigits);
         gameMode = "local_duo";
         myRole = "host";
         roomId = "duo";
@@ -2119,8 +2281,8 @@
         duoStep = 1;
         duoActivePlayer = 1;
 
-        $("setup-room-tag").textContent = roomLabel;
-        $("setup-subtitle").textContent = `${getMyName()} — alege codul (Jucător 2 nu se uită!)`;
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-subtitle").textContent = `${getMyName()} — alege ${codeLength} cifre (Jucător 2 nu se uită!)`;
         secretPin.clear();
         showScreen("setup");
         secretPin.focusFirst();
@@ -2139,7 +2301,7 @@
             resetMatchState();
             mySecret = chosen;
             duoStep = 2;
-            $("setup-subtitle").textContent = `${oppName} — alege codul (${getMyName()} nu se uită!)`;
+            $("setup-subtitle").textContent = `${oppName} — alege ${codeLength} cifre (${getMyName()} nu se uită!)`;
             secretPin.clear();
             secretPin.focusFirst();
             return;
@@ -2162,9 +2324,9 @@
         if (gameMode === "bot") {
           oppId = "bot";
           oppName = "Robot 🤖";
-          oppSecret = generateRandom4Digit();
+          oppSecret = generateRandomCode(codeLength);
           oppReady = true;
-          botCandidates = buildAllValidCodes();
+          botCandidates = buildAllValidCodes(codeLength);
           isMyTurn = true;
           showScreen("game");
           renderGameUI();
@@ -2243,7 +2405,7 @@
         if (gameMode === "bot") {
           const { p, f } = calcPF(oppSecret, guess);
           myGuesses.push({ guess, p, f });
-          if (p === 4) starterSolved = true;
+          if (p === codeLength) starterSolved = true;
           isMyTurn = false;
           renderGameUI();
           triggerBotMove();
@@ -2256,24 +2418,24 @@
             const { p, f } = calcPF(oppSecret, guess);
             myGuesses.push({ guess, p, f });
             if (roundStarter === 1) {
-              if (p === 4) starterSolved = true;
+              if (p === codeLength) starterSolved = true;
               duoActivePlayer = 2;
             } else {
-              if (starterSolved && p === 4) { winner = "draw"; draws += 1; }
+              if (starterSolved && p === codeLength) { winner = "draw"; draws += 1; }
               else if (starterSolved) { winner = "p2"; oppWins += 1; }
-              else if (p === 4) { winner = "p1"; myWins += 1; }
+              else if (p === codeLength) { winner = "p1"; myWins += 1; }
               else { duoActivePlayer = 2; }
             }
           } else {
             const { p, f } = calcPF(mySecret, guess);
             oppGuesses.push({ guess, p, f });
             if (roundStarter === 2) {
-              if (p === 4) starterSolved = true;
+              if (p === codeLength) starterSolved = true;
               duoActivePlayer = 1;
             } else {
-              if (starterSolved && p === 4) { winner = "draw"; draws += 1; }
+              if (starterSolved && p === codeLength) { winner = "draw"; draws += 1; }
               else if (starterSolved) { winner = "p1"; myWins += 1; }
-              else if (p === 4) { winner = "p2"; oppWins += 1; }
+              else if (p === codeLength) { winner = "p2"; oppWins += 1; }
               else { duoActivePlayer = 1; }
             }
           }
@@ -2288,15 +2450,15 @@
 
         const amIStarter = starterId === playerId;
         if (amIStarter) {
-          if (p === 4) starterSolved = true;
+          if (p === codeLength) starterSolved = true;
         } else {
-          if (starterSolved && p === 4) {
+          if (starterSolved && p === codeLength) {
             winner = "draw";
             draws += 1;
           } else if (starterSolved) {
             winner = oppId;
             oppWins += 1;
-          } else if (p === 4) {
+          } else if (p === codeLength) {
             winner = playerId;
             myWins += 1;
           }
@@ -2337,12 +2499,12 @@
           if (myRole === "host") startHostHeartbeat();
         } else if (gameMode === "local_duo") {
           duoStep = 1;
-          $("setup-subtitle").textContent = `${getMyName()} — alege codul (Jucător 2 nu se uită!)`;
+          $("setup-subtitle").textContent = `${getMyName()} — alege ${codeLength} cifre (Jucător 2 nu se uită!)`;
         }
 
-        $("setup-room-tag").textContent = `${roomLabel} • R${roundNum}`;
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`;
         if (gameMode !== "local_duo") {
-          $("setup-subtitle").textContent = "Alege noul număr secret";
+          $("setup-subtitle").textContent = `Alege noul număr secret (${codeLength} cifre)`;
         }
         secretPin.clear();
         showScreen("setup");
@@ -2364,6 +2526,7 @@
         oppId = "";
         oppReady = false;
         pendingOppReady = null;
+        applyCodeLength(preferredDigits);
         showScreen("lobby");
         renderLobbyRooms();
       }
@@ -2388,8 +2551,9 @@
       function renderGameUI() {
         const p1Name = getMyName();
         const p2Name = oppId ? oppName : "Așteptăm...";
+        const dots = "•".repeat(codeLength);
 
-        $("game-room-label").textContent = `${roomLabel} • R${roundNum}`;
+        $("game-room-label").textContent = `${roomLabel} • ${codeLength}c • R${roundNum}`;
         $("sb-my-name").textContent = p1Name;
         $("sb-my-wins").textContent = String(myWins);
         $("sb-opp-name").textContent = p2Name;
@@ -2411,7 +2575,7 @@
           $("btn-toggle-secret").classList.add("hidden");
         } else {
           $("btn-toggle-secret").classList.remove("hidden");
-          $("my-secret").textContent = secretVisible ? mySecret : "••••";
+          $("my-secret").textContent = secretVisible ? mySecret : dots;
         }
 
         renderTableRows("my-history", "my-empty", myGuesses);
@@ -2444,13 +2608,13 @@
               }
               launchConfetti();
             } else if (winner === "draw") {
-              heading.textContent = `Egalitate! Codul era ${oppSecret || "••••"} (つ≧▽≦)つ`;
+              heading.textContent = `Egalitate! Codul era ${oppSecret || dots} (つ≧▽≦)つ`;
               launchConfetti();
             } else if (winner === playerId) {
-              heading.textContent = `Ai câștigat, ${p1Name}! Codul era ${oppSecret || "••••"} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
+              heading.textContent = `Ai câștigat, ${p1Name}! Codul era ${oppSecret || dots} (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`;
               launchConfetti();
             } else {
-              heading.textContent = `${oppName} a câștigat! Codul era ${oppSecret || "••••"} (｡•́︿•̀｡)`;
+              heading.textContent = `${oppName} a câștigat! Codul era ${oppSecret || dots} (｡•́︿•̀｡)`;
             }
 
             const actionsDiv = document.createElement("div");
@@ -2519,7 +2683,7 @@
       on("btn-vs-bot", "click", startBotGame);
       on("btn-local-duo", "click", startLocalDuoGame);
       on("btn-back-lobby", "click", () => exitToLobby(true));
-      on("btn-random", "click", () => secretPin.setValue(generateRandom4Digit(), true));
+      on("btn-random", "click", () => secretPin.setValue(generateRandomCode(codeLength), true));
       on("btn-join", "click", confirmSecret);
       on("btn-guess", "click", sendGuess);
       on("btn-rematch", "click", () => beginNextRoundSetup(true));
@@ -2528,7 +2692,7 @@
 
       on("btn-toggle-secret", "click", () => {
         secretVisible = !secretVisible;
-        $("my-secret").textContent = secretVisible ? mySecret : "••••";
+        $("my-secret").textContent = secretVisible ? mySecret : "•".repeat(codeLength);
       });
 
       window.addEventListener("beforeunload", () => {
