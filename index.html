@@ -1672,6 +1672,14 @@
       // Bot
       let botCandidates = [];
 
+      function hasAlreadyGuessed(candidate) {
+        if (!candidate) return false;
+        const activeList = (gameMode === "local_duo" && duoActivePlayer === 2)
+          ? oppGuesses
+          : myGuesses;
+        return activeList.some((item) => item && item.guess === candidate);
+      }
+
       // Persistenta sesiune activa in localStorage pentru reintrare automata in sala
       const SESSION_STORAGE_KEY = "fsp_active_session_v3";
       const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
@@ -2287,12 +2295,13 @@
         }
       });
 
-      // PIN Controller dinamic (3-6 cifre) + Tastatura fixata jos + Long-press taiere cifre
+      // PIN Controller dinamic (3-6 cifre) + Tastatura fixata jos + Long-press taiere cifre + Blocare duplicate
       function createPinController(containerId, numpadId, hintId, placeholderChar, onSubmit, options = {}) {
         const group = $(containerId);
         const numpad = $(numpadId);
         const hintEl = $(hintId);
         const allowCrossOut = Boolean(options.allowCrossOut);
+        const checkDuplicate = typeof options.checkDuplicate === "function" ? options.checkDuplicate : null;
         const crossedDigits = new Set();
         const digitButtons = new Map();
         let boxes = [];
@@ -2352,6 +2361,12 @@
 
           if (val.length < length) {
             setHint(showMissingMsg ? `Completează toate cele ${length} cifre` : "");
+            return false;
+          }
+
+          if (checkDuplicate && checkDuplicate(val)) {
+            boxes.forEach((b) => b.classList.add("error-box"));
+            setHint("Ai mai încercat numărul ăsta!");
             return false;
           }
 
@@ -2590,7 +2605,10 @@
       }
 
       const secretPin = createPinController("secret-boxes", "secret-numpad", "secret-hint", "•", () => confirmSecret(), { allowCrossOut: false });
-      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", "?", () => sendGuess(), { allowCrossOut: true });
+      const guessPin = createPinController("guess-boxes", "guess-numpad", "guess-hint", "?", () => sendGuess(), {
+        allowCrossOut: true,
+        checkDuplicate: (val) => hasAlreadyGuessed(val),
+      });
 
       // Blocnotes 0-9 + sloturi poziții
       const digitPad = $("digit-pad");
@@ -3303,14 +3321,12 @@
       }
 
       function handleRoomMessage(msg) {
-        // Chat (de la jucatori sau spectatori)
         if (msg.type === "chat" && msg.msg) {
           appendChatMessage(msg.msg, true);
           saveActiveSession();
           return;
         }
 
-        // Reactii (de la jucatori sau spectatori)
         if (msg.type === "react") {
           const rawSender = (msg.name || (msg.senderId === oppId ? oppName : "Spectator")).slice(0, 18);
           if (msg.fromSpectator) {
@@ -3324,7 +3340,6 @@
           return;
         }
 
-        // Prezenta spectatorilor
         if (msg.type === "spec_ping") {
           const sName = (msg.name || "Spectator").slice(0, 18);
           const isNew = !spectators.has(msg.senderId);
@@ -4019,6 +4034,10 @@
         }
 
         const guess = guessPin.getValue();
+        if (hasAlreadyGuessed(guess)) {
+          guessPin.triggerShake("Ai mai încercat numărul ăsta!");
+          return;
+        }
         guessPin.clear();
 
         if (gameMode === "bot") {
