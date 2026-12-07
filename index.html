@@ -7,6 +7,9 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>♡ F sau Punct ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -20,8 +23,8 @@
     }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body {
-      font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif; color:var(--text);
-      min-height:100vh; padding:10px 8px 168px; line-height:1.35; overflow-x:hidden;
+      font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+      font-weight:700; color:var(--text); min-height:100vh; padding:10px 8px 168px; line-height:1.35; overflow-x:hidden;
       background:radial-gradient(var(--dot) 1.5px,transparent 1.5px),linear-gradient(155deg,var(--bg-top) 0%,var(--bg-mid) 52%,var(--bg-bot) 100%);
       background-size:20px 20px,100% 100%;
     }
@@ -31,7 +34,7 @@
     .hidden { display:none !important; }
 
     .app-header { text-align:center; margin-bottom:8px; padding:0 74px; animation:fadeDown .45s var(--spring) both; }
-    .app-header h1 { font-size:1.28rem; font-weight:800; color:var(--pink-d); text-shadow:0 2px 0 #fff,0 4px 10px rgba(255,107,157,.2); white-space:nowrap; }
+    .app-header h1 { font-size:1.32rem; font-weight:800; color:var(--pink-d); text-shadow:0 2px 0 #fff,0 4px 10px rgba(255,107,157,.2); white-space:nowrap; }
     .heart-beat { display:inline-block; animation:pulse 2.4s ease-in-out infinite; }
 
     .card { background:var(--surface); border:2px solid var(--border); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; box-shadow:var(--shadow); transition:border-color .2s,box-shadow .2s; }
@@ -39,35 +42,35 @@
 
     .name-bar, .digits-bar { display:flex; align-items:center; gap:8px; border-radius:14px; padding:6px 10px; margin-bottom:8px; }
     .name-bar { background:var(--pink-s); border:1.5px solid var(--border-s); }
-    .name-bar label { font-size:.82rem; font-weight:800; color:var(--pink-d); white-space:nowrap; }
-    .name-bar input { flex:1; min-width:0; font:800 .9rem inherit; color:var(--text); background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:4px 9px; outline:none; }
+    .name-bar label { font-size:.84rem; font-weight:800; color:var(--pink-d); white-space:nowrap; }
+    .name-bar input { flex:1; min-width:0; font-family:inherit; font-weight:800; font-size:.92rem; color:var(--text); background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:4px 9px; outline:none; }
     .name-bar input:focus { border-color:var(--pink); }
 
     .digits-bar { justify-content:space-between; background:var(--lav-s); border:1.5px solid #d8cbfa; margin-bottom:10px; }
-    .digits-bar span { font-size:.82rem; font-weight:800; color:#6d4ec4; white-space:nowrap; }
+    .digits-bar span { font-size:.84rem; font-weight:800; color:#6d4ec4; white-space:nowrap; }
     .digits-choices { display:flex; gap:5px; }
-    .digit-choice-btn { font:800 .82rem inherit; min-width:34px; height:28px; padding:0 8px; border-radius:999px; border:1.5px solid #d8cbfa; background:#fff; color:#6d4ec4; cursor:pointer; touch-action:manipulation; transition:transform .12s var(--spring),background .15s,color .15s; }
+    .digit-choice-btn { font-family:inherit; font-weight:800; font-size:.85rem; min-width:34px; height:28px; padding:0 8px; border-radius:999px; border:1.5px solid #d8cbfa; background:#fff; color:#6d4ec4; cursor:pointer; touch-action:manipulation; transition:transform .12s var(--spring),background .15s,color .15s; }
     .digit-choice-btn.active { background:linear-gradient(135deg,#9b7ede,#7c5dfa); color:#fff; border-color:#6d4ec4; box-shadow:0 2px 0 #5b3fd6; }
 
     .online-box { background:#f6fbff; border:1.5px solid var(--sky-b); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
-    .online-box-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:.82rem; font-weight:800; color:var(--sky-t); }
+    .online-box-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:.84rem; font-weight:800; color:var(--sky-t); }
     .online-chips { display:flex; flex-wrap:wrap; gap:5px; max-height:92px; overflow-y:auto; }
-    .player-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#fff; border:1.5px solid var(--sky-b); font-size:.76rem; font-weight:800; max-width:100%; }
+    .player-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#fff; border:1.5px solid var(--sky-b); font-size:.78rem; font-weight:800; max-width:100%; }
     .player-chip.me { background:var(--pink-s); border-color:var(--border-s); color:var(--pink-d); }
     .p-dot { width:7px; height:7px; border-radius:50%; background:#22c55e; flex-shrink:0; }
-    .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:110px; }
-    .p-tag { font-size:.68rem; font-weight:700; color:var(--muted); background:var(--soft); padding:0 5px; border-radius:999px; white-space:nowrap; }
-    .online-empty-text { font-size:.78rem; font-weight:700; color:var(--muted); }
+    .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:110px; font-weight:800; }
+    .p-tag { font-size:.69rem; font-weight:800; color:var(--muted); background:var(--soft); padding:0 5px; border-radius:999px; white-space:nowrap; }
+    .online-empty-text { font-size:.8rem; font-weight:700; color:var(--muted); }
 
     .modal-online-list { display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow-y:auto; }
-    .modal-player-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:12px; background:var(--soft); border:1.5px solid var(--border); font-size:.85rem; font-weight:800; }
+    .modal-player-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:12px; background:var(--soft); border:1.5px solid var(--border); font-size:.86rem; font-weight:800; }
     .modal-player-row.me { background:var(--pink-s); border-color:var(--border-s); }
     .modal-player-left { display:flex; align-items:center; gap:7px; min-width:0; }
-    .modal-player-status { font-size:.74rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#fff; color:var(--muted); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
+    .modal-player-status { font-size:.75rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#fff; color:var(--muted); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
 
     .lobby-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-    .lobby-title { font-size:.92rem; font-weight:800; }
-    .net-pill { font-size:.7rem; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--peach); color:var(--peach-t); }
+    .lobby-title { font-size:.94rem; font-weight:800; }
+    .net-pill { font-size:.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--peach); color:var(--peach-t); }
     .net-pill.online { background:var(--mint); color:var(--mint-t); }
 
     .room-list { display:flex; flex-direction:column; gap:7px; margin-bottom:10px; }
@@ -75,31 +78,31 @@
     .room-item.open { background:#fff; border-color:var(--mint-b); }
     .room-item:hover { transform:translateY(-1px); }
     .room-info { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
-    .room-name { font-weight:800; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .room-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:.75rem; font-weight:700; }
+    .room-name { font-weight:800; font-size:.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .room-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:.76rem; font-weight:800; }
     .room-actions { display:flex; align-items:center; gap:5px; flex-shrink:0; }
-    .room-pill { padding:1px 8px; border-radius:999px; font-size:.72rem; font-weight:800; }
+    .room-pill { padding:1px 8px; border-radius:999px; font-size:.73rem; font-weight:800; }
     .room-pill.open { background:var(--mint); color:var(--mint-t); border:1px solid var(--mint-b); }
     .room-pill.full { background:var(--lav-s); color:#6d4ec4; border:1px solid #d8cbfa; }
     .room-pill.digits { background:var(--pink-s); color:var(--pink-d); border:1px solid var(--border-s); }
     .room-pill.specs { background:var(--sky); color:var(--sky-t); border:1px solid var(--sky-b); }
-    .lobby-empty { text-align:center; padding:12px 8px; color:var(--muted); font-size:.85rem; font-weight:700; border:1.5px dashed var(--border); border-radius:14px; }
+    .lobby-empty { text-align:center; padding:12px 8px; color:var(--muted); font-size:.86rem; font-weight:700; border:1.5px dashed var(--border); border-radius:14px; }
     .btn-full { width:100%; }
     .offline-modes { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; }
 
     .setup-card { max-width:400px; margin:14px auto 0; padding:16px 12px 14px; text-align:center; animation:popIn .35s var(--spring) both; }
     .setup-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-    .setup-subtitle { font-size:.9rem; font-weight:800; color:var(--pink-d); margin-bottom:14px; }
-    .room-tag { font-size:.74rem; font-weight:800; color:var(--pink-d); background:var(--pink-s); padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .setup-subtitle { font-size:.92rem; font-weight:800; color:var(--pink-d); margin-bottom:14px; }
+    .room-tag { font-size:.75rem; font-weight:800; color:var(--pink-d); background:var(--pink-s); padding:2px 8px; border-radius:999px; white-space:nowrap; }
 
     .pin-group { display:flex; justify-content:center; gap:7px; }
     .pin-group.compact { gap:6px; }
     .pin-group.many { gap:5px; }
-    .pin-box { font:800 1.55rem inherit; width:50px; height:56px; border-radius:14px; border:2px solid var(--border); background:var(--soft); color:var(--pink-d); text-align:center; outline:none; box-shadow:0 3px 0 var(--border); transition:transform .14s var(--spring),border-color .16s,box-shadow .16s; }
-    .pin-group.many .pin-box { width:42px; height:48px; font-size:1.35rem; border-radius:12px; }
-    .pin-group.compact .pin-box { width:44px; height:46px; font-size:1.38rem; border-radius:13px; }
-    .pin-group.compact.many .pin-box { width:38px; height:42px; font-size:1.24rem; border-radius:11px; }
-    .pin-box::placeholder { color:#ddb8d4; }
+    .pin-box { font-family:inherit; font-weight:800; font-size:1.6rem; width:50px; height:56px; border-radius:14px; border:2px solid var(--border); background:var(--soft); color:var(--pink-d); text-align:center; outline:none; box-shadow:0 3px 0 var(--border); transition:transform .14s var(--spring),border-color .16s,box-shadow .16s; }
+    .pin-group.many .pin-box { width:42px; height:48px; font-size:1.38rem; border-radius:12px; }
+    .pin-group.compact .pin-box { width:44px; height:46px; font-size:1.42rem; border-radius:13px; }
+    .pin-group.compact.many .pin-box { width:38px; height:42px; font-size:1.26rem; border-radius:11px; }
+    .pin-box::placeholder { color:#ddb8d4; font-weight:800; }
     .pin-box:focus, .pin-box.active-slot { background:#fff; border-color:var(--pink); transform:translateY(-2px) scale(1.03); box-shadow:0 4px 0 var(--pink),0 0 0 3px rgba(255,107,157,.16); }
     .pin-box.filled { background:#fff; border-color:var(--border-s); }
     .pin-box.pop { animation:digitPop .22s var(--spring); }
@@ -107,54 +110,54 @@
     .pin-box.valid-box { border-color:var(--mint-b); box-shadow:0 3px 0 var(--mint-b); }
     .pin-box:disabled { opacity:.45; cursor:not-allowed; transform:none; }
     .pin-group.shake { animation:shake .35s ease; }
-    .live-hint { font-size:.78rem; font-weight:700; color:var(--coral-t); margin-top:6px; min-height:1.1em; text-align:center; }
+    .live-hint { font-size:.8rem; font-weight:800; color:var(--coral-t); margin-top:6px; min-height:1.1em; text-align:center; }
     .live-hint.soft { color:var(--muted); }
 
     .docked-numpad-wrap { position:fixed; left:0; right:0; bottom:0; z-index:999; background:rgba(255,255,255,.98); backdrop-filter:blur(10px); border-top:2px solid var(--border-s); box-shadow:0 -6px 22px rgba(244,114,182,.18); padding:7px 10px calc(9px + env(safe-area-inset-bottom,0px)); }
     .mini-numpad { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; max-width:500px; margin:0 auto; }
-    .numpad-key { font:800 1.1rem inherit; height:40px; border-radius:12px; border:1.5px solid var(--border); background:var(--soft); color:var(--text); cursor:pointer; box-shadow:0 2px 0 var(--border); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; transition:transform .08s,background .12s; }
+    .numpad-key { font-family:inherit; font-weight:800; font-size:1.15rem; height:40px; border-radius:12px; border:1.5px solid var(--border); background:var(--soft); color:var(--text); cursor:pointer; box-shadow:0 2px 0 var(--border); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; transition:transform .08s,background .12s; }
     .numpad-key:active:not(:disabled), .numpad-key.holding:not(:disabled) { transform:translateY(2px) scale(.95); background:var(--pink-s); border-color:var(--pink); }
     .numpad-key.crossed { background:var(--coral); border-color:var(--coral-b); box-shadow:0 2px 0 var(--coral-b); color:var(--coral-t); text-decoration:line-through; text-decoration-thickness:2.5px; opacity:.72; }
     .numpad-key:disabled { opacity:.45; cursor:not-allowed; }
-    .numpad-key.key-del { background:var(--coral); border-color:var(--coral-b); box-shadow:0 2px 0 var(--coral-b); color:var(--coral-t); font-size:1rem; }
-    .numpad-key.key-kb { background:var(--lav-s); border-color:#d8cbfa; box-shadow:0 2px 0 #d8cbfa; color:var(--lav); font-size:.9rem; }
+    .numpad-key.key-del { background:var(--coral); border-color:var(--coral-b); box-shadow:0 2px 0 var(--coral-b); color:var(--coral-t); font-size:1.05rem; }
+    .numpad-key.key-kb { background:var(--lav-s); border-color:#d8cbfa; box-shadow:0 2px 0 #d8cbfa; color:var(--lav); font-size:.95rem; }
     .docked-actions { display:flex; gap:8px; max-width:500px; margin:7px auto 0; }
-    .docked-actions .btn { height:41px; font-size:.95rem; display:inline-flex; align-items:center; justify-content:center; }
+    .docked-actions .btn { height:41px; font-size:.96rem; display:inline-flex; align-items:center; justify-content:center; }
     .docked-actions .btn.primary { flex:1; }
 
-    .btn { font:800 .9rem inherit; border:none; border-radius:999px; padding:9px 18px; cursor:pointer; white-space:nowrap; touch-action:manipulation; transition:transform .14s var(--spring),opacity .14s; }
+    .btn { font-family:inherit; font-weight:800; font-size:.92rem; border:none; border-radius:999px; padding:9px 18px; cursor:pointer; white-space:nowrap; touch-action:manipulation; transition:transform .14s var(--spring),opacity .14s; }
     .btn:hover:not(:disabled) { transform:translateY(-1px) scale(1.01); }
     .btn:active:not(:disabled) { transform:translateY(1px) scale(.98); }
     .btn:disabled { opacity:.48; cursor:not-allowed; }
     .btn.primary { background:linear-gradient(135deg,#ff7eb3,#ff5c93); color:#fff; box-shadow:0 3px 0 #d93b72,0 4px 10px rgba(255,92,147,.22); }
     .btn.secondary { background:#fff; color:var(--text); border:1.5px solid var(--border); box-shadow:0 2px 0 var(--border); }
     .btn.spectate-btn { background:var(--sky); color:var(--sky-t); border:1.5px solid var(--sky-b); box-shadow:0 2px 0 var(--sky-b); }
-    .btn.small { padding:4px 10px; font-size:.76rem; }
-    .btn-icon { background:var(--pink-s); border:1.5px solid var(--border); border-radius:999px; width:27px; height:27px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:.84rem; color:var(--pink-d); font-weight:800; flex-shrink:0; touch-action:manipulation; transition:transform .16s var(--spring); }
+    .btn.small { padding:4px 10px; font-size:.78rem; }
+    .btn-icon { font-family:inherit; background:var(--pink-s); border:1.5px solid var(--border); border-radius:999px; width:27px; height:27px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:.86rem; color:var(--pink-d); font-weight:800; flex-shrink:0; touch-action:manipulation; transition:transform .16s var(--spring); }
     .btn-icon:hover { transform:scale(1.08); }
 
     .top-hud { padding:7px 10px; background:linear-gradient(135deg,#fff,#fff7fb 50%,#f7f3ff); display:flex; flex-direction:column; gap:6px; position:relative; }
     .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .sb-inline { display:flex; align-items:center; justify-content:center; gap:5px; flex:1; min-width:0; }
-    .sb-name { font-weight:800; font-size:.84rem; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sb-name { font-weight:800; font-size:.86rem; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sb-name.pink { color:var(--pink-d); }
     .sb-name.lavender { color:var(--lav); }
-    .sb-points { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 6px; border-radius:8px; font-weight:800; font-size:.86rem; }
+    .sb-points { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 6px; border-radius:8px; font-weight:800; font-size:.88rem; }
     .sb-points.pink { background:var(--pink-s); color:var(--pink-d); border:1.5px solid var(--border-s); }
     .sb-points.lavender { background:var(--lav-s); color:var(--lav); border:1.5px solid #d8cbfa; }
-    .sb-sep { font-size:.74rem; font-weight:800; color:var(--muted); }
-    .sb-draws { font-size:.68rem; font-weight:800; color:var(--muted); background:#f8fafc; padding:1px 5px; border-radius:6px; }
+    .sb-sep { font-size:.76rem; font-weight:800; color:var(--muted); }
+    .sb-draws { font-size:.7rem; font-weight:800; color:var(--muted); background:#f8fafc; padding:1px 5px; border-radius:6px; }
     .secret-pill, .hud-actions, .hud-social { display:flex; align-items:center; gap:4px; }
-    .secret-mask { letter-spacing:2px; color:var(--pink-d); background:var(--pink-s); padding:2px 8px; border-radius:9px; font-size:.84rem; }
+    .secret-mask { letter-spacing:2px; font-weight:800; color:var(--pink-d); background:var(--pink-s); padding:2px 8px; border-radius:9px; font-size:.86rem; }
     .secret-mask.spec-badge { letter-spacing:0; background:var(--sky); color:var(--sky-t); border:1px solid var(--sky-b); font-size:.76rem; }
-    .badge { padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:800; text-align:center; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:.78rem; font-weight:800; text-align:center; }
     .badge.turn { background:var(--mint); color:var(--mint-t); border:1.5px solid var(--mint-b); animation:softPulse 1.8s ease-in-out infinite; }
     .badge.wait { background:var(--lav-s); color:#6d4ec4; border:1.5px solid #d8cbfa; }
 
     .spectators-bar { display:flex; align-items:center; gap:6px; padding:4px 10px; border-radius:12px; background:var(--sky); border:1px solid var(--sky-b); color:var(--sky-t); font-size:.76rem; font-weight:800; overflow:hidden; }
     .spectators-bar .spec-list { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
 
-    .btn-react { background:linear-gradient(135deg,#fff3bf,#ffe4ef); border:1.5px solid var(--border-s); border-radius:999px; height:28px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; font-size:.88rem; font-weight:800; color:var(--pink-d); box-shadow:0 2px 0 var(--border); flex-shrink:0; touch-action:manipulation; transition:transform .15s var(--spring); }
+    .btn-react { font-family:inherit; background:linear-gradient(135deg,#fff3bf,#ffe4ef); border:1.5px solid var(--border-s); border-radius:999px; height:28px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; font-size:.88rem; font-weight:800; color:var(--pink-d); box-shadow:0 2px 0 var(--border); flex-shrink:0; touch-action:manipulation; transition:transform .15s var(--spring); }
     .btn-react.chat-btn { background:linear-gradient(135deg,#e0f2fe,#f1ebff); border-color:var(--sky-b); color:var(--sky-t); }
     .btn-react.chat-btn.active { background:linear-gradient(135deg,#38bdf8,#0284c7); color:#fff; border-color:#0284c7; }
     .chat-badge { background:var(--pink-d); color:#fff; font-size:.68rem; font-weight:800; padding:0 5px; border-radius:999px; line-height:1.35; }
@@ -166,27 +169,27 @@
 
     .chat-panel { display:flex; flex-direction:column; gap:6px; padding:7px 8px; border-radius:14px; background:#fff; border:1.5px solid var(--sky-b); box-shadow:0 6px 16px rgba(3,105,161,.12); animation:popIn .2s var(--spring) both; }
     .chat-messages { display:flex; flex-direction:column; gap:4px; max-height:112px; overflow-y:auto; padding-right:2px; }
-    .chat-empty { text-align:center; font-size:.76rem; font-weight:700; color:var(--muted); padding:6px 0; }
-    .chat-msg { display:flex; align-items:baseline; gap:5px; padding:4px 8px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.8rem; line-height:1.3; word-break:break-word; }
+    .chat-empty { text-align:center; font-size:.78rem; font-weight:700; color:var(--muted); padding:6px 0; }
+    .chat-msg { display:flex; align-items:baseline; gap:5px; padding:4px 8px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.82rem; line-height:1.3; word-break:break-word; }
     .chat-msg.host { background:#fff5f9; border-color:var(--border-s); }
     .chat-msg.guest { background:var(--lav-s); border-color:#d8cbfa; }
     .chat-msg.spectator { background:#f0f9ff; border-color:var(--sky-b); }
-    .chat-msg.system { justify-content:center; background:transparent; border:none; color:var(--muted); font-size:.72rem; font-weight:800; padding:2px 0; }
+    .chat-msg.system { justify-content:center; background:transparent; border:none; color:var(--muted); font-size:.74rem; font-weight:800; padding:2px 0; }
     .chat-sender { font-weight:800; white-space:nowrap; flex-shrink:0; }
     .chat-msg.host .chat-sender { color:var(--pink-d); }
     .chat-msg.guest .chat-sender { color:var(--lav); }
     .chat-msg.spectator .chat-sender { color:var(--sky-t); }
-    .chat-text { font-weight:600; }
+    .chat-text { font-weight:700; }
     .chat-form { display:flex; align-items:center; gap:6px; }
-    .chat-form input { flex:1; min-width:0; font:700 .84rem inherit; color:var(--text); background:var(--soft); border:1.5px solid var(--border-s); border-radius:999px; padding:6px 12px; outline:none; }
+    .chat-form input { flex:1; min-width:0; font-family:inherit; font-weight:700; font-size:.85rem; color:var(--text); background:var(--soft); border:1.5px solid var(--border-s); border-radius:999px; padding:6px 12px; outline:none; }
     .chat-form input:focus { background:#fff; border-color:var(--sky-t); }
-    .chat-form .btn { padding:6px 13px; font-size:.82rem; }
+    .chat-form .btn { padding:6px 13px; font-size:.84rem; }
 
     .reaction-stage, .confetti-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
     .reaction-stage { z-index:1005; }
     .confetti-layer { z-index:1002; }
     .confetti-piece { position:absolute; top:-20px; animation:confettiFall linear forwards; }
-    .reaction-toast { position:absolute; bottom:168px; transform:translateX(-50%); display:inline-flex; align-items:center; gap:6px; max-width:88vw; background:rgba(255,255,255,.97); border:2px solid var(--pink); border-radius:999px; padding:6px 14px; box-shadow:0 10px 24px rgba(230,73,128,.25); font-weight:800; font-size:.85rem; animation:reactFloat 2.6s cubic-bezier(.22,1,.36,1) forwards; }
+    .reaction-toast { position:absolute; bottom:168px; transform:translateX(-50%); display:inline-flex; align-items:center; gap:6px; max-width:88vw; background:rgba(255,255,255,.97); border:2px solid var(--pink); border-radius:999px; padding:6px 14px; box-shadow:0 10px 24px rgba(230,73,128,.25); font-weight:800; font-size:.86rem; animation:reactFloat 2.6s cubic-bezier(.22,1,.36,1) forwards; }
     body.spectator-mode .reaction-toast, body.chat-typing .reaction-toast { bottom:36px; }
     .reaction-toast.opp { border-color:var(--lav); box-shadow:0 10px 24px rgba(124,93,250,.25); }
     .reaction-toast.spec { border-color:var(--sky-b); box-shadow:0 10px 24px rgba(3,105,161,.22); }
@@ -199,21 +202,21 @@
 
     .history-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .history-card { padding:8px 6px; }
-    .history-title { font-size:.84rem; font-weight:800; margin-bottom:4px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .history-title { font-size:.86rem; font-weight:800; margin-bottom:4px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .history-title.pink { color:var(--pink-d); }
     .history-title.lavender { color:var(--lav); }
-    table { width:100%; border-collapse:collapse; font-size:.86rem; }
-    th, td { padding:4px 2px; border-bottom:1.5px dashed var(--border); text-align:center; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th, td { padding:4px 2px; border-bottom:1.5px dashed var(--border); text-align:center; font-weight:800; }
     tbody tr:last-child td { border-bottom:none; }
     tbody tr.new-row { animation:rowIn .3s var(--spring) both; }
-    th { color:var(--muted); font-weight:800; font-size:.68rem; text-transform:uppercase; }
-    th:first-child, td:first-child { width:18px; font-size:.72rem; color:var(--muted); }
-    .empty-note { text-align:center; color:#cbb5ce; font-size:.84rem; font-weight:700; padding:6px 0 2px; }
-    .pill-p, .pill-f { display:inline-block; min-width:28px; padding:1px 5px; border-radius:999px; font-weight:800; font-size:.75rem; }
+    th { color:var(--muted); font-weight:800; font-size:.7rem; text-transform:uppercase; }
+    th:first-child, td:first-child { width:18px; font-size:.74rem; color:var(--muted); }
+    .empty-note { text-align:center; color:#cbb5ce; font-size:.86rem; font-weight:800; padding:6px 0 2px; }
+    .pill-p, .pill-f { display:inline-block; min-width:28px; padding:1px 5px; border-radius:999px; font-weight:800; font-size:.76rem; }
     .pill-p { background:var(--mint); color:var(--mint-t); border:1px solid var(--mint-b); }
     .pill-f { background:var(--peach); color:var(--peach-t); border:1px solid var(--peach-b); }
 
-    .online-fab, .help-fab { position:fixed; top:8px; z-index:40; height:32px; border:2px solid #fff; color:#fff; font:800 .82rem inherit; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring); }
+    .online-fab, .help-fab { position:fixed; top:8px; z-index:40; height:32px; border:2px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.84rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring); }
     .online-fab { left:10px; padding:0 10px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:4px; box-shadow:0 3px 10px rgba(2,132,199,.3); }
     .help-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,#ff7eb3,#ff5c93); font-size:1rem; box-shadow:0 3px 10px rgba(255,92,147,.32); }
     .online-fab:hover, .help-fab:hover { transform:scale(1.07); }
@@ -221,22 +224,22 @@
     .modal-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(74,51,77,.32); backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center; padding:14px; }
     .modal-card { width:100%; max-width:400px; background:#fff; border:2px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 18px 40px rgba(74,51,77,.22); animation:popIn .28s var(--spring) both; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-    .modal-header h2 { font-size:1.05rem; font-weight:800; color:var(--pink-d); }
-    .btn-close { background:var(--pink-s); border:none; color:var(--pink-d); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; }
-    .rules-list { list-style:none; display:flex; flex-direction:column; gap:7px; font-size:.86rem; font-weight:700; }
+    .modal-header h2 { font-size:1.08rem; font-weight:800; color:var(--pink-d); }
+    .btn-close { font-family:inherit; background:var(--pink-s); border:none; color:var(--pink-d); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; }
+    .rules-list { list-style:none; display:flex; flex-direction:column; gap:7px; font-size:.88rem; font-weight:700; }
     .rules-list li { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
     .modal-divider { border-top:1.5px dashed var(--border); margin:10px 0; }
-    .notepad-header { display:flex; justify-content:space-between; align-items:center; font-size:.85rem; font-weight:800; margin-bottom:8px; }
+    .notepad-header { display:flex; justify-content:space-between; align-items:center; font-size:.86rem; font-weight:800; margin-bottom:8px; }
     .digit-pad { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
-    .digit-btn { font:800 .92rem inherit; height:34px; border-radius:10px; border:2px solid var(--border); background:var(--soft); color:var(--text); cursor:pointer; box-shadow:0 2px 0 var(--border); }
+    .digit-btn { font-family:inherit; font-weight:800; font-size:.95rem; height:34px; border-radius:10px; border:2px solid var(--border); background:var(--soft); color:var(--text); cursor:pointer; box-shadow:0 2px 0 var(--border); }
     .digit-btn.state-1 { background:var(--coral); border-color:var(--coral-b); color:var(--coral-t); text-decoration:line-through; opacity:.78; }
     .digit-btn.state-2 { background:var(--peach); border-color:var(--peach-b); color:var(--peach-t); }
     .digit-btn.state-3 { background:var(--mint); border-color:var(--mint-b); color:var(--mint-t); }
     .pos-slots { display:flex; justify-content:center; gap:7px; }
-    .pos-box { font:800 1rem inherit; width:38px; height:36px; text-align:center; border-radius:10px; border:2px solid var(--border-s); background:var(--pink-s); color:var(--pink-d); outline:none; }
+    .pos-box { font-family:inherit; font-weight:800; font-size:1.02rem; width:38px; height:36px; text-align:center; border-radius:10px; border:2px solid var(--border-s); background:var(--pink-s); color:var(--pink-d); outline:none; }
 
     .winner-banner { background:linear-gradient(135deg,#fff0f6,#f3e8ff); border:2px solid var(--pink); border-radius:var(--r); padding:12px; text-align:center; margin-bottom:8px; box-shadow:var(--shadow); animation:popIn .35s var(--spring) both; }
-    .winner-banner h3 { font-size:.96rem; color:var(--pink-d); margin-bottom:8px; }
+    .winner-banner h3 { font-size:.98rem; font-weight:800; color:var(--pink-d); margin-bottom:8px; }
     .winner-actions { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
 
     .stagger-1 { animation:popIn .3s var(--spring) .02s both; }
@@ -247,13 +250,13 @@
       body { padding:8px 6px 164px; }
       body.spectator-mode, body.chat-typing { padding-bottom:20px; }
       .app-header { margin-bottom:6px; padding:0 68px; }
-      .app-header h1 { font-size:1.15rem; }
+      .app-header h1 { font-size:1.18rem; }
       .card { margin-bottom:6px; border-radius:15px; }
-      .sb-name { max-width:56px; font-size:.76rem; }
-      .pin-group.compact .pin-box { width:42px; height:44px; font-size:1.3rem; }
-      .pin-group.compact.many .pin-box { width:35px; height:40px; font-size:1.18rem; }
-      .numpad-key { height:39px; font-size:1.06rem; }
-      .docked-actions .btn { height:40px; font-size:.92rem; }
+      .sb-name { max-width:56px; font-size:.78rem; }
+      .pin-group.compact .pin-box { width:42px; height:44px; font-size:1.34rem; }
+      .pin-group.compact.many .pin-box { width:35px; height:40px; font-size:1.2rem; }
+      .numpad-key { height:39px; font-size:1.1rem; }
+      .docked-actions .btn { height:40px; font-size:.94rem; }
     }
 
     @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:none} }
@@ -465,14 +468,14 @@
 
       const makeSlot = (name = "Coleg") => ({ id: "", name, secret: "", wins: 0, guesses: [], ready: false });
       let activeScreen = "lobby", gameMode = "online", roomId = "", roomLabel = "", myRole = "host";
-      let roundNum = 1, starterId = "", starterSolved = false, winner = null, draws = 0;
+      let roundNum = 1, starterId = "", currentTurnId = "", starterSolved = false, winner = null, draws = 0;
       let secretVisible = false, winnerShown = false, pendingReady = null, specSynced = false;
       let slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") };
       let duoStep = 1, duoTurn = 1, botPool = [];
 
       let chatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
       const seenChat = new Set(), spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map();
-      const SESS_KEY = "fsp_sess_v4";
+      const SESS_KEY = "fsp_sess_v5";
 
       const mySlot = () => (myRole === "guest" ? slots.guest : slots.host);
       const oppSlot = () => (myRole === "guest" ? slots.host : slots.guest);
@@ -482,7 +485,7 @@
         if (otherTab || gameMode !== "online" || !roomId || activeScreen === "lobby") return;
         sSet(localStorage, SESS_KEY, JSON.stringify({
           ts: Date.now(), screen: activeScreen, roomId, roomLabel, myRole, codeLength, roundNum,
-          starterId, starterSolved, winner, draws, slots, chatMessages: chatMessages.slice(-35)
+          starterId, currentTurnId, starterSolved, winner, draws, slots, chatMessages: chatMessages.slice(-35)
         }));
       }
       const clearSession = () => !otherTab && sDel(localStorage, SESS_KEY);
@@ -497,7 +500,9 @@
 
       function getTurnInfo() {
         const h = slots.host, g = slots.guest;
-        if (!h.id || !g.id || !h.ready || !g.ready || winner || !starterId) return null;
+        if (!h.id || !g.id || !h.ready || !g.ready || winner) return null;
+        if (currentTurnId === h.id) return { id: h.id, name: h.name };
+        if (currentTurnId === g.id) return { id: g.id, name: g.name };
         const hStart = starterId === h.id;
         const sMoves = hStart ? h.guesses.length : g.guesses.length;
         const oMoves = hStart ? g.guesses.length : h.guesses.length;
@@ -749,7 +754,7 @@
       }
 
       // MQTT & Prezenta
-      const PREFIX = "fsp_kawaii_v10", BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+      const PREFIX = "fsp_kawaii_v11", BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
 
       const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : gameMode === "local_duo" ? "2 pe un tel" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
@@ -902,6 +907,7 @@
               resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label; applyDigits(dig);
               slots.host = { ...makeSlot(r.hostName), id: r.hostId, ready: true };
               slots.guest = { ...makeSlot(getMyName()), id: playerId };
+              starterId = r.hostId; currentTurnId = r.hostId;
               $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
               $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
               showScreen("setup"); secretPin.focusFirst();
@@ -915,7 +921,7 @@
       // Sincronizare & Mesaje Camera
       function sendSync(reply = false) {
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
-        pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
+        pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
       }
       function sendHandShake() {
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
@@ -946,16 +952,21 @@
           ["host", "guest"].forEach((k) => {
             const inc = m[k]; if (!inc) return;
             const cur = slots[k], keepSec = (myRole === k && cur.secret) ? cur.secret : (decodeCode(inc.sec) || cur.secret);
-            if (inc.id) cur.id = inc.id;
-            if (inc.name) cur.name = inc.name;
+            if (inc.id && myRole !== k) cur.id = inc.id;
+            if (inc.name && myRole !== k) cur.name = inc.name;
             cur.secret = keepSec;
             cur.wins = Math.max(cur.wins, inc.wins || 0);
             cur.ready = cur.ready || Boolean(inc.ready) || Boolean(keepSec);
             if (Array.isArray(inc.guesses) && inc.guesses.length >= cur.guesses.length) cur.guesses = inc.guesses;
           });
-          if (m.winner && !winner) winner = m.winner;
+          if (m.winner && !winner) { winner = m.winner; currentTurnId = ""; }
+          else if (!winner && m.currentTurnId && m.currentTurnId !== playerId && mySlot().guesses.length > oppSlot().guesses.length) {
+            currentTurnId = oppSlot().id;
+          } else if (!winner && m.currentTurnId === playerId && oppSlot().guesses.length >= mySlot().guesses.length) {
+            currentTurnId = playerId;
+          }
           if (Array.isArray(m.chatHistory)) { m.chatHistory.forEach((x) => addChatMsg(x, false)); chatMessages.sort((a, b) => a.ts - b.ts); renderChat(); }
-          if (myRole === "spectator") specSynced = true;
+          if (myRole === "spectator") { specSynced = true; if (m.currentTurnId) currentTurnId = m.currentTurnId; }
           else if (m.reply) sendSync(false);
           if (myRole === "host") pubHostMeta();
           saveSession(); if (activeScreen === "game") renderGame();
@@ -965,8 +976,8 @@
         if (m.type === "join" && myRole === "host") {
           const sec = decodeCode(m.sec); if (!sec || (slots.guest.id && slots.guest.id !== m.senderId && slots.guest.ready)) return;
           slots.guest = { ...slots.guest, id: m.senderId, name: String(m.name || "Coleg").slice(0, 18), secret: sec, ready: true };
-          starterId = playerId; pubHostMeta(); saveSession();
-          pubRoom({ type: "welcome", round: roundNum, digits: codeLength, starterId, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), draws });
+          starterId = playerId; currentTurnId = playerId; pubHostMeta(); saveSession();
+          pubRoom({ type: "welcome", round: roundNum, digits: codeLength, starterId, currentTurnId, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), draws });
           if (activeScreen === "game") renderGame(); return;
         }
 
@@ -974,7 +985,8 @@
           clearInterval(retryTimer);
           if (m.digits) applyDigits(m.digits);
           slots.host = { ...slots.host, id: m.senderId, name: m.host?.name || "Gazdă", secret: decodeCode(m.host?.sec), wins: m.host?.wins || 0, ready: Boolean(m.host?.ready) };
-          slots.guest.wins = m.guest?.wins || 0; draws = m.draws || 0; roundNum = m.round || 1; starterId = m.starterId || m.senderId;
+          slots.guest.id = playerId; slots.guest.wins = m.guest?.wins || 0; draws = m.draws || 0; roundNum = m.round || 1;
+          starterId = m.starterId || m.senderId; currentTurnId = m.currentTurnId || starterId;
           saveSession(); if (activeScreen === "game") renderGame(); return;
         }
 
@@ -984,9 +996,14 @@
           if (myRole !== "spectator" && (activeScreen === "setup" || !mySlot().secret)) { pendingReady = { round: roundNum, id: m.senderId, name: m.name, sec }; return; }
           const k = m.senderId === slots.host.id ? "host" : "guest";
           slots[k] = { ...slots[k], id: m.senderId, name: String(m.name || slots[k].name).slice(0, 18), secret: sec || slots[k].secret, ready: true };
-          if (myRole === "host") starterId = roundNum % 2 === 1 ? playerId : slots.guest.id;
-          else if (m.starterId) starterId = m.starterId;
-          if (m.type === "ready" && myRole !== "spectator") pubRoom({ type: "ready_ack", round: roundNum, starterId, name: getMyName(), sec: encodeCode(mySlot().secret) });
+          if (myRole === "host") {
+            starterId = roundNum % 2 === 1 ? playerId : slots.guest.id;
+            currentTurnId = starterId;
+          } else if (m.starterId) {
+            starterId = m.starterId;
+            currentTurnId = m.currentTurnId || starterId;
+          }
+          if (m.type === "ready" && myRole !== "spectator") pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(mySlot().secret) });
           else clearInterval(retryTimer);
           saveSession(); if (activeScreen === "game") renderGame(); return;
         }
@@ -997,16 +1014,22 @@
           slots[k].id = m.senderId; slots[k].ready = true;
           if (m.sec) slots[k].secret = decodeCode(m.sec) || slots[k].secret;
           if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: roundNum, index: m.index });
-          if (slots[k].guesses.length > m.index) return;
-          slots[k].guesses.push({ guess: m.guess, p: m.p, f: m.f });
+          if (Array.isArray(m.guesses) && m.guesses.length >= slots[k].guesses.length) {
+            slots[k].guesses = m.guesses;
+          } else if (slots[k].guesses.length <= m.index) {
+            slots[k].guesses.push({ guess: m.guess, p: m.p, f: m.f });
+          }
           starterSolved = Boolean(m.starterSolved);
           if (m.winner && !winner) {
             winner = m.winner;
+            currentTurnId = "";
             slots.host.wins = Math.max(slots.host.wins, m.hostWins || 0);
             slots.guest.wins = Math.max(slots.guest.wins, m.guestWins || 0);
             draws = Math.max(draws, m.draws || 0);
             if (myRole !== "spectator") sendSync(false);
             else { specSynced = false; pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }); }
+          } else if (!winner) {
+            currentTurnId = myRole === "spectator" ? (m.nextTurnId || "") : playerId;
           }
           if (myRole === "host") pubHostMeta();
           saveSession(); renderGame(); return;
@@ -1019,7 +1042,7 @@
           if (m.senderId === slots.host.id && myRole !== "host") { alert("Gazda a închis sala."); exitToLobby(false); }
           else {
             slots.guest = makeSlot("Coleg"); slots.host.guesses = []; winner = null; winnerShown = false; starterSolved = false;
-            if (myRole === "host") { starterId = playerId; pubHostMeta(); }
+            if (myRole === "host") { starterId = playerId; currentTurnId = playerId; pubHostMeta(); }
             saveSession(); renderGame();
           }
         }
@@ -1035,13 +1058,14 @@
       function resetAll() {
         resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); unreadChat = 0;
         slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") }; pendingReady = null; draws = 0; roundNum = 1;
+        starterId = ""; currentTurnId = "";
       }
 
       function startOnline() {
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea... mai încearcă o secundă."; return; }
         $("lobby-hint").textContent = ""; resetAll(); applyDigits(preferredDigits); setChatOpen(false);
         gameMode = "online"; myRole = "host"; roomId = myIpKey; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
-        slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId;
+        slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId; currentTurnId = playerId;
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
@@ -1050,7 +1074,7 @@
       function joinAsSpectator(r) {
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea..."; return; }
         resetAll(); gameMode = "online"; myRole = "spectator"; roomId = r.roomId; roomLabel = r.label || "Sala";
-        applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || "";
+        applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || ""; currentTurnId = starterId;
         slots.host = { ...makeSlot(r.hostName || "Gazdă"), id: r.hostId || "", ready: true };
         slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: Boolean(r.guestId) };
         spectators.set(playerId, { name: getMyName(), ts: Date.now() });
@@ -1095,12 +1119,17 @@
           Object.assign(oppSlot(), { id: pendingReady.id, name: pendingReady.name, secret: pendingReady.sec, ready: true });
           pendingReady = null;
         }
-        if (myRole === "host") starterId = roundNum % 2 === 1 ? playerId : (slots.guest.id || playerId);
+        if (myRole === "host") {
+          starterId = roundNum % 2 === 1 ? playerId : (slots.guest.id || playerId);
+          currentTurnId = starterId;
+        } else if (!currentTurnId) {
+          currentTurnId = starterId || slots.host.id;
+        }
         subRoom(roomId, () => {
           if (myRole === "host") pubHostMeta();
           if (myRole === "guest" || roundNum > 1) {
             if (!oppSlot().ready) sendHandShake();
-            else pubRoom({ type: "ready_ack", round: roundNum, starterId, name: getMyName(), sec: encodeCode(chosen) });
+            else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
           }
         });
         showScreen("game"); saveSession(); renderGame();
@@ -1154,9 +1183,10 @@
         else if (starterSolved && p === codeLength) { winner = "draw"; draws++; }
         else if (starterSolved) { winner = opp.id; opp.wins++; }
         else if (p === codeLength) { winner = playerId; me.wins++; }
+        currentTurnId = winner ? "" : opp.id;
         if (myRole === "host") pubHostMeta();
         saveSession();
-        startRetry(() => pubRoom({ type: "guess", role: myRole, round: roundNum, index: idx, guess, p, f, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins, sec: encodeCode(me.secret) }), 1200, 12);
+        startRetry(() => pubRoom({ type: "guess", role: myRole, round: roundNum, index: idx, guess, p, f, guesses: me.guesses, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins, sec: encodeCode(me.secret) }), 1200, 12);
         renderGame();
       }
 
@@ -1166,10 +1196,17 @@
         if (notify && gameMode === "online") pubRoom({ type: "rematch", round: roundNum });
         addChatMsg({ id: `sys_r_${roundNum}`, role: "system", text: `— Runda ${roundNum} —`, ts: Date.now() }, false);
         resetRoundData();
-        if (myRole === "spectator") { slots.host.ready = false; slots.guest.ready = false; starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id; saveSession(); renderGame(); return; }
+        if (myRole === "spectator") {
+          slots.host.ready = false; slots.guest.ready = false;
+          starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id; currentTurnId = starterId;
+          saveSession(); renderGame(); return;
+        }
         oppSlot().ready = gameMode !== "online";
-        if (gameMode === "online") { starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id; if (myRole === "host") pubHostMeta(); }
-        else if (gameMode === "local_duo") duoStep = 1;
+        if (gameMode === "online") {
+          starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id;
+          currentTurnId = starterId;
+          if (myRole === "host") pubHostMeta();
+        } else if (gameMode === "local_duo") duoStep = 1;
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`;
         $("setup-subtitle").textContent = gameMode === "local_duo" ? `${getMyName()} — alege ${codeLength} cifre (Jucător 2 nu se uită!)` : `Alege noul număr secret (${codeLength} cifre)`;
         secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
@@ -1273,9 +1310,16 @@
       const saved = loadSession();
       if (saved) {
         gameMode = "online"; roomId = saved.roomId; roomLabel = saved.roomLabel || "Sala"; myRole = saved.myRole || "host";
-        applyDigits(saved.codeLength || 4); roundNum = saved.roundNum || 1; starterId = saved.starterId || "";
+        applyDigits(saved.codeLength || 4); roundNum = saved.roundNum || 1;
+        starterId = saved.starterId || ""; currentTurnId = saved.currentTurnId || starterId;
         starterSolved = Boolean(saved.starterSolved); winner = saved.winner || null; draws = saved.draws || 0;
         if (saved.slots) slots = { host: { ...makeSlot(), ...saved.slots.host }, guest: { ...makeSlot(), ...saved.slots.guest } };
+        if (myRole !== "spectator") {
+          const oldMeId = mySlot().id;
+          mySlot().id = playerId;
+          if (starterId === oldMeId) starterId = playerId;
+          if (currentTurnId === oldMeId) currentTurnId = playerId;
+        }
         (saved.chatMessages || []).forEach((m) => addChatMsg(m, false));
         subTopic = `${PREFIX}/room/${roomId}`;
         if (myRole === "spectator") { spectators.set(playerId, { name: getMyName(), ts: Date.now() }); setChatOpen(true); showScreen("game"); renderGame(); }
