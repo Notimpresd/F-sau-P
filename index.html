@@ -680,7 +680,7 @@
           sSet(localStorage, "fsp_player_name", playerName);
           renderOnlinePlayers();
           clearTimeout(nameTimer);
-          nameTimer = setTimeout(() => publishPresence(), 250);
+          nameTimer = setTimeout(() => { publishPresence(); pubHostMeta(); }, 250);
         });
       }
       const getMyName = () => ((nameInput ? nameInput.value : playerName).trim().slice(0, 18) || "Jucător");
@@ -825,6 +825,7 @@
         $("reaction-picker").classList.add("hidden");
         updateInviteButtons();
         publishPresence();
+        if (gameMode === "online" && myRole === "host" && roomId) pubHostMeta();
         renderOnlinePlayers();
         renderNetworkStatus();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); }
@@ -1237,7 +1238,11 @@
           client?.publish(t, JSON.stringify(info), { retain: true, qos: 1 });
         }
       }
-      const discover = () => !isDeviceLockedOut && connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 0 });
+      const discover = () => {
+        if (isDeviceLockedOut || !connected || !client) return;
+        if (gameMode === "online" && myRole === "host" && roomId) pubHostMeta();
+        client.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 1 });
+      };
       const pubRoom = (p) => {
         if (isDeviceLockedOut || !connected || !client || !subTopic || !p) return false;
         const payload = JSON.stringify({ ...p, messageId: p.messageId || randomToken(8), senderId: playerId, sentAt: Date.now() });
@@ -1384,7 +1389,7 @@
             if (!raw) lobbyRooms.delete(rid);
             else try {
               const inf = JSON.parse(raw);
-              if (activeScreen === "lobby" && (inf.hostId === playerId || inf.hostDeviceId === deviceId)) { pubLobby(rid, null); lobbyRooms.delete(rid); }
+              if (inf.hostId === playerId && activeScreen === "lobby") { pubLobby(rid, null); lobbyRooms.delete(rid); }
               else lobbyRooms.set(rid, inf);
             } catch {}
             renderRooms(); return;
@@ -1397,7 +1402,7 @@
         if (document.visibilityState === "visible") {
           enforceSingleDeviceSession();
           if (!isDeviceLockedOut && activeScreen === "game" && myRole !== "spectator") guessPin.restoreCrossed();
-          if (!isDeviceLockedOut && connected) publishPresence();
+          if (!isDeviceLockedOut && connected) { publishPresence(); discover(); }
         }
       });
       setInterval(() => {
@@ -1407,7 +1412,7 @@
         const now = Date.now();
         if (connected && now - lastPresenceAt >= 5000) publishPresence();
         if (gameMode === "online" && activeScreen !== "lobby") {
-          if (myRole === "host" && now - lastHostMetaAt >= 6000) pubHostMeta();
+          if (myRole === "host" && now - lastHostMetaAt >= 3000) pubHostMeta();
           if (myRole === "spectator" && activeScreen === "game") {
             spectators.set(playerId, { name: getMyName(), ts: Date.now() });
             pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
@@ -1480,8 +1485,8 @@
       function renderRooms() {
         const now = Date.now(), active = [];
         for (const [rid, r] of lobbyRooms) {
-          if (!r?.updatedAt || now - r.updatedAt > 15000) { lobbyRooms.delete(rid); continue; }
-          if (r.hostId !== playerId && r.hostDeviceId !== deviceId) active.push(r);
+          if (!r?.updatedAt || now - r.updatedAt > 25000) { lobbyRooms.delete(rid); continue; }
+          if (r.hostId !== playerId) active.push(r);
         }
         const el = $("room-list");
         if (!active.length) { el.innerHTML = `<div class="lobby-empty">${connected ? "Nicio sală activă momentan. Creează una mai sus!" : "Se conectează la rețea... sau joacă Vs Robot ↓"}</div>`; return; }
@@ -2011,7 +2016,11 @@
       const onUnload = () => {
         const cur = readDeviceLock();
         if (cur?.ownerTab === tabInstanceId) sDel(localStorage, DEVICE_LOCK_KEY);
-        if (!isDeviceLockedOut) { clearSession(); publishPresence(true); }
+        if (!isDeviceLockedOut) {
+          clearSession();
+          if (gameMode === "online" && myRole === "host" && roomId) pubLobby(roomId, null);
+          publishPresence(true);
+        }
       };
       window.addEventListener("pagehide", onUnload);
       window.addEventListener("beforeunload", onUnload);
