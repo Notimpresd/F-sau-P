@@ -77,8 +77,12 @@
     .p-tag { font-size:.67rem; font-weight:800; color:var(--muted); background:var(--soft); padding:1px 6px; border-radius:999px; white-space:nowrap; }
     .online-empty-text { font-size:.78rem; font-weight:700; color:var(--muted); }
 
-    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
+    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); white-space:nowrap; font-variant-numeric:tabular-nums; }
     .net-pill.online { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
+    .net-pill.latency-good { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
+    .net-pill.latency-mid { background:var(--amber); color:var(--amber-t); border-color:var(--amber-b); }
+    .net-pill.latency-poor { background:var(--red); color:var(--red-t); border-color:var(--red-b); }
+    button:focus-visible, input:focus-visible { outline:3px solid rgba(111,78,242,.35); outline-offset:2px; }
 
     /* Rooms */
     .room-list { display:flex; flex-direction:column; gap:7px; margin-bottom:10px; }
@@ -424,6 +428,7 @@
         </div>
         <div class="hud-row">
           <div class="secret-pill"><strong id="my-secret" class="secret-mask">••••</strong><button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button></div>
+          <span id="game-net-pill" class="net-pill hidden" aria-live="polite">Se conectează...</span>
           <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
           <div class="hud-social">
             <button id="btn-chat" class="btn-react chat-btn" type="button" title="Chat în sală">💬<span id="chat-badge" class="chat-badge hidden">0</span></button>
@@ -469,6 +474,7 @@
       const sSet = (s, k, v) => { try { s.setItem(k, v); } catch { mem[k] = v; } };
       const sDel = (s, k) => { try { s.removeItem(k); } catch { delete mem[k]; } };
       const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
       // Lightweight synthesized SFX: no audio downloads, no extra network requests.
@@ -597,7 +603,8 @@
       let duoStep = 1, duoTurn = 1, botPool = [];
 
       let chatMessages = [], lobbyChatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
-      const seenChat = new Set(), seenLobbyChat = new Set();
+      const seenChat = new Set(), seenLobbyChat = new Set(), seenRoomActionIds = new Set();
+      let pendingGuessActionId = "";
       const spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map();
       const roomTyping = new Map(), lobbyTyping = new Map();
       const typingLastSent = { room: 0, lobby: 0 };
@@ -656,6 +663,7 @@
         $("reaction-picker").classList.add("hidden");
         publishPresence();
         renderOnlinePlayers();
+        renderNetworkStatus();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); } else saveSession();
       }
 
@@ -722,8 +730,8 @@
         if (!m?.id || !m?.text || seenLobbyChat.has(m.id)) return;
         seenLobbyChat.add(m.id);
         lobbyChatMessages.push({
-          id: m.id, senderId: m.senderId || "", name: String(m.name || "Jucător").slice(0, 18),
-          text: String(m.text).slice(0, 140), ts: m.ts || Date.now()
+          id: String(m.id).slice(0, 160), senderId: String(m.senderId || "").slice(0, 96), name: String(m.name || "Jucător").slice(0, 18),
+          text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now()
         });
         lobbyChatMessages.sort((a, b) => a.ts - b.ts);
         if (lobbyChatMessages.length > 40) lobbyChatMessages = lobbyChatMessages.slice(-40);
@@ -771,7 +779,7 @@
       function addChatMsg(m, notify = true) {
         if (!m?.id || !m?.text || seenChat.has(m.id)) return;
         seenChat.add(m.id);
-        chatMessages.push({ id: m.id, senderId: m.senderId || "", name: String(m.name || "Jucător").slice(0, 18), role: m.role || "host", text: String(m.text).slice(0, 140), ts: m.ts || Date.now() });
+        chatMessages.push({ id: String(m.id).slice(0, 160), senderId: String(m.senderId || "").slice(0, 96), name: String(m.name || "Jucător").slice(0, 18), role: safeRole(m.role), text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now() });
         if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
         if (notify && m.senderId !== playerId && m.role !== "system") {
           sfx.message();
@@ -983,6 +991,42 @@
       const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
       let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
+      const diagTopic = `${PREFIX}/diag/${playerId}`;
+      let latencyTimer = null, pendingPingId = "", pendingPingAt = 0, latencyMs = null;
+
+      function renderNetworkStatus(message = "") {
+        const elements = [$("net-pill"), $("game-net-pill")].filter(Boolean);
+        let label = message;
+        let quality = "";
+        if (!label) {
+          if (!connected) label = "Se conectează...";
+          else if (latencyMs === null) label = "● Online";
+          else {
+            label = `● ${latencyMs} ms`;
+            quality = latencyMs <= 100 ? "latency-good" : latencyMs <= 250 ? "latency-mid" : "latency-poor";
+          }
+        }
+        for (const el of elements) {
+          el.textContent = label;
+          el.className = `net-pill${connected ? " online" : ""}${quality ? ` ${quality}` : ""}`;
+          el.title = connected && latencyMs !== null ? `Latență măsurată: ${latencyMs} ms` : label;
+          el.setAttribute("aria-label", label);
+        }
+        const gamePill = $("game-net-pill");
+        if (gamePill) gamePill.classList.toggle("hidden", !(gameMode === "online" && activeScreen === "game"));
+      }
+      function stopLatencyProbe() {
+        clearInterval(latencyTimer); latencyTimer = null; pendingPingId = ""; pendingPingAt = 0;
+      }
+      function sendLatencyProbe() {
+        if (!connected || !client || document.visibilityState === "hidden") return;
+        pendingPingId = randomToken(6); pendingPingAt = Date.now();
+        client.publish(diagTopic, JSON.stringify({ id: pendingPingId, ts: pendingPingAt }), { qos: 0, retain: false });
+      }
+      function startLatencyProbe() {
+        stopLatencyProbe(); latencyMs = null; renderNetworkStatus(); sendLatencyProbe();
+        latencyTimer = setInterval(sendLatencyProbe, 8000);
+      }
 
       const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : gameMode === "local_duo" ? "2 pe un tel" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
 
@@ -1000,7 +1044,7 @@
       const pubRoom = (p) => {
         if (!connected || !client || !subTopic || !p) return false;
         // QoS 0 for disposable UI traffic; QoS 1 for actions that change game state.
-        const payload = JSON.stringify({ ...p, senderId: playerId, sentAt: Date.now() });
+        const payload = JSON.stringify({ ...p, messageId: p.messageId || randomToken(8), senderId: playerId, sentAt: Date.now() });
         if (payload.length > 32000) return false;
         client.publish(subTopic, payload, { qos: FAST_ROOM_TYPES.has(p.type) ? 0 : 1, retain: false });
         return true;
@@ -1026,10 +1070,13 @@
       }
       function unsubRoom() { clearInterval(retryTimer); retryTimer = null; if (client && subTopic) client.unsubscribe(subTopic); subTopic = ""; }
 
-      function startRetry(fn, ms = 1200, max = 999) {
+      function startRetry(fn, ms = 1200, max = 999, onFail = null) {
         clearInterval(retryTimer);
         let n = 0; fn();
-        retryTimer = setInterval(() => (++n > max ? clearInterval(retryTimer) : fn()), ms);
+        retryTimer = setInterval(() => {
+          if (++n > max) { clearInterval(retryTimer); retryTimer = null; onFail?.(); return; }
+          fn();
+        }, ms);
       }
 
       function connectMqtt() {
@@ -1052,14 +1099,15 @@
 
         currentClient.on("connect", () => {
           if (generation !== mqttGeneration) return;
-          connected = true; reconnectFailures = 0;
-          $("net-pill").classList.add("online"); $("net-pill").textContent = "● Online";
+          connected = true; reconnectFailures = 0; latencyMs = null;
+          renderNetworkStatus("● Online");
           currentClient.subscribe([
             `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/discover`,
-            `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`
+            `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`, diagTopic
           ], { qos: 1 }, (err) => {
             if (generation !== mqttGeneration || err) return;
             publishPresence();
+            startLatencyProbe();
             if (subTopic && gameMode === "online" && roomId) {
               subRoom(roomId, () => {
                 if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
@@ -1076,7 +1124,7 @@
         currentClient.on("reconnect", () => {
           if (generation !== mqttGeneration) return;
           reconnectFailures++;
-          $("net-pill").classList.remove("online"); $("net-pill").textContent = "Reconectare...";
+          stopLatencyProbe(); renderNetworkStatus("Reconectare...");
           // Avoid leaving a dead broker connection retrying forever.
           if (reconnectFailures >= 5 && BROKERS.length > 1) {
             ++mqttGeneration;
@@ -1089,23 +1137,34 @@
         });
         currentClient.on("offline", () => {
           if (generation !== mqttGeneration) return;
-          connected = false;
-          $("net-pill").classList.remove("online"); $("net-pill").textContent = "Reconectare...";
+          connected = false; stopLatencyProbe();
+          renderNetworkStatus("Reconectare...");
         });
         currentClient.on("close", () => {
           if (generation !== mqttGeneration) return;
-          connected = false;
-          $("net-pill").classList.remove("online");
+          connected = false; stopLatencyProbe();
+          renderNetworkStatus("Offline");
         });
         currentClient.on("error", () => {
           if (generation !== mqttGeneration) return;
           // mqtt.js already retries according to reconnectPeriod; do not spawn another client here.
-          if (!connected) $("net-pill").textContent = "Se reconectează...";
+          if (!connected) renderNetworkStatus("Se reconectează...");
         });
         currentClient.on("message", (topic, buf) => {
           if (generation !== mqttGeneration) return;
           const raw = buf?.toString?.() || "";
           if (raw.length > 32000) return;
+          if (topic === diagTopic && raw) {
+            try {
+              const pong = JSON.parse(raw);
+              if (pong.id && pong.id === pendingPingId) {
+                latencyMs = Math.max(0, Date.now() - pendingPingAt);
+                pendingPingId = ""; pendingPingAt = 0;
+                renderNetworkStatus();
+              }
+            } catch {}
+            return;
+          }
           if (topic === `${PREFIX}/discover`) {
             publishPresence(); pubHostMeta();
             if (lobbyChatMessages.length) currentClient.publish(`${PREFIX}/lobby_chat_sync`, JSON.stringify({ senderId: playerId, list: lobbyChatMessages.slice(-15) }), { qos: 0 });
@@ -1146,6 +1205,9 @@
         });
       }
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && connected) { publishPresence(); sendLatencyProbe(); }
+      });
       setInterval(() => {
         const now = Date.now();
         if (connected && now - lastPresenceAt >= 5000) publishPresence();
@@ -1236,9 +1298,22 @@
       }
 
       function onRoomMsg(m) {
+        if (m.type === "guess" && m.messageId) {
+          const actionKey = `${m.senderId}:${m.messageId}`;
+          if (seenRoomActionIds.has(actionKey)) {
+            if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId });
+            return;
+          }
+        }
         if (m.type === "typing") { receiveTyping("room", m); return; }
         if (m.type === "chat") { addChatMsg(m.msg); saveSession(); return; }
-        if (m.type === "react") { showBubble(`${m.role === "spectator" ? "👁️ " : ""}${String(m.name || "Coleg").slice(0, 18)}`, m.emoji || "❤️", m.role === "spectator" ? "spec" : m.senderId === slots.host.id ? "self" : "opp"); return; }
+        if (m.type === "react") {
+          const allowed = new Set(["😂", "😱", "🔥", "😭", "🤔", "👏", "❤️", "😈"]);
+          const emoji = allowed.has(m.emoji) ? m.emoji : "❤️";
+          const role = safeRole(m.role);
+          showBubble(`${role === "spectator" ? "👁️ " : ""}${String(m.name || "Coleg").slice(0, 18)}`, emoji, role === "spectator" ? "spec" : m.senderId === slots.host.id ? "self" : "opp");
+          return;
+        }
         if (m.type === "spec_ping") {
           const isNew = !spectators.has(m.senderId);
           spectators.set(m.senderId, { name: String(m.name || "Spectator").slice(0, 18), ts: Date.now() });
@@ -1309,13 +1384,34 @@
 
         if (m.type === "guess") {
           if (m.round && m.round !== roundNum) return;
-          const k = m.role || (m.senderId === slots.host.id ? "host" : "guest");
-          slots[k].id = m.senderId; slots[k].ready = true;
-          if (m.sec) slots[k].secret = decodeCode(m.sec) || slots[k].secret;
-          if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: roundNum, index: m.index });
+          const k = m.senderId === slots.host.id ? "host" : m.senderId === slots.guest.id ? "guest" : "";
+          const guess = String(m.guess || "");
+          const validGuess = guess.length === codeLength && /^[1-9]\d*$/.test(guess) && new Set(guess).size === codeLength;
+          if (!k || (m.role && m.role !== k) || !validGuess || !Number.isInteger(m.index)) return;
+          if (myRole !== "spectator") {
+            if (k === myRole || !mySlot().secret) return;
+            if (m.index < slots[k].guesses.length) {
+              if (m.messageId) {
+                seenRoomActionIds.add(`${m.senderId}:${m.messageId}`);
+                if (seenRoomActionIds.size > 400) seenRoomActionIds.delete(seenRoomActionIds.values().next().value);
+              }
+              pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId || "" });
+              return;
+            }
+            if (m.index !== slots[k].guesses.length || (currentTurnId && currentTurnId !== m.senderId)) return;
+            const verified = calcPF(mySlot().secret, guess);
+            if (verified.p !== Number(m.p) || verified.f !== Number(m.f)) return;
+          } else if (m.index < slots[k].guesses.length) return;
+
+          if (m.messageId) {
+            seenRoomActionIds.add(`${m.senderId}:${m.messageId}`);
+            if (seenRoomActionIds.size > 400) seenRoomActionIds.delete(seenRoomActionIds.values().next().value);
+          }
+          slots[k].ready = true;
+          if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId || "" });
           if (Array.isArray(m.guesses) && m.guesses.length >= slots[k].guesses.length) slots[k].guesses = m.guesses;
-          else if (Number.isInteger(m.index) && m.index === slots[k].guesses.length && /^\d{3,6}$/.test(String(m.guess || ""))) {
-            slots[k].guesses.push({ guess: String(m.guess), p: Math.max(0, Number(m.p) || 0), f: Math.max(0, Number(m.f) || 0) });
+          else if (m.index === slots[k].guesses.length) {
+            slots[k].guesses.push({ guess, p: Math.max(0, Number(m.p) || 0), f: Math.max(0, Number(m.f) || 0) });
           }
           starterSolved = Boolean(m.starterSolved);
           sfx.reaction();
@@ -1334,7 +1430,13 @@
           saveSession(); renderGame(); return;
         }
 
-        if (m.type === "guess_ack") { clearInterval(retryTimer); return; }
+        if (m.type === "guess_ack") {
+          if (pendingGuessActionId && m.actionId === pendingGuessActionId && m.senderId === oppSlot().id) {
+            clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = "";
+            $("guess-hint").textContent = "";
+          }
+          return;
+        }
         if (m.type === "rematch" && (m.round || roundNum + 1) > roundNum) { nextRound(false, m.round || roundNum + 1); return; }
         if (m.type === "leave") {
           clearInterval(retryTimer);
@@ -1355,7 +1457,7 @@
         guessPin.clear(); guessPin.clearCrossed(); guessPin.setDisabled(false); clearNotes();
       }
       function resetAll() {
-        resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); unreadChat = 0;
+        resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); seenRoomActionIds.clear(); pendingGuessActionId = ""; unreadChat = 0;
         slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") }; pendingReady = null; draws = 0; roundNum = 1;
         starterId = ""; currentTurnId = "";
       }
@@ -1485,12 +1587,19 @@
         currentTurnId = winner ? "" : opp.id;
         if (myRole === "host") pubHostMeta();
         saveSession();
-        startRetry(() => pubRoom({ type: "guess", role: myRole, round: roundNum, index: idx, guess, p, f, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins }), 650, 10);
+        const actionId = randomToken(10);
+        pendingGuessActionId = actionId;
+        $("guess-hint").textContent = "Se trimite mutarea...";
+        startRetry(
+          () => pubRoom({ type: "guess", messageId: actionId, role: myRole, round: roundNum, index: idx, guess, p, f, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins }),
+          650, 10,
+          () => { if (pendingGuessActionId === actionId) { pendingGuessActionId = ""; $("guess-hint").textContent = "Mutarea nu a fost confirmată. Verifică conexiunea."; } }
+        );
         renderGame();
       }
 
       function nextRound(notify = true, forced = null) {
-        clearInterval(retryTimer);
+        clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = "";
         roundNum = forced ?? roundNum + 1;
         if (notify && gameMode === "online") pubRoom({ type: "rematch", round: roundNum });
         addChatMsg({ id: `sys_r_${roundNum}`, role: "system", text: `— Runda ${roundNum} —`, ts: Date.now() }, false);
@@ -1512,7 +1621,7 @@
       }
 
       function exitToLobby(notify = true) {
-        clearInterval(retryTimer); clearSession();
+        clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = ""; clearSession();
         const old = roomId;
         if (gameMode === "online") {
           if (notify) pubRoom({ type: myRole === "spectator" ? "spec_leave" : "leave" });
@@ -1529,6 +1638,7 @@
       }
 
       function renderGame() {
+        renderNetworkStatus();
         const isSpec = myRole === "spectator", dots = "•".repeat(codeLength);
         const left = myRole === "guest" ? slots.guest : slots.host;
         const right = myRole === "guest" ? slots.host : slots.guest;
@@ -1630,6 +1740,7 @@
       } else showScreen("lobby");
 
       // Connect immediately; the public-IP lookup previously delayed multiplayer startup.
+      renderNetworkStatus();
       connectMqtt();
     })();
   </script>
