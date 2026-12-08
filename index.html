@@ -29,7 +29,7 @@
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body {
       font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
-      font-weight:700; color:var(--text); min-height:100vh; padding:16px 12px 172px; line-height:1.45; overflow-x:hidden;
+      font-weight:700; color:var(--text); min-height:100vh; padding:48px 12px 172px; line-height:1.45; overflow-x:hidden;
       background:radial-gradient(var(--dot) 1.5px,transparent 1.5px),linear-gradient(155deg,var(--bg-1) 0%,var(--bg-2) 50%,var(--bg-3) 100%);
       background-size:22px 22px,100% 100%;
     }
@@ -39,13 +39,13 @@
     .hidden { display:none !important; }
 
     /* Header */
-    .app-header { text-align:center; margin-bottom:14px; padding:2px 120px; animation:fadeDown .45s var(--spring) both; }
+    .app-header { text-align:center; margin-bottom:12px; padding:0 12px; animation:fadeDown .45s var(--spring) both; }
     .app-header h1 {
-      font-size:1.38rem; font-weight:800; letter-spacing:-.02em;
+      font-size:1.36rem; font-weight:800; letter-spacing:-.02em;
       background:linear-gradient(135deg,var(--pink-d),var(--lav)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
       white-space:nowrap;
     }
-    .app-subtitle { font-size:.72rem; font-weight:800; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; margin-top:2px; }
+    .app-subtitle { font-size:.7rem; font-weight:800; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; margin-top:2px; }
 
     /* Cards & Sections */
     .card {
@@ -223,22 +223,29 @@
     .docked-actions .btn { height:41px; font-size:.95rem; display:inline-flex; align-items:center; justify-content:center; }
     .docked-actions .btn.primary { flex:1; }
 
-    /* Game HUD & Scoreboard */
-    .top-hud { padding:8px 10px; background:linear-gradient(135deg,#fff,#fdf6fa 55%,#f6f2ff); display:flex; flex-direction:column; gap:6px; position:relative; }
-    .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-    .sb-inline { display:flex; align-items:center; justify-content:center; gap:5px; flex:1; min-width:0; }
-    .sb-name { font-weight:800; font-size:.85rem; max-width:86px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    /* Game HUD & Scoreboard — Clean non-overlapping 3-row layout */
+    .top-hud { padding:9px 10px; background:linear-gradient(135deg,#fff,#fdf6fa 55%,#f6f2ff); display:flex; flex-direction:column; gap:7px; position:relative; }
+    .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; }
+    .sb-bar {
+      display:flex; align-items:center; justify-content:center; gap:6px;
+      background:var(--soft); border:1.5px solid var(--border); border-radius:13px; padding:5px 8px;
+      min-width:0;
+    }
+    .sb-side { display:inline-flex; align-items:center; gap:5px; min-width:0; flex:1; }
+    .sb-side.left { justify-content:flex-end; }
+    .sb-side.right { justify-content:flex-start; }
+    .sb-name { font-weight:800; font-size:.86rem; max-width:105px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sb-name.pink { color:var(--pink-d); }
     .sb-name.lavender { color:var(--lav); }
-    .sb-points { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 6px; border-radius:7px; font-weight:800; font-size:.88rem; font-variant-numeric:tabular-nums; }
+    .sb-points { display:inline-flex; align-items:center; justify-content:center; min-width:25px; height:23px; padding:0 6px; border-radius:7px; font-weight:800; font-size:.88rem; font-variant-numeric:tabular-nums; flex-shrink:0; }
     .sb-points.pink { background:var(--pink-s); color:var(--pink-d); border:1.5px solid var(--border-s); }
     .sb-points.lavender { background:var(--lav-s); color:var(--lav); border:1.5px solid #d5c8fb; }
-    .sb-sep { font-size:.76rem; font-weight:800; color:var(--muted); }
-    .sb-draws { font-size:.7rem; font-weight:800; color:var(--muted); background:var(--soft); border:1px solid var(--border); padding:1px 5px; border-radius:6px; }
-    .secret-pill, .hud-actions, .hud-social { display:flex; align-items:center; gap:4px; }
-    .secret-mask { letter-spacing:2px; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 8px; border-radius:9px; font-size:.85rem; font-variant-numeric:tabular-nums; }
+    .sb-sep { font-size:.78rem; font-weight:800; color:var(--muted); flex-shrink:0; }
+    .sb-draws { font-size:.7rem; font-weight:800; color:var(--muted); background:#fff; border:1px solid var(--border); padding:1px 5px; border-radius:6px; flex-shrink:0; }
+    .secret-pill, .hud-actions, .hud-social { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+    .secret-mask { letter-spacing:2px; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 8px; border-radius:9px; font-size:.84rem; font-variant-numeric:tabular-nums; }
     .secret-mask.spec-badge { letter-spacing:0; background:var(--sky); color:var(--sky-t); border-color:var(--sky-b); font-size:.75rem; }
-    .badge { padding:4px 10px; border-radius:999px; font-size:.77rem; font-weight:800; text-align:center; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px; }
     .badge.turn { background:var(--mint); color:var(--mint-t); border:1.5px solid var(--mint-b); animation:softPulse 1.8s ease-in-out infinite; }
     .badge.wait { background:var(--lav-s); color:var(--lav); border:1.5px solid #d5c8fb; }
 
@@ -384,14 +391,15 @@
       *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
     }
     @media (max-width:420px) {
-      body { padding:12px 8px 168px; }
+      body { padding:46px 8px 168px; }
       body.spectator-mode, body.chat-typing { padding-bottom:24px; }
-      .app-header { margin-bottom:10px; padding:0 96px; }
+      .app-header { margin-bottom:10px; padding:0 8px; }
       .app-header h1 { font-size:1.18rem; }
       .card { margin-bottom:10px; border-radius:16px; }
       .profile-grid { grid-template-columns:auto 1fr; }
       .profile-grid .field-wrap:last-child { grid-column:1 / -1; }
-      .sb-name { max-width:56px; font-size:.78rem; }
+      .sb-name { max-width:80px; font-size:.8rem; }
+      .badge { max-width:136px; font-size:.73rem; padding:4px 8px; }
       .pin-group.compact .pin-box { width:42px; height:44px; font-size:1.34rem; }
       .pin-group.compact.many .pin-box { width:35px; height:40px; font-size:1.2rem; }
       .numpad-key { height:39px; font-size:1.1rem; }
@@ -589,20 +597,26 @@
       <div class="card top-hud stagger-1">
         <div class="hud-row">
           <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
-          <div class="sb-inline">
-            <span id="sb-my-name" class="sb-name pink">Tu</span><span id="sb-my-wins" class="sb-points pink">0</span>
-            <span class="sb-sep">:</span>
-            <span id="sb-opp-wins" class="sb-points lavender">0</span><span id="sb-opp-name" class="sb-name lavender clickable-name" title="Vezi profilul adversarului">Coleg</span>
-            <button id="btn-room-opp-profile" class="btn-icon hidden" type="button" title="Vezi profilul adversarului">👤</button>
-            <button id="btn-room-opp-add" class="btn-icon hidden" type="button" title="Adaugă adversarul la prieteni">+ Add</button>
-            <span id="sb-draws" class="sb-draws hidden">=0</span>
-          </div>
           <div class="hud-actions">
             <button id="btn-game-friends-invite" class="btn-icon hidden" type="button" title="Invită prieteni în cameră">🤝</button>
             <button id="btn-game-invite" class="btn-icon hidden" type="button" title="Copiază link de invitație">🔗</button>
             <button id="btn-rematch" class="btn-icon" type="button" title="Votează revanșa">↻</button>
             <button id="btn-leave" class="btn-icon" type="button" title="Ieși la listă">✕</button>
           </div>
+        </div>
+        <div class="sb-bar">
+          <div class="sb-side left">
+            <span id="sb-my-name" class="sb-name pink">Tu</span>
+            <span id="sb-my-wins" class="sb-points pink">0</span>
+          </div>
+          <span class="sb-sep">:</span>
+          <div class="sb-side right">
+            <span id="sb-opp-wins" class="sb-points lavender">0</span>
+            <span id="sb-opp-name" class="sb-name lavender clickable-name" title="Vezi profilul adversarului">Coleg</span>
+            <button id="btn-room-opp-profile" class="btn-icon hidden" type="button" title="Vezi profilul adversarului">👤</button>
+            <button id="btn-room-opp-add" class="btn-icon hidden" type="button" title="Adaugă adversarul la prieteni">+</button>
+          </div>
+          <span id="sb-draws" class="sb-draws hidden">=0</span>
         </div>
         <div class="hud-row">
           <div class="secret-pill"><strong id="my-secret" class="secret-mask">••••</strong><button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button></div>
@@ -924,7 +938,7 @@
           sSet(localStorage, "fsp_player_name", playerName);
           renderOnlinePlayers(); renderFriends();
           clearTimeout(nameTimer);
-          nameTimer = setTimeout(() => { publishPresence(); publishRanking(); }, 300);
+          nameTimer = setTimeout(() => { publishPresence(); publishRanking(); }, 250);
         });
       }
       const getMyName = () => ((nameInput ? nameInput.value : playerName).trim().slice(0, 18) || "Jucător");
@@ -939,6 +953,7 @@
           return /^\d{3,6}$/.test(d) ? d : "";
         } catch { return ""; }
       };
+      const isValidCode = (c, len = codeLength) => typeof c === "string" && c.length === len && /^[1-9]\d*$/.test(c) && new Set(c).size === len;
       const randomCode = (len = codeLength) => {
         const first = String(1 + Math.floor(Math.random() * 9));
         const pool = "0123456789".split("").filter((d) => d !== first);
@@ -949,6 +964,7 @@
         return first + pool.slice(0, len - 1).join("");
       };
       const calcPF = (sec, g) => {
+        if (!sec || !g || sec.length !== g.length) return { p: 0, f: 0 };
         let p = 0, f = 0;
         for (let i = 0; i < sec.length; i++) sec[i] === g[i] ? p++ : sec.includes(g[i]) && f++;
         return { p, f };
@@ -976,7 +992,14 @@
 
       const mySlot = () => (myRole === "guest" ? slots.guest : slots.host);
       const oppSlot = () => (myRole === "guest" ? slots.host : slots.guest);
-      const cloneSlot = (s) => ({ id: s.id, name: s.name, sec: encodeCode(s.secret), wins: s.wins, guesses: s.guesses, ready: s.ready });
+      const cloneSlot = (s) => ({
+        id: s.id,
+        name: s.name,
+        sec: encodeCode(s.secret),
+        wins: s.wins,
+        guesses: s.guesses,
+        ready: Boolean(s.ready && isValidCode(s.secret, codeLength))
+      });
 
       function getInviteUrl() {
         if (!roomId || gameMode !== "online") return window.location.href;
@@ -1015,9 +1038,14 @@
         } catch { clearSession(); return null; }
       }
 
+      function areBothPlayersReady() {
+        const h = slots.host, g = slots.guest;
+        return Boolean(h.id && g.id && h.ready && g.ready && isValidCode(h.secret, codeLength) && isValidCode(g.secret, codeLength));
+      }
+
       function computeExpectedTurnId() {
         const h = slots.host, g = slots.guest;
-        if (!h.id || !g.id || !h.ready || !g.ready || winner) return "";
+        if (!areBothPlayersReady() || winner) return "";
         const hStart = starterId === h.id ? true : starterId === g.id ? false : (roundNum % 2 === 1);
         const sMoves = hStart ? h.guesses.length : g.guesses.length;
         const oMoves = hStart ? g.guesses.length : h.guesses.length;
@@ -1028,13 +1056,13 @@
 
       function getTurnInfo() {
         const h = slots.host, g = slots.guest;
-        if (!h.id || !g.id || !h.ready || !g.ready || winner) return null;
+        if (!areBothPlayersReady() || winner) return null;
         const expectedId = computeExpectedTurnId();
-        const activeId = (currentTurnId === h.id || currentTurnId === g.id) ? currentTurnId : expectedId;
+        const activeId = expectedId || ((currentTurnId === h.id || currentTurnId === g.id) ? currentTurnId : "");
         const active = activeId === h.id ? h : g;
         return active.id ? { id: active.id, name: active.name } : null;
       }
-      const isMyTurn = () => !isDeviceLockedOut && gameMode === "online" && myRole !== "spectator" && !pendingGuessActionId && getTurnInfo()?.id === playerId;
+      const isMyTurn = () => !isDeviceLockedOut && gameMode === "online" && myRole !== "spectator" && !pendingGuessActionId && areBothPlayersReady() && getTurnInfo()?.id === playerId;
       const hasGuessed = (val) => ((gameMode === "local_duo" && duoTurn === 2) ? slots.guest.guesses : mySlot().guesses).some((x) => x?.guess === val);
 
       function showScreen(name) {
@@ -1842,8 +1870,8 @@
         setTimeout(() => l.innerHTML = "", 4500);
       }
 
-      // MQTT & Presence
-      const PREFIX = "fsp_kawaii_v12", BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+      // MQTT & Presence — faster primary broker + low-latency room sync
+      const PREFIX = "fsp_kawaii_v12", BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
       const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack", "rematch_vote"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
       let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
@@ -1918,7 +1946,7 @@
       }
       function unsubRoom() { clearInterval(retryTimer); retryTimer = null; if (client && subTopic) client.unsubscribe(subTopic); subTopic = ""; }
 
-      function startRetry(fn, ms = 1200, max = 999, onFail = null) {
+      function startRetry(fn, ms = 750, max = 999, onFail = null) {
         clearInterval(retryTimer);
         let n = 0; fn();
         retryTimer = setInterval(() => {
@@ -1938,9 +1966,9 @@
         const currentClient = mqtt.connect(BROKERS[bIdx % BROKERS.length], {
           clientId: `fsp_${playerId}_${randomToken(4)}`,
           clean: true,
-          keepalive: 20,
-          connectTimeout: 8000,
-          reconnectPeriod: 1600,
+          keepalive: 15,
+          connectTimeout: 6000,
+          reconnectPeriod: 1200,
           resubscribe: true,
           queueQoSZero: false,
           will: { topic: `${PREFIX}/presence/${playerId}`, payload: "", qos: 1, retain: true }
@@ -1961,10 +1989,12 @@
             if (subTopic && gameMode === "online" && roomId) {
               subRoom(roomId, () => {
                 if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
-                else if (mySlot().secret) {
+                else if (isValidCode(mySlot().secret, codeLength)) {
                   if (myRole === "host") pubHostMeta();
-                  if (!oppSlot().ready) sendHandShake();
-                  else startRetry(() => sendSync(true), 850, 4);
+                  if (!oppSlot().ready || !isValidCode(oppSlot().secret, codeLength)) sendHandShake();
+                  else startRetry(() => sendSync(true), 650, 4);
+                } else {
+                  pubRoom({ type: "sync_request" });
                 }
               });
             } else discover();
@@ -1975,13 +2005,13 @@
           if (generation !== mqttGeneration || isDeviceLockedOut) return;
           reconnectFailures++;
           renderNetworkStatus("Reconectare...");
-          if (reconnectFailures >= 5 && BROKERS.length > 1) {
+          if (reconnectFailures >= 4 && BROKERS.length > 1) {
             ++mqttGeneration;
             connected = false;
             try { currentClient.end(true); } catch {}
             client = null;
             bIdx = (bIdx + 1) % BROKERS.length;
-            setTimeout(connectMqtt, 250);
+            setTimeout(connectMqtt, 200);
           }
         });
         currentClient.on("offline", () => {
@@ -2153,9 +2183,11 @@
         resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label;
         roomIsPrivate = Boolean(r.isPrivate); roomPassword = r.password || "";
         applyDigits(clampDigits(r.digits || 4));
-        slots.host = { ...makeSlot(r.hostName), id: r.hostId, ready: true };
-        slots.guest = { ...makeSlot(getMyName()), id: playerId };
+        // IMPORTANT: host secret is unknown until welcome/ready/state_sync arrives -> ready MUST be false!
+        slots.host = { ...makeSlot(r.hostName), id: r.hostId, secret: "", ready: false };
+        slots.guest = { ...makeSlot(getMyName()), id: playerId, secret: "", ready: false };
         starterId = r.hostId; currentTurnId = r.hostId;
+        subRoom(roomId, () => pubRoom({ type: "sync_request" }));
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
         showScreen("setup"); secretPin.focusFirst();
@@ -2232,13 +2264,16 @@
 
       // Room Sync & Messages
       function sendSync(reply = false) {
-        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !isValidCode(mySlot().secret, codeLength)) return;
         pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId: computeExpectedTurnId() || currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
       }
       function sendHandShake() {
-        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !isValidCode(mySlot().secret, codeLength)) return;
         const type = myRole === "guest" && roundNum === 1 ? "join" : "ready";
-        startRetry(() => { if (oppSlot().ready) clearInterval(retryTimer); else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) }); }, 850, 24);
+        startRetry(() => {
+          if (oppSlot().ready && isValidCode(oppSlot().secret, codeLength)) { clearInterval(retryTimer); retryTimer = null; }
+          else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) });
+        }, 550, 40);
       }
 
       function updateRematchUI() {
@@ -2251,6 +2286,10 @@
 
       function onRoomMsg(m) {
         if (isDeviceLockedOut) return;
+        if (m.type === "sync_request") {
+          if (myRole !== "spectator" && isValidCode(mySlot().secret, codeLength)) sendSync(false);
+          return;
+        }
         if (m.type === "guess" && m.messageId) {
           const actionKey = `${m.senderId}:${m.messageId}`;
           if (seenRoomActionIds.has(actionKey)) {
@@ -2281,7 +2320,7 @@
           spectators.set(m.senderId, { id: m.senderId, name: String(m.name || "Spectator").slice(0, 18), ts: Date.now() });
           if (activeScreen === "game") renderSpecsBar();
           if (myRole === "host" && isNew) pubHostMeta();
-          if (m.requestSync && myRole !== "spectator" && mySlot().secret) sendSync(false);
+          if (m.requestSync && myRole !== "spectator" && isValidCode(mySlot().secret, codeLength)) sendSync(false);
           return;
         }
         if (m.type === "spec_leave") { if (spectators.delete(m.senderId)) { renderSpecsBar(); if (myRole === "host") pubHostMeta(); } return; }
@@ -2295,12 +2334,16 @@
           draws = Math.max(draws, m.draws || 0);
           ["host", "guest"].forEach((k) => {
             const inc = m[k]; if (!inc) return;
-            const cur = slots[k], keepSec = (myRole === k && cur.secret) ? cur.secret : (decodeCode(inc.sec) || cur.secret);
+            const cur = slots[k];
+            const decoded = decodeCode(inc.sec);
+            const keepSec = (myRole === k && isValidCode(cur.secret, codeLength))
+              ? cur.secret
+              : (isValidCode(decoded, codeLength) ? decoded : cur.secret);
             if (inc.id && myRole !== k) cur.id = inc.id;
             if (inc.name && myRole !== k) cur.name = inc.name;
             cur.secret = keepSec;
             cur.wins = Math.max(cur.wins, inc.wins || 0);
-            cur.ready = cur.ready || Boolean(inc.ready) || Boolean(keepSec);
+            cur.ready = isValidCode(keepSec, codeLength);
             if (Array.isArray(inc.guesses) && inc.guesses.length > cur.guesses.length) cur.guesses = inc.guesses.slice();
           });
           if (m.winner && !winner) { winner = m.winner; currentTurnId = ""; pendingGuessActionId = ""; clearInterval(retryTimer); retryTimer = null; }
@@ -2322,7 +2365,8 @@
         }
 
         if (m.type === "join" && myRole === "host") {
-          const sec = decodeCode(m.sec); if (!sec || (slots.guest.id && slots.guest.id !== m.senderId && slots.guest.ready)) return;
+          const sec = decodeCode(m.sec);
+          if (!isValidCode(sec, codeLength) || (slots.guest.id && slots.guest.id !== m.senderId && slots.guest.ready)) return;
           slots.guest = { ...slots.guest, id: m.senderId, name: String(m.name || "Coleg").slice(0, 18), secret: sec, ready: true };
           starterId = playerId; currentTurnId = playerId; pubHostMeta(); saveSession();
           pubRoom({ type: "welcome", round: roundNum, digits: codeLength, starterId, currentTurnId, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), draws });
@@ -2330,9 +2374,17 @@
         }
 
         if (m.type === "welcome" && myRole === "guest") {
-          clearInterval(retryTimer);
+          clearInterval(retryTimer); retryTimer = null;
           if (m.digits) applyDigits(m.digits);
-          slots.host = { ...slots.host, id: m.senderId, name: m.host?.name || "Gazdă", secret: decodeCode(m.host?.sec), wins: m.host?.wins || 0, ready: Boolean(m.host?.ready) };
+          const hostSec = decodeCode(m.host?.sec);
+          slots.host = {
+            ...slots.host,
+            id: m.senderId,
+            name: m.host?.name || "Gazdă",
+            secret: isValidCode(hostSec, codeLength) ? hostSec : slots.host.secret,
+            wins: m.host?.wins || 0,
+            ready: isValidCode(hostSec, codeLength)
+          };
           slots.guest.id = playerId; slots.guest.wins = m.guest?.wins || 0; draws = m.draws || 0; roundNum = m.round || 1;
           starterId = m.starterId || m.senderId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId;
           saveSession(); if (activeScreen === "game") renderGame(); return;
@@ -2341,13 +2393,17 @@
         if (m.type === "ready" || m.type === "ready_ack") {
           if (m.round && m.round !== roundNum) return;
           const sec = decodeCode(m.sec);
-          if (myRole !== "spectator" && (activeScreen === "setup" || !mySlot().secret)) { pendingReady = { round: roundNum, id: m.senderId, name: m.name, sec }; return; }
+          if (myRole !== "spectator" && (activeScreen === "setup" || !isValidCode(mySlot().secret, codeLength))) {
+            pendingReady = { round: roundNum, id: m.senderId, name: m.name, sec };
+            return;
+          }
           const k = m.senderId === slots.host.id ? "host" : "guest";
-          slots[k] = { ...slots[k], id: m.senderId, name: String(m.name || slots[k].name).slice(0, 18), secret: sec || slots[k].secret, ready: true };
+          const finalSec = isValidCode(sec, codeLength) ? sec : slots[k].secret;
+          slots[k] = { ...slots[k], id: m.senderId, name: String(m.name || slots[k].name).slice(0, 18), secret: finalSec, ready: isValidCode(finalSec, codeLength) };
           if (myRole === "host") { starterId = roundNum % 2 === 1 ? playerId : slots.guest.id; currentTurnId = computeExpectedTurnId() || starterId; }
           else if (m.starterId) { starterId = m.starterId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId; }
           if (m.type === "ready" && myRole !== "spectator") pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(mySlot().secret) });
-          else clearInterval(retryTimer);
+          else if (slots[k].ready) { clearInterval(retryTimer); retryTimer = null; }
           saveSession(); if (activeScreen === "game") renderGame(); return;
         }
 
@@ -2355,8 +2411,7 @@
           if (m.round && m.round !== roundNum) return;
           const k = m.senderId === slots.host.id ? "host" : m.senderId === slots.guest.id ? "guest" : "";
           const guess = String(m.guess || "");
-          const validGuess = guess.length === codeLength && /^[1-9]\d*$/.test(guess) && new Set(guess).size === codeLength;
-          if (!k || (m.role && m.role !== k) || !validGuess || !Number.isInteger(m.index)) return;
+          if (!k || (m.role && m.role !== k) || !isValidCode(guess, codeLength) || !Number.isInteger(m.index)) return;
 
           if (myRole !== "spectator") {
             if (k === myRole) return;
@@ -2368,11 +2423,7 @@
               pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId || "" });
               return;
             }
-            if (m.index !== slots[k].guesses.length) {
-              sendSync(false);
-              return;
-            }
-            if (!mySlot().secret) {
+            if (m.index !== slots[k].guesses.length || !isValidCode(mySlot().secret, codeLength)) {
               sendSync(false);
               return;
             }
@@ -2436,6 +2487,7 @@
       // Game Actions
       function resetRoundData() {
         slots.host.secret = ""; slots.guest.secret = ""; slots.host.guesses = []; slots.guest.guesses = [];
+        slots.host.ready = false; slots.guest.ready = false;
         starterSolved = false; winner = null; winnerShown = false; secretVisible = false; rematchVotes.clear();
         pendingGuessActionId = "";
         $("winner-banner").classList.add("hidden"); $("winner-banner").innerHTML = "";
@@ -2458,6 +2510,7 @@
         gameMode = "online"; myRole = "host"; roomId = `room_${randomToken(12)}`; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
         roomIsPrivate = priv; roomPassword = priv ? pass : "";
         slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId; currentTurnId = playerId;
+        subRoom(roomId, () => pubHostMeta());
         $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
@@ -2468,8 +2521,8 @@
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea..."; return; }
         resetAll(); gameMode = "online"; myRole = "spectator"; roomId = r.roomId; roomLabel = r.label || "Sala";
         applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || ""; currentTurnId = starterId;
-        slots.host = { ...makeSlot(r.hostName || "Gazdă"), id: r.hostId || "", ready: true };
-        slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: Boolean(r.guestId) };
+        slots.host = { ...makeSlot(r.hostName || "Gazdă"), id: r.hostId || "", ready: false };
+        slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: false };
         spectators.set(playerId, { id: playerId, name: getMyName(), ts: Date.now() });
         subRoom(roomId, () => pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }));
         setChatOpen(true); showScreen("game"); renderGame();
@@ -2493,24 +2546,25 @@
         const chosen = secretPin.getVal();
         if (gameMode === "local_duo") {
           if (duoStep === 1) {
-            resetRoundData(); slots.host.secret = chosen; duoStep = 2;
+            resetRoundData(); slots.host.secret = chosen; slots.host.ready = true; duoStep = 2;
             $("setup-subtitle").textContent = `${slots.guest.name} — alege ${codeLength} cifre (${getMyName()} nu se uită!)`;
             secretPin.clear(); secretPin.focusFirst(); return;
           }
-          slots.guest.secret = chosen; duoTurn = roundNum % 2 === 1 ? 1 : 2; showScreen("game"); sfx.ready(); renderGame(); return;
+          slots.guest.secret = chosen; slots.guest.ready = true; duoTurn = roundNum % 2 === 1 ? 1 : 2; showScreen("game"); sfx.ready(); renderGame(); return;
         }
         const keepOpp = { ...oppSlot() };
         resetRoundData();
         mySlot().id = playerId; mySlot().name = getMyName(); mySlot().secret = chosen; mySlot().ready = true;
         if (gameMode === "bot") {
-          slots.guest.secret = randomCode(codeLength);
+          slots.guest.secret = randomCode(codeLength); slots.guest.ready = true;
           botPool = [];
           const gen = (cur, mask) => { if (cur.length === codeLength) { botPool.push(cur); return; } for (let d = cur ? 0 : 1; d <= 9; d++) if (!(mask & (1 << d))) gen(cur + d, mask | (1 << d)); };
           gen("", 0);
           showScreen("game"); sfx.ready(); renderGame(); return;
         }
         Object.assign(oppSlot(), keepOpp);
-        if (pendingReady?.round === roundNum) {
+        oppSlot().ready = isValidCode(oppSlot().secret, codeLength);
+        if (pendingReady?.round === roundNum && isValidCode(pendingReady.sec, codeLength)) {
           Object.assign(oppSlot(), { id: pendingReady.id, name: pendingReady.name, secret: pendingReady.sec, ready: true });
           pendingReady = null;
         }
@@ -2520,10 +2574,8 @@
         } else if (!currentTurnId) currentTurnId = computeExpectedTurnId() || starterId || slots.host.id;
         subRoom(roomId, () => {
           if (myRole === "host") pubHostMeta();
-          if (myRole === "guest" || roundNum > 1) {
-            if (!oppSlot().ready) sendHandShake();
-            else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
-          }
+          if (!oppSlot().ready) sendHandShake();
+          else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
         });
         showScreen("game"); saveSession(); sfx.ready(); renderGame();
       }
@@ -2543,7 +2595,17 @@
       function sendGuess() {
         if (isDeviceLockedOut || myRole === "spectator") return;
         if (pendingGuessActionId) { guessPin.shake("Se trimite mutarea...", true); return; }
-        if (gameMode === "online" && (!isMyTurn() || winner)) { guessPin.shake("Nu e rândul tău încă", true); return; }
+        if (gameMode === "online") {
+          if (!areBothPlayersReady()) {
+            guessPin.shake("Așteptăm codul colegului...", true);
+            sendSync(true);
+            return;
+          }
+          if (!isMyTurn() || winner) {
+            guessPin.shake("Nu e rândul tău încă", true);
+            return;
+          }
+        }
         if (gameMode === "bot" && (slots.host.guesses.length > slots.guest.guesses.length || winner)) { guessPin.shake("Așteaptă robotul...", true); return; }
         if (!guessPin.validate(true)) { guessPin.shake(); return; }
         const guess = guessPin.getVal();
@@ -2586,6 +2648,11 @@
         }
 
         const me = mySlot(), opp = oppSlot(), idx = me.guesses.length;
+        if (!isValidCode(opp.secret, codeLength)) {
+          sendSync(true);
+          renderGame();
+          return;
+        }
         const { p, f } = calcPF(opp.secret, guess);
         me.guesses.push({ guess, p, f });
         if (starterId === playerId) { if (p === codeLength) starterSolved = true; }
@@ -2600,7 +2667,7 @@
         $("guess-hint").textContent = "Se trimite mutarea...";
         startRetry(
           () => pubRoom({ type: "guess", messageId: actionId, role: myRole, round: roundNum, index: idx, guess, p, f, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins }),
-          800, 18,
+          550, 22,
           () => {
             if (pendingGuessActionId === actionId) {
               pendingGuessActionId = "";
@@ -2619,7 +2686,6 @@
         addChatMsg({ id: `sys_r_${roundNum}`, role: "system", text: `— Runda ${roundNum} —`, ts: Date.now() }, false);
         resetRoundData();
         if (myRole === "spectator") {
-          slots.host.ready = false; slots.guest.ready = false;
           starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id; currentTurnId = starterId;
           saveSession(); renderGame(); return;
         }
@@ -2722,7 +2788,7 @@
         if (isSpec) {
           const t = getTurnInfo();
           badge.className = t ? "badge turn" : "badge wait";
-          badge.textContent = !right.id ? "Așteptăm al 2-lea jucător..." : (!left.ready || !right.ready) ? "Jucătorii aleg codurile..." : starterSolved ? `Ultima șansă: ${t?.name || ""}!` : `Mută ${t?.name || "..."}`;
+          badge.textContent = !right.id ? "Așteptăm al 2-lea jucător..." : !areBothPlayersReady() ? "Jucătorii aleg codurile..." : starterSolved ? `Ultima șansă: ${t?.name || ""}!` : `Mută ${t?.name || "..."}`;
           return;
         }
         if (gameMode === "local_duo") {
@@ -2730,12 +2796,13 @@
           badge.className = "badge turn"; badge.textContent = starterSolved ? `Ultima șansă: ${actName}!` : `Mută ${actName}`;
           $("btn-guess").disabled = false; $("btn-guess").textContent = "Trimite"; gCard.classList.add("active-turn"); return;
         }
+        const oppReadyWithCode = Boolean(right.id && right.ready && isValidCode(right.secret, codeLength));
         const myTurn = gameMode === "bot" ? left.guesses.length === right.guesses.length : isMyTurn();
         if (!right.id) { badge.className = "badge wait"; badge.textContent = "Așteptăm colegul..."; }
-        else if (!right.ready) { badge.className = "badge wait"; badge.textContent = `${right.name} alege codul...`; }
+        else if (!oppReadyWithCode) { badge.className = "badge wait"; badge.textContent = `${right.name} alege codul...`; }
         else if (myTurn) { badge.className = "badge turn"; badge.textContent = starterSolved ? "Ultima șansă!" : "Rândul tău!"; }
         else { badge.className = "badge wait"; badge.textContent = gameMode === "bot" ? "Gândește Robotul..." : `Mută ${right.name}...`; }
-        const canAct = Boolean(right.id && right.ready && myTurn);
+        const canAct = Boolean(oppReadyWithCode && myTurn);
         $("btn-guess").disabled = !canAct; $("btn-guess").textContent = canAct ? "Trimite" : "Așteaptă";
         gCard.classList.toggle("active-turn", canAct);
       }
@@ -2778,6 +2845,8 @@
         starterId = saved.starterId || ""; currentTurnId = saved.currentTurnId || starterId;
         starterSolved = Boolean(saved.starterSolved); winner = saved.winner || null; draws = saved.draws || 0;
         if (saved.slots) slots = { host: { ...makeSlot(), ...saved.slots.host }, guest: { ...makeSlot(), ...saved.slots.guest } };
+        slots.host.ready = isValidCode(slots.host.secret, codeLength);
+        slots.guest.ready = isValidCode(slots.guest.secret, codeLength);
         if (myRole !== "spectator") {
           const oldMeId = mySlot().id;
           mySlot().id = playerId;
@@ -2787,7 +2856,7 @@
         (saved.chatMessages || []).forEach((m) => addChatMsg(m, false));
         subTopic = `${PREFIX}/room/${roomId}`;
         if (myRole === "spectator") { spectators.set(playerId, { id: playerId, name: getMyName(), ts: Date.now() }); setChatOpen(true); showScreen("game"); renderGame(); }
-        else if (saved.screen === "game" && mySlot().secret) { showScreen("game"); renderGame(); }
+        else if (saved.screen === "game" && isValidCode(mySlot().secret, codeLength)) { showScreen("game"); renderGame(); }
         else { $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`; $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`; showScreen("setup"); secretPin.focusFirst(); }
       } else if (inviteRoomId) {
         resetAll(); gameMode = "online"; myRole = "guest"; roomId = inviteRoomId; roomLabel = `Sala ${inviteRoomId.slice(-4)}`;
