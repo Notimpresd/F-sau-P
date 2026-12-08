@@ -120,6 +120,8 @@
     .online-chips { display:flex; flex-wrap:wrap; gap:6px; max-height:96px; overflow-y:auto; }
     .player-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:#fff; border:1.5px solid #d5e6fb; font-size:.78rem; font-weight:800; max-width:100%; }
     .player-chip.me { background:var(--pink-s); border-color:var(--border-s); color:var(--pink-d); }
+    .clickable-name { cursor:pointer; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px; }
+    .clickable-name:hover { color:var(--pink-d); }
     .chip-mini-btn {
       font-family:inherit; font-weight:800; font-size:.69rem; border:1px solid var(--border-s);
       background:var(--pink-s); color:var(--pink-d); border-radius:999px; padding:2px 8px; cursor:pointer;
@@ -186,6 +188,8 @@
     .offline-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
     .btn-icon { font-family:inherit; background:var(--pink-s); border:1.5px solid var(--border); border-radius:10px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:.85rem; color:var(--pink-d); font-weight:800; flex-shrink:0; touch-action:manipulation; transition:transform .16s var(--spring); }
     .btn-icon:hover { transform:scale(1.07); }
+    .btn-icon.added { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
+    .btn-icon.pending { background:var(--amber); color:var(--amber-t); border-color:var(--amber-b); }
 
     /* Setup & PIN Boxes */
     .setup-card { max-width:400px; margin:14px auto 0; padding:16px 12px 14px; text-align:center; animation:popIn .35s var(--spring) both; }
@@ -243,8 +247,9 @@
     .badge.turn { background:var(--mint); color:var(--mint-t); border:1.5px solid var(--mint-b); animation:softPulse 1.8s ease-in-out infinite; }
     .badge.wait { background:var(--lav-s); color:var(--lav); border:1.5px solid #d5c8fb; }
 
-    .spectators-bar { display:flex; align-items:center; gap:6px; padding:4px 10px; border-radius:11px; background:var(--sky); border:1px solid var(--sky-b); color:var(--sky-t); font-size:.75rem; font-weight:800; overflow:hidden; }
-    .spectators-bar .spec-list { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+    .spectators-bar { display:flex; align-items:center; gap:6px; padding:4px 10px; border-radius:11px; background:var(--sky); border:1px solid var(--sky-b); color:var(--sky-t); font-size:.75rem; font-weight:800; overflow:x:auto; }
+    .spectators-bar .spec-list { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-weight:700; }
+    .spec-chip-item { display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,.78); padding:1px 7px; border-radius:999px; border:1px solid var(--sky-b); }
 
     .btn-react { font-family:inherit; background:var(--soft); border:1.5px solid var(--border); border-radius:10px; height:28px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; font-size:.86rem; font-weight:800; color:var(--pink-d); box-shadow:0 2px 0 var(--border); flex-shrink:0; touch-action:manipulation; transition:transform .15s var(--spring),background .15s; }
     .btn-react.chat-btn { color:var(--sky-t); border-color:var(--sky-b); background:#f5fbff; }
@@ -343,6 +348,12 @@
     .modal-player-left { display:flex; align-items:center; gap:7px; min-width:0; }
     .modal-player-status { font-size:.74rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#fff; color:var(--muted); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
 
+    .view-profile-hero { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--soft); border:1.5px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+    .view-profile-identity { display:flex; align-items:center; gap:10px; min-width:0; }
+    .view-profile-avatar { width:46px; height:46px; border-radius:14px; background:#fff; border:1.5px solid var(--border-s); display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; }
+    .view-profile-name { font-size:1rem; font-weight:800; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .view-profile-sub { font-size:.74rem; font-weight:700; color:var(--muted); }
+
     .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
     .stat-box { background:var(--soft); border:1.5px solid var(--border); border-radius:12px; padding:8px 6px; text-align:center; }
     .stat-val { font-size:1rem; font-weight:800; color:var(--pink-d); }
@@ -414,6 +425,13 @@
     <div class="modal-card">
       <div class="modal-header"><h2>🤝 Invită prieteni în cameră</h2><button id="btn-close-invite-friends" class="btn-close" type="button">✕</button></div>
       <div id="invite-friends-list" class="modal-online-list"></div>
+    </div>
+  </div>
+
+  <div id="player-profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h2 id="view-profile-title">👤 Profil jucător</h2><button id="btn-close-player-profile" class="btn-close" type="button">✕</button></div>
+      <div id="view-profile-body"></div>
     </div>
   </div>
 
@@ -563,7 +581,9 @@
           <div class="sb-inline">
             <span id="sb-my-name" class="sb-name pink">Tu</span><span id="sb-my-wins" class="sb-points pink">0</span>
             <span class="sb-sep">:</span>
-            <span id="sb-opp-wins" class="sb-points lavender">0</span><span id="sb-opp-name" class="sb-name lavender">Coleg</span>
+            <span id="sb-opp-wins" class="sb-points lavender">0</span><span id="sb-opp-name" class="sb-name lavender clickable-name" title="Vezi profilul adversarului">Coleg</span>
+            <button id="btn-room-opp-profile" class="btn-icon hidden" type="button" title="Vezi profilul adversarului">👤</button>
+            <button id="btn-room-opp-add" class="btn-icon hidden" type="button" title="Adaugă adversarul la prieteni">+ Add</button>
             <span id="sb-draws" class="sb-draws hidden">=0</span>
           </div>
           <div class="hud-actions">
@@ -722,7 +742,7 @@
         try { return { ...defaultStats(), ...JSON.parse(sGet(localStorage, "fsp_stats_v1") || "{}") }; }
         catch { return defaultStats(); }
       })();
-      const saveStats = () => { sSet(localStorage, "fsp_stats_v1", JSON.stringify(stats)); renderTopRank(); publishRanking(); };
+      const saveStats = () => { sSet(localStorage, "fsp_stats_v1", JSON.stringify(stats)); renderTopRank(); publishRanking(); publishPresence(); };
 
       let matchHistory = (() => {
         try { return JSON.parse(sGet(localStorage, "fsp_history_v1") || "[]"); }
@@ -960,7 +980,7 @@
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); renderChallenges(); } else saveSession();
       }
 
-      // Friends, Friend Requests & Direct Room Invites (Bottom Dock)
+      // Friends, Friend Requests & Direct Room Invites (Bottom Dock + In-Room)
       function addFriendDirect(pid, pname, pavatar = "✿") {
         if (!pid || pid === playerId) return;
         if (!friends.some((f) => f.id === pid)) {
@@ -970,20 +990,23 @@
         outgoingFriendReqs.delete(pid);
         renderFriends();
         renderOnlinePlayers();
+        if (activeScreen === "game") renderGame();
       }
 
       function sendFriendRequest(pid, pname, pavatar = "✿") {
-        if (!pid || pid === playerId) return;
+        if (!pid || pid === playerId || pid === "bot" || pid === "local_duo") return;
         if (friends.some((f) => f.id === pid)) {
           const idx = friends.findIndex((f) => f.id === pid);
           if (idx >= 0) friends.splice(idx, 1);
           saveFriends();
           renderFriends();
           renderOnlinePlayers();
+          if (activeScreen === "game") renderGame();
           return;
         }
         outgoingFriendReqs.add(pid);
         renderOnlinePlayers();
+        if (activeScreen === "game") renderGame();
         if (connected && client) {
           client.publish(`${PREFIX}/friend_req/${pid}`, JSON.stringify({
             type: "friend_request",
@@ -1134,6 +1157,9 @@
               });
               sfx.message();
               showBubble("💌 Cerere prietenie", `${data.fromName || "Jucător"} vrea să fiți prieteni`, "opp", true);
+              if (activeScreen === "game" && gameMode === "online") {
+                addChatMsg({ id: `f_req_${data.fromId}_${Date.now()}`, role: "system", text: `💌 ${String(data.fromName || "Jucător").slice(0, 18)} ți-a trimis o cerere de prietenie (vezi jos).`, ts: Date.now() }, false);
+              }
               renderBottomInvites();
             }
           } else if (data.type === "friend_accept" && data.fromId && data.fromId !== playerId) {
@@ -1173,8 +1199,11 @@
         box.innerHTML = friends.map((f) => {
           const live = onlinePlayers.get(f.id);
           const isOn = Boolean(live);
-          return `<span class="player-chip"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span><span class="p-tag">${esc(isOn ? live.status : "Offline")}</span>${isOn && canInviteNow ? `<button type="button" class="chip-mini-btn" data-invite-id="${esc(f.id)}" data-invite-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</span>`;
+          return `<span class="player-chip"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name clickable-name" data-profile-id="${esc(f.id)}" title="Vezi profilul">${esc(live?.name || f.name)}</span><span class="p-tag">${esc(isOn ? live.status : "Offline")}</span>${isOn && canInviteNow ? `<button type="button" class="chip-mini-btn" data-invite-id="${esc(f.id)}" data-invite-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</span>`;
         }).join("");
+        box.querySelectorAll("[data-profile-id]").forEach((el) => {
+          el.onclick = (e) => { e.stopPropagation(); openPlayerProfileModal(el.dataset.profileId); };
+        });
         box.querySelectorAll("[data-invite-id]").forEach((btn) => {
           btn.onclick = () => sendDirectRoomInvite(btn.dataset.inviteId, btn.dataset.inviteName);
         });
@@ -1189,8 +1218,11 @@
           list.innerHTML = friends.map((f) => {
             const live = onlinePlayers.get(f.id);
             const isOn = Boolean(live);
-            return `<div class="modal-player-row"><div class="modal-player-left"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(isOn ? live.status : "Offline")}</span>${isOn ? `<button type="button" class="btn small primary" data-modal-inv-id="${esc(f.id)}" data-modal-inv-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</div></div>`;
+            return `<div class="modal-player-row"><div class="modal-player-left"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name clickable-name" data-profile-id="${esc(f.id)}">${esc(live?.name || f.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(isOn ? live.status : "Offline")}</span>${isOn ? `<button type="button" class="btn small primary" data-modal-inv-id="${esc(f.id)}" data-modal-inv-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</div></div>`;
           }).join("");
+          list.querySelectorAll("[data-profile-id]").forEach((el) => {
+            el.onclick = () => openPlayerProfileModal(el.dataset.profileId);
+          });
           list.querySelectorAll("[data-modal-inv-id]").forEach((btn) => {
             btn.onclick = () => {
               sendDirectRoomInvite(btn.dataset.modalInvId, btn.dataset.modalInvName);
@@ -1204,7 +1236,91 @@
       on("btn-close-invite-friends", "click", () => $("invite-friends-modal").classList.add("hidden"));
       on("invite-friends-modal", "click", (e) => e.target.id === "invite-friends-modal" && $("invite-friends-modal").classList.add("hidden"));
 
-      // Profile, Challenges, Achievements & Match History Modal
+      // View Any Player's Profile Modal
+      function openPlayerProfileModal(targetId) {
+        if (!targetId) return;
+        if (targetId === playerId) {
+          $("player-profile-modal").classList.add("hidden");
+          openProfileModal();
+          return;
+        }
+        const live = onlinePlayers.get(targetId);
+        const rank = globalRankings.get(targetId);
+        const fr = friends.find((f) => f.id === targetId);
+        const name = live?.name || rank?.name || fr?.name || "Jucător";
+        const avatar = live?.avatar || rank?.avatar || fr?.avatar || "✿";
+        const status = live?.status || "Offline";
+        const pStats = rank?.stats || {
+          wins: rank?.wins || 0,
+          losses: rank?.losses || 0,
+          draws: rank?.draws || 0,
+          games: rank?.games || (rank?.wins || 0),
+          bestStreak: rank?.bestStreak || 0,
+          points: rank?.points || 0
+        };
+        const pAch = Array.isArray(rank?.achievements) ? rank.achievements : [];
+        const pHistory = Array.isArray(rank?.recentMatches) ? rank.recentMatches : [];
+        const winRate = pStats.games > 0 ? Math.round(((pStats.wins || 0) / pStats.games) * 100) : 0;
+
+        const isFr = friends.some((f) => f.id === targetId);
+        const isReq = outgoingFriendReqs.has(targetId);
+        const btnCls = isFr ? "added" : isReq ? "pending" : "";
+        const btnTxt = isFr ? "✓ Prieten" : isReq ? "⏳ Cerere trimisă" : "+ Add prieten";
+        const canInviteNow = gameMode === "online" && Boolean(roomId) && myRole !== "spectator" && Boolean(live);
+
+        $("view-profile-title").textContent = `${avatar} Profil • ${name}`;
+        $("view-profile-body").innerHTML = `
+          <div class="view-profile-hero">
+            <div class="view-profile-identity">
+              <div class="view-profile-avatar">${esc(avatar)}</div>
+              <div style="min-width:0;">
+                <div class="view-profile-name">${esc(name)}</div>
+                <div class="view-profile-sub">${esc(status)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="chip-mini-btn ${btnCls}" id="vp-add-btn">${btnTxt}</button>
+              ${canInviteNow ? `<button type="button" class="btn small primary" id="vp-inv-btn">Invită</button>` : ""}
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val">${pStats.wins || 0}</div><div class="stat-lbl">Victorii</div></div>
+            <div class="stat-box"><div class="stat-val">${winRate}%</div><div class="stat-lbl">Rată câștig</div></div>
+            <div class="stat-box"><div class="stat-val">${pStats.bestStreak || 0}</div><div class="stat-lbl">Serie max</div></div>
+            <div class="stat-box"><div class="stat-val">${pStats.games || 0}</div><div class="stat-lbl">Meciuri</div></div>
+            <div class="stat-box"><div class="stat-val">${pStats.draws || 0}</div><div class="stat-lbl">Egalități</div></div>
+            <div class="stat-box"><div class="stat-val">${pStats.points || 0}</div><div class="stat-lbl">Puncte rank</div></div>
+          </div>
+          <div class="sec-head"><span>🏅 Insigne</span><span class="sub">${pAch.length}/${ACHIEVEMENTS.length}</span></div>
+          <div class="badge-grid">
+            ${ACHIEVEMENTS.map((a) => {
+              const ok = pAch.includes(a.id);
+              return `<div class="ach-card${ok ? " unlocked" : ""}"><div class="ach-title">${esc(a.title)}</div><div class="ach-desc">${esc(a.desc)}</div></div>`;
+            }).join("")}
+          </div>
+          <div class="sec-head"><span>📜 Meciuri recente</span><span class="sub">${pHistory.length}</span></div>
+          ${pHistory.length ? pHistory.slice(0, 6).map((m) => {
+            const cls = m.outcome === "win" ? "win" : m.outcome === "loss" ? "loss" : "draw";
+            const lbl = m.outcome === "win" ? "Victorie" : m.outcome === "loss" ? "Înfrângere" : "Egalitate";
+            return `<div class="hist-item"><div><strong>vs ${esc(m.opp)}</strong> <span class="sub">(${esc(m.mode)} • ${m.digits}c)</span><br><span class="sub">${fmtTime(m.ts)} • ${m.moves} încercări</span></div><span class="hist-res ${cls}">${lbl}</span></div>`;
+          }).join("") : `<div class="lobby-empty">Nu există meciuri publice recente.</div>`}
+        `;
+
+        on("vp-add-btn", "click", () => {
+          sendFriendRequest(targetId, name, avatar);
+          openPlayerProfileModal(targetId);
+        });
+        $("vp-inv-btn")?.addEventListener("click", () => {
+          sendDirectRoomInvite(targetId, name);
+          $("player-profile-modal").classList.add("hidden");
+        });
+
+        $("player-profile-modal").classList.remove("hidden");
+      }
+      on("btn-close-player-profile", "click", () => $("player-profile-modal").classList.add("hidden"));
+      on("player-profile-modal", "click", (e) => e.target.id === "player-profile-modal" && $("player-profile-modal").classList.add("hidden"));
+
+      // Own Profile, Challenges, Achievements & Match History Modal
       function openProfileModal() {
         const picker = $("avatar-picker");
         picker.innerHTML = AVATARS.map((av) => `<button type="button" class="avatar-opt${av === myAvatar ? " active" : ""}" data-av="${av}">${av}</button>`).join("");
@@ -1247,12 +1363,33 @@
       on("btn-open-profile", "click", openProfileModal);
       on("btn-close-profile", "click", () => $("profile-modal").classList.add("hidden"));
       on("profile-modal", "click", (e) => e.target.id === "profile-modal" && $("profile-modal").classList.add("hidden"));
-      on("btn-clear-history", "click", () => { matchHistory = []; saveHistory(); openProfileModal(); });
+      on("btn-clear-history", "click", () => { matchHistory = []; saveHistory(); publishRanking(); openProfileModal(); });
 
       // Global Rankings Modal
       function publishRanking() {
         if (!connected || !client) return;
-        const entry = { id: playerId, avatar: myAvatar, name: getMyName(), points: stats.points, wins: stats.wins, updatedAt: Date.now() };
+        const entry = {
+          id: playerId,
+          avatar: myAvatar,
+          name: getMyName(),
+          points: stats.points,
+          wins: stats.wins,
+          losses: stats.losses,
+          draws: stats.draws,
+          games: stats.games,
+          bestStreak: stats.bestStreak,
+          stats: {
+            wins: stats.wins,
+            losses: stats.losses,
+            draws: stats.draws,
+            games: stats.games,
+            bestStreak: stats.bestStreak,
+            points: stats.points
+          },
+          achievements: unlockedAch.slice(),
+          recentMatches: matchHistory.slice(0, 6),
+          updatedAt: Date.now()
+        };
         globalRankings.set(playerId, entry);
         client.publish(`${PREFIX}/rankings/${playerId}`, JSON.stringify(entry), { retain: true, qos: 1 });
       }
@@ -1268,8 +1405,11 @@
         $("rankings-list").innerHTML = rows.length ? rows.slice(0, 20).map((r, i) => {
           const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
           const isMe = r.id === playerId;
-          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span>${medal}</span><span>${esc(r.avatar || "✿")}</span><span class="p-name">${esc(isMe ? `${r.name} (tu)` : r.name)}</span></div><span class="modal-player-status">${r.points || 0} pct • ${r.wins || 0}W</span></div>`;
+          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span>${medal}</span><span>${esc(r.avatar || "✿")}</span><span class="p-name clickable-name" data-profile-id="${esc(r.id)}" title="Vezi profilul">${esc(isMe ? `${r.name} (tu)` : r.name)}</span></div><span class="modal-player-status">${r.points || 0} pct • ${r.wins || 0}W</span></div>`;
         }).join("") : `<div class="lobby-empty">Niciun scor înregistrat încă.</div>`;
+        $("rankings-list").querySelectorAll("[data-profile-id]").forEach((el) => {
+          el.onclick = () => openPlayerProfileModal(el.dataset.profileId);
+        });
       }
       const openRankings = () => { renderRankingsModal(); $("rankings-modal").classList.remove("hidden"); };
       on("btn-rank-top", "click", openRankings);
@@ -1660,13 +1800,14 @@
 
       function pubHostMeta() {
         if (gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
-        const specs = getSpecNames();
+        const specs = getSpecList();
         lastHostMetaAt = Date.now();
         pubLobby(roomId, {
           roomId, label: roomLabel, digits: codeLength, isPrivate: roomIsPrivate, password: roomIsPrivate ? roomPassword : "",
           hostId: playerId, hostDeviceId: deviceId, hostName: getMyName(),
           guestId: slots.guest.id || null, guestName: slots.guest.id ? slots.guest.name : null,
-          spectatorCount: specs.length, spectatorNames: specs, status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: lastHostMetaAt
+          spectatorCount: specs.length, spectatorNames: specs.map((x) => x.name), spectators: specs,
+          status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: lastHostMetaAt
         });
       }
 
@@ -1820,7 +1961,7 @@
         if (gameMode === "online" && activeScreen !== "lobby") {
           if (myRole === "host" && now - lastHostMetaAt >= 6000) pubHostMeta();
           if (myRole === "spectator" && activeScreen === "game") {
-            spectators.set(playerId, { name: getMyName(), ts: Date.now() });
+            spectators.set(playerId, { id: playerId, name: getMyName(), ts: Date.now() });
             pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
           }
         }
@@ -1838,11 +1979,28 @@
         for (const [id, v] of spectators) if (id !== playerId && now - v.ts > 12000) { spectators.delete(id); ch = true; }
         return ch;
       }
-      const getSpecNames = () => { pruneSpecs(); return Array.from(spectators.values()).map((x) => x.name); };
+      const getSpecList = () => { pruneSpecs(); return Array.from(spectators.values()); };
       function renderSpecsBar() {
-        const names = gameMode === "online" ? getSpecNames() : [];
-        $("spectators-bar").classList.toggle("hidden", !names.length);
-        if (names.length) { $("spectators-count").textContent = `👁️ Se uită (${names.length}):`; $("spectators-names").textContent = names.join(", "); }
+        const list = gameMode === "online" ? getSpecList() : [];
+        $("spectators-bar").classList.toggle("hidden", !list.length);
+        if (list.length) {
+          $("spectators-count").textContent = `👁️ Se uită (${list.length}):`;
+          $("spectators-names").innerHTML = list.map((x) => {
+            const sid = x.id || "";
+            const isMe = !sid || sid === playerId;
+            const isFr = sid && friends.some((f) => f.id === sid);
+            const isReq = sid && outgoingFriendReqs.has(sid);
+            const btnCls = isFr ? "added" : isReq ? "pending" : "";
+            const btnTxt = isFr ? "✓" : isReq ? "⏳" : "+ Add";
+            return `<span class="spec-chip-item"><span class="${sid ? "clickable-name" : ""}" ${sid ? `data-spec-profile="${esc(sid)}"` : ""}>${esc(x.name)}</span>${!isMe ? `<button type="button" class="chip-mini-btn ${btnCls}" data-spec-add="${esc(sid)}" data-spec-name="${esc(x.name)}">${btnTxt}</button>` : ""}</span>`;
+          }).join("");
+          $("spectators-names").querySelectorAll("[data-spec-profile]").forEach((el) => {
+            el.onclick = () => openPlayerProfileModal(el.dataset.specProfile);
+          });
+          $("spectators-names").querySelectorAll("[data-spec-add]").forEach((btn) => {
+            btn.onclick = () => sendFriendRequest(btn.dataset.specAdd, btn.dataset.specName, "✿");
+          });
+        }
       }
 
       function renderOnlinePlayers() {
@@ -1859,8 +2017,11 @@
           const isReq = outgoingFriendReqs.has(p.id);
           const btnCls = isFr ? "added" : isReq ? "pending" : "";
           const btnTxt = isFr ? "✓ Prieten" : isReq ? "⏳ Trimisă" : "+ Cerere";
-          return `<span class="player-chip${isMe ? " me" : ""}"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name">${esc(isMe ? p.name + " (tu)" : p.name)}</span><span class="p-tag">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn ${btnCls}" data-friend-id="${esc(p.id)}" data-friend-name="${esc(p.name)}" data-friend-av="${esc(p.avatar || "✿")}">${btnTxt}</button>` : ""}</span>`;
+          return `<span class="player-chip${isMe ? " me" : ""}"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name clickable-name" data-profile-id="${esc(p.id)}" title="Vezi profilul">${esc(isMe ? p.name + " (tu)" : p.name)}</span><span class="p-tag">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn ${btnCls}" data-friend-id="${esc(p.id)}" data-friend-name="${esc(p.name)}" data-friend-av="${esc(p.avatar || "✿")}">${btnTxt}</button>` : ""}</span>`;
         }).join("") : `<span class="online-empty-text">Niciun jucător conectat încă...</span>`;
+        document.querySelectorAll("[data-profile-id]").forEach((el) => {
+          el.onclick = (e) => { e.stopPropagation(); openPlayerProfileModal(el.dataset.profileId); };
+        });
         document.querySelectorAll("[data-friend-id]").forEach((btn) => {
           btn.onclick = (e) => { e.stopPropagation(); sendFriendRequest(btn.dataset.friendId, btn.dataset.friendName, btn.dataset.friendAv); };
         });
@@ -1870,8 +2031,11 @@
           const isReq = outgoingFriendReqs.has(p.id);
           const btnCls = isFr ? "added" : isReq ? "pending" : "";
           const btnTxt = isFr ? "✓ Prieten" : isReq ? "⏳ Trimisă" : "+ Cerere";
-          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name">${esc(p.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn ${btnCls}" data-mfriend-id="${esc(p.id)}" data-mfriend-name="${esc(p.name)}" data-mfriend-av="${esc(p.avatar || "✿")}">${btnTxt}</button>` : ""}</div></div>`;
+          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name clickable-name" data-profile-id="${esc(p.id)}" title="Vezi profilul">${esc(p.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn ${btnCls}" data-mfriend-id="${esc(p.id)}" data-mfriend-name="${esc(p.name)}" data-mfriend-av="${esc(p.avatar || "✿")}">${btnTxt}</button>` : ""}</div></div>`;
         }).join("") : `<div class="lobby-empty">Niciun jucător online momentan.</div>`;
+        $("modal-online-list").querySelectorAll("[data-profile-id]").forEach((el) => {
+          el.onclick = () => openPlayerProfileModal(el.dataset.profileId);
+        });
         document.querySelectorAll("[data-mfriend-id]").forEach((btn) => {
           btn.onclick = () => { sendFriendRequest(btn.dataset.mfriendId, btn.dataset.mfriendName, btn.dataset.mfriendAv); renderOnlinePlayers(); };
         });
@@ -1946,7 +2110,6 @@
           stats.points += 8;
           checkAchievements();
         }
-        saveStats();
         matchHistory.unshift({
           ts: Date.now(),
           opp: oppName || "Coleg",
@@ -1956,6 +2119,7 @@
           moves: movesCount
         });
         saveHistory();
+        saveStats();
       }
 
       // Room Sync & Messages
@@ -2005,7 +2169,7 @@
         }
         if (m.type === "spec_ping") {
           const isNew = !spectators.has(m.senderId);
-          spectators.set(m.senderId, { name: String(m.name || "Spectator").slice(0, 18), ts: Date.now() });
+          spectators.set(m.senderId, { id: m.senderId, name: String(m.name || "Spectator").slice(0, 18), ts: Date.now() });
           if (activeScreen === "game") renderSpecsBar();
           if (myRole === "host" && isNew) pubHostMeta();
           if (m.requestSync && myRole !== "spectator" && mySlot().secret) sendSync(false);
@@ -2195,7 +2359,7 @@
         applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || ""; currentTurnId = starterId;
         slots.host = { ...makeSlot(r.hostName || "Gazdă"), id: r.hostId || "", ready: true };
         slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: Boolean(r.guestId) };
-        spectators.set(playerId, { name: getMyName(), ts: Date.now() });
+        spectators.set(playerId, { id: playerId, name: getMyName(), ts: Date.now() });
         subRoom(roomId, () => pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }));
         setChatOpen(true); showScreen("game"); renderGame();
       }
@@ -2388,6 +2552,27 @@
         $("sb-draws").textContent = `=${draws}`;
         $("sb-my-name").textContent = `${myAvatar} ${left.name}`; $("sb-my-wins").textContent = left.wins;
         $("sb-opp-name").textContent = right.id ? right.name : "Așteptăm..."; $("sb-opp-wins").textContent = right.wins;
+
+        const canSocialOpp = gameMode === "online" && Boolean(right.id) && right.id !== playerId;
+        const profBtn = $("btn-room-opp-profile");
+        const addBtn = $("btn-room-opp-add");
+        profBtn?.classList.toggle("hidden", !canSocialOpp);
+        addBtn?.classList.toggle("hidden", !canSocialOpp);
+        if (canSocialOpp) {
+          const isFr = friends.some((f) => f.id === right.id);
+          const isReq = outgoingFriendReqs.has(right.id);
+          addBtn.className = `btn-icon ${isFr ? "added" : isReq ? "pending" : ""}`;
+          addBtn.textContent = isFr ? "✓" : isReq ? "⏳" : "+";
+          addBtn.title = isFr ? "Deja prieten (apasă pentru eliminare)" : isReq ? "Cerere de prietenie trimisă" : `Adaugă ${right.name} la prieteni`;
+          addBtn.onclick = () => sendFriendRequest(right.id, right.name, onlinePlayers.get(right.id)?.avatar || "✿");
+          profBtn.onclick = () => openPlayerProfileModal(right.id);
+          $("sb-opp-name").onclick = () => openPlayerProfileModal(right.id);
+        } else {
+          $("sb-opp-name").onclick = null;
+        }
+        $("sb-my-name").classList.add("clickable-name");
+        $("sb-my-name").onclick = () => openPlayerProfileModal(playerId);
+
         $("my-history-title").textContent = `✿ ${left.name}`;
         $("opp-history-title").textContent = `☆ ${right.id ? right.name : "Coleg"}`;
         renderRows("my-history", "my-empty", left.guesses);
@@ -2484,7 +2669,7 @@
         }
         (saved.chatMessages || []).forEach((m) => addChatMsg(m, false));
         subTopic = `${PREFIX}/room/${roomId}`;
-        if (myRole === "spectator") { spectators.set(playerId, { name: getMyName(), ts: Date.now() }); setChatOpen(true); showScreen("game"); renderGame(); }
+        if (myRole === "spectator") { spectators.set(playerId, { id: playerId, name: getMyName(), ts: Date.now() }); setChatOpen(true); showScreen("game"); renderGame(); }
         else if (saved.screen === "game" && mySlot().secret) { showScreen("game"); renderGame(); }
         else { $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`; $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`; showScreen("setup"); secretPin.focusFirst(); }
       } else if (inviteRoomId) {
