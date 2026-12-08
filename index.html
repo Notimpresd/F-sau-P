@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff5f8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -38,7 +39,7 @@
     .hidden { display:none !important; }
 
     /* Header */
-    .app-header { text-align:center; margin-bottom:10px; padding:0 78px; animation:fadeDown .45s var(--spring) both; }
+    .app-header { text-align:center; margin-bottom:10px; padding:0 100px; animation:fadeDown .45s var(--spring) both; }
     .app-header h1 {
       font-size:1.34rem; font-weight:800; letter-spacing:-.02em;
       background:linear-gradient(135deg,var(--pink-d),var(--lav)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
@@ -109,7 +110,8 @@
     .btn { font-family:inherit; font-weight:800; font-size:.9rem; border:none; border-radius:12px; padding:9px 16px; cursor:pointer; white-space:nowrap; touch-action:manipulation; transition:transform .14s var(--spring),opacity .14s,box-shadow .14s; }
     .btn:hover:not(:disabled) { transform:translateY(-1px); }
     .btn:active:not(:disabled) { transform:translateY(1px) scale(.98); }
-    .btn:disabled { opacity:.48; cursor:not-allowed; }
+    .btn:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.7); }
+    .btn:focus-visible, .btn-icon:focus-visible, .btn-react:focus-visible, .numpad-key:focus-visible { outline:3px solid rgba(111,78,242,.35); outline-offset:2px; }
     .btn.primary { background:linear-gradient(135deg,var(--pink),var(--pink-d)); color:#fff; box-shadow:0 3px 0 #b02255,0 5px 12px rgba(214,51,108,.22); }
     .btn.secondary { background:#fff; color:var(--text); border:1.5px solid var(--border); box-shadow:0 2px 0 var(--border); }
     .btn.spectate-btn { background:var(--sky); color:var(--sky-t); border:1.5px solid var(--sky-b); box-shadow:0 2px 0 var(--sky-b); }
@@ -205,6 +207,10 @@
     .chat-form { display:flex; align-items:center; gap:6px; }
     .chat-form input { flex:1; min-width:0; font-family:inherit; font-weight:700; font-size:.84rem; color:var(--text); background:var(--soft); border:1.5px solid var(--border); border-radius:10px; padding:6px 10px; outline:none; transition:border-color .15s; }
     .chat-form input:focus { background:#fff; border-color:var(--sky-t); }
+    .typing-indicator { display:flex; align-items:center; gap:6px; min-height:17px; padding:0 4px; color:var(--muted); font-size:.72rem; font-weight:800; font-style:italic; }
+    .typing-indicator.hidden { display:none !important; }
+    .typing-dots { display:inline-flex; letter-spacing:2px; color:var(--sky-t); animation:typingPulse 1s ease-in-out infinite; }
+    @keyframes typingPulse { 0%,100%{opacity:.35;transform:translateY(0)} 50%{opacity:1;transform:translateY(-1px)} }
 
     /* Floating Toasts & Confetti */
     .reaction-stage, .confetti-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
@@ -240,10 +246,12 @@
     .pill-f { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
 
     /* Top Corner Pills & Modals */
-    .online-fab, .help-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring); }
+    .online-fab, .help-fab, .sound-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
     .online-fab { left:10px; padding:0 11px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:5px; box-shadow:0 4px 12px rgba(2,132,199,.25); }
     .help-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--pink-d)); font-size:.98rem; box-shadow:0 4px 12px rgba(214,51,108,.28); }
-    .online-fab:hover, .help-fab:hover { transform:scale(1.06); }
+    .sound-fab { right:50px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
+    .sound-fab[aria-pressed="false"] { background:linear-gradient(135deg,#94a3b8,#64748b); }
+    .online-fab:hover, .help-fab:hover, .sound-fab:hover { transform:scale(1.06); }
 
     .modal-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(59,39,62,.35); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:14px; }
     .modal-card { width:100%; max-width:400px; background:#fff; border:1.5px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 20px 44px rgba(59,39,62,.22); animation:popIn .28s var(--spring) both; }
@@ -276,10 +284,16 @@
     .stagger-2 { animation:popIn .3s var(--spring) .06s both; }
     .stagger-3 { animation:popIn .3s var(--spring) .1s both; }
 
+    button:focus-visible, input:focus-visible { outline:3px solid rgba(111,78,242,.38); outline-offset:2px; }
+    .card { transition:border-color .18s ease, box-shadow .18s ease; }
+    @media (hover:hover) { .room-item:hover, .card:hover { border-color:var(--border-s); } }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+    }
     @media (max-width:420px) {
       body { padding:9px 6px 164px; }
       body.spectator-mode, body.chat-typing { padding-bottom:20px; }
-      .app-header { margin-bottom:7px; padding:0 72px; }
+      .app-header { margin-bottom:7px; padding:0 92px; }
       .app-header h1 { font-size:1.18rem; }
       .card { margin-bottom:7px; border-radius:16px; }
       .profile-grid { grid-template-columns:1fr; }
@@ -309,6 +323,7 @@
   <div id="reaction-stage" class="reaction-stage" aria-hidden="true"></div>
 
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
+  <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
   <button id="btn-help" class="help-fab" type="button" title="Reguli & Notițe">?</button>
 
   <div id="online-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -377,6 +392,7 @@
       <div class="lobby-chat-box">
         <div class="sec-head"><span>💬 Chat global lobby</span><span class="sub">Live</span></div>
         <div id="lobby-chat-messages" class="lobby-chat-msgs"><div class="chat-empty">Niciun mesaj în lobby. Salută jucătorii!</div></div>
+        <div id="lobby-typing-indicator" class="typing-indicator hidden" role="status" aria-live="polite"></div>
         <form id="lobby-chat-form" class="chat-form" autocomplete="off">
           <input id="lobby-chat-input" type="text" maxlength="140" placeholder="Scrie în chat-ul din lobby..." />
           <button class="btn small primary" type="submit">➤</button>
@@ -418,6 +434,7 @@
         <div id="reaction-picker" class="reaction-picker hidden"></div>
         <div id="chat-panel" class="chat-panel hidden">
           <div id="chat-messages" class="chat-messages"><div class="chat-empty">Niciun mesaj încă. Salută sala!</div></div>
+          <div id="chat-typing-indicator" class="typing-indicator hidden" role="status" aria-live="polite"></div>
           <form id="chat-form" class="chat-form" autocomplete="off"><input id="chat-input" type="text" maxlength="140" placeholder="Scrie un mesaj în sală..." /><button class="btn small primary" type="submit">➤</button></form>
         </div>
       </div>
@@ -454,6 +471,61 @@
       const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
+      // Lightweight synthesized SFX: no audio downloads, no extra network requests.
+      let soundEnabled = sGet(localStorage, "fsp_sound") !== "0";
+      let audioContext = null;
+      function unlockAudio() {
+        if (!soundEnabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioContext) audioContext = new AudioCtx();
+          if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+          return audioContext;
+        } catch { return null; }
+      }
+      function tone(freq, duration = .075, type = "sine", volume = .035, delay = 0) {
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        try {
+          const start = ctx.currentTime + delay;
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(.0001, start);
+          gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), start + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(start); osc.stop(start + duration + .02);
+        } catch {}
+      }
+      const sfx = {
+        tap: () => tone(520, .035, "sine", .018),
+        digit: () => tone(660, .045, "triangle", .025),
+        erase: () => tone(300, .055, "sine", .022),
+        guess: () => { tone(440, .07, "triangle", .03); tone(620, .08, "triangle", .025, .065); },
+        message: () => { tone(740, .06, "sine", .025); tone(920, .07, "sine", .02, .07); },
+        reaction: () => tone(880, .09, "sine", .025),
+        turn: () => { tone(523, .09, "sine", .035); tone(784, .12, "sine", .03, .11); },
+        win: () => { tone(523, .13, "triangle", .045); tone(659, .13, "triangle", .045, .12); tone(784, .2, "triangle", .05, .24); },
+        lose: () => { tone(440, .14, "sine", .035); tone(330, .2, "sine", .03, .15); },
+        ready: () => { tone(587, .08, "sine", .03); tone(784, .11, "sine", .03, .09); }
+      };
+      document.addEventListener("pointerdown", () => { if (soundEnabled) unlockAudio(); }, { passive: true });
+      function renderSoundButton() {
+        const b = $("btn-sound");
+        if (!b) return;
+        b.textContent = soundEnabled ? "🔊" : "🔇";
+        b.title = soundEnabled ? "Sunet pornit" : "Sunet oprit";
+        b.setAttribute("aria-pressed", String(soundEnabled));
+      }
+      on("btn-sound", "click", () => {
+        soundEnabled = !soundEnabled;
+        sSet(localStorage, "fsp_sound", soundEnabled ? "1" : "0");
+        renderSoundButton();
+        if (soundEnabled) sfx.ready();
+      });
+      renderSoundButton();
+
       let deviceId = sGet(localStorage, "fsp_dev_id") || ("d_" + Math.random().toString(36).slice(2, 10));
       sSet(localStorage, "fsp_dev_id", deviceId);
 
@@ -470,18 +542,12 @@
       }
       sSet(sessionStorage, "fsp_tab", "1");
 
-      let myIpKey = sGet(localStorage, "fsp_ip_key") || `dev_${deviceId}`;
-      async function detectIp() {
-        for (const url of ["https://api.ipify.org?format=json", "https://api64.ipify.org?format=json"]) {
-          try {
-            const c = new AbortController(), t = setTimeout(() => c.abort(), 2000);
-            const r = await fetch(url, { signal: c.signal, cache: "no-store" });
-            clearTimeout(t);
-            const d = r.ok ? await r.json() : null;
-            if (d?.ip) { myIpKey = "ip_" + d.ip.trim().replace(/[^a-zA-Z0-9]/g, "_"); sSet(localStorage, "fsp_ip_key", myIpKey); break; }
-          } catch {}
-        }
-      }
+      const randomToken = (bytes = 12) => {
+        const data = new Uint8Array(bytes);
+        try { crypto.getRandomValues(data); }
+        catch { for (let i = 0; i < bytes; i++) data[i] = Math.floor(Math.random() * 256); }
+        return Array.from(data, (v) => v.toString(16).padStart(2, "0")).join("");
+      };
 
       const nameInput = $("player-name-input");
       let playerName = sGet(localStorage, "fsp_player_name") || "";
@@ -509,9 +575,13 @@
         } catch { return ""; }
       };
       const randomCode = (len = codeLength) => {
-        const f = "123456789"[Math.floor(Math.random() * 9)];
-        const r = "0123456789".split("").filter((c) => c !== f).sort(() => Math.random() - .5);
-        return f + r.slice(0, len - 1).join("");
+        const first = String(1 + Math.floor(Math.random() * 9));
+        const pool = "0123456789".split("").filter((d) => d !== first);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return first + pool.slice(0, len - 1).join("");
       };
       const calcPF = (sec, g) => {
         let p = 0, f = 0;
@@ -529,6 +599,11 @@
       let chatMessages = [], lobbyChatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
       const seenChat = new Set(), seenLobbyChat = new Set();
       const spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map();
+      const roomTyping = new Map(), lobbyTyping = new Map();
+      const typingLastSent = { room: 0, lobby: 0 };
+      const typingStopTimers = { room: null, lobby: null };
+      const typingLocalActive = { room: false, lobby: false };
+      const TYPING_IDLE_MS = 1700, TYPING_REFRESH_MS = 850, TYPING_TTL_MS = 4300;
       const SESS_KEY = "fsp_sess_v6";
 
       const mySlot = () => (myRole === "guest" ? slots.guest : slots.host);
@@ -567,6 +642,8 @@
       const hasGuessed = (val) => ((gameMode === "local_duo" && duoTurn === 2) ? slots.guest.guesses : mySlot().guesses).some((x) => x?.guess === val);
 
       function showScreen(name) {
+        if (name !== "game") { stopTyping("room"); roomTyping.clear(); renderTypingIndicator("chat-typing-indicator", roomTyping); }
+        if (name !== "lobby") { stopTyping("lobby"); lobbyTyping.clear(); renderTypingIndicator("lobby-typing-indicator", lobbyTyping); }
         activeScreen = name;
         const isSpec = name === "game" && myRole === "spectator";
         document.body.classList.toggle("spectator-mode", isSpec);
@@ -580,6 +657,64 @@
         publishPresence();
         renderOnlinePlayers();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); } else saveSession();
+      }
+
+      // Live typing indicators (ephemeral QoS 0 messages with an expiry fallback).
+      function renderTypingIndicator(elementId, typingMap) {
+        const el = $(elementId);
+        if (!el) return;
+        const now = Date.now();
+        for (const [id, info] of typingMap) if (info.expiresAt <= now) typingMap.delete(id);
+        const names = [...typingMap.values()].map((x) => x.name).filter(Boolean);
+        el.replaceChildren();
+        if (!names.length) { el.classList.add("hidden"); return; }
+        el.classList.remove("hidden");
+        let label;
+        if (names.length === 1) label = `${names[0]} is typing`;
+        else if (names.length === 2) label = `${names[0]} and ${names[1]} are typing`;
+        else label = `${names.length} people are typing`;
+        el.appendChild(document.createTextNode(label));
+        const dots = document.createElement("span");
+        dots.className = "typing-dots";
+        dots.setAttribute("aria-hidden", "true");
+        dots.textContent = "•••";
+        el.appendChild(dots);
+      }
+      function receiveTyping(scope, message) {
+        const senderId = String(message?.senderId || "");
+        if (!senderId || senderId === playerId) return;
+        const map = scope === "room" ? roomTyping : lobbyTyping;
+        if (message.active) map.set(senderId, { name: String(message.name || "A player").slice(0, 18), expiresAt: Date.now() + TYPING_TTL_MS });
+        else map.delete(senderId);
+        renderTypingIndicator(scope === "room" ? "chat-typing-indicator" : "lobby-typing-indicator", map);
+      }
+      function broadcastTyping(scope, active) {
+        if (!connected) return;
+        const payload = { active: Boolean(active), name: getMyName() };
+        if (scope === "room") {
+          if (gameMode === "online" && roomId && subTopic) pubRoom({ type: "typing", ...payload });
+        } else {
+          client?.publish(`${PREFIX}/lobby_typing`, JSON.stringify({ senderId: playerId, ...payload }), { qos: 0, retain: false });
+        }
+      }
+      function stopTyping(scope) {
+        clearTimeout(typingStopTimers[scope]);
+        typingStopTimers[scope] = null;
+        if (!typingLocalActive[scope]) return;
+        typingLocalActive[scope] = false;
+        broadcastTyping(scope, false);
+      }
+      function noteTyping(scope) {
+        const input = $(scope === "room" ? "chat-input" : "lobby-chat-input");
+        if (!input || !input.value.trim()) { stopTyping(scope); return; }
+        const now = Date.now();
+        if (!typingLocalActive[scope] || now - typingLastSent[scope] >= TYPING_REFRESH_MS) {
+          typingLocalActive[scope] = true;
+          typingLastSent[scope] = now;
+          broadcastTyping(scope, true);
+        }
+        clearTimeout(typingStopTimers[scope]);
+        typingStopTimers[scope] = setTimeout(() => stopTyping(scope), TYPING_IDLE_MS);
       }
 
       // Lobby Global Chat
@@ -604,15 +739,18 @@
         }).join("");
         box.scrollTop = box.scrollHeight;
       }
+      on("lobby-chat-input", "input", () => noteTyping("lobby"));
+      on("lobby-chat-input", "blur", () => stopTyping("lobby"));
       on("lobby-chat-form", "submit", (e) => {
         e.preventDefault();
+        stopTyping("lobby");
         const inp = $("lobby-chat-input"), txt = inp.value.trim().slice(0, 140);
         inp.value = "";
         if (!txt || Date.now() - lastChatAt < 350) return;
         lastChatAt = Date.now();
         const m = { id: `${playerId}_${lastChatAt}_${Math.random().toString(36).slice(2, 5)}`, senderId: playerId, name: getMyName(), text: txt, ts: lastChatAt };
         addLobbyChatMsg(m);
-        if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(m), { qos: 1 });
+        if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(m), { qos: 0 });
       });
 
       // Room Chat & Reactions
@@ -624,6 +762,7 @@
       }
       function setChatOpen(open) {
         chatOpen = Boolean(open);
+        if (!chatOpen) stopTyping("room");
         $("chat-panel").classList.toggle("hidden", !chatOpen);
         if (chatOpen) { $("reaction-picker").classList.add("hidden"); unreadChat = 0; renderChat(); }
         else document.body.classList.remove("chat-typing");
@@ -634,6 +773,9 @@
         seenChat.add(m.id);
         chatMessages.push({ id: m.id, senderId: m.senderId || "", name: String(m.name || "Jucător").slice(0, 18), role: m.role || "host", text: String(m.text).slice(0, 140), ts: m.ts || Date.now() });
         if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
+        if (notify && m.senderId !== playerId && m.role !== "system") {
+          sfx.message();
+        }
         if (notify && !chatOpen && m.senderId !== playerId && m.role !== "system") {
           unreadChat++;
           const st = m.role === "spectator" ? "spec" : m.role === "guest" ? "opp" : "self";
@@ -652,8 +794,11 @@
         box.scrollTop = box.scrollHeight;
       }
       on("btn-chat", "click", (e) => { e.stopPropagation(); setChatOpen(!chatOpen); if (chatOpen) $("chat-input").focus(); });
+      on("chat-input", "input", () => noteTyping("room"));
+      on("chat-input", "blur", () => stopTyping("room"));
       on("chat-form", "submit", (e) => {
         e.preventDefault();
+        stopTyping("room");
         const inp = $("chat-input"), txt = inp.value.trim().slice(0, 140);
         inp.value = "";
         if (!txt || Date.now() - lastChatAt < 350) return;
@@ -673,6 +818,7 @@
         el.style.left = isChat ? "50%" : `${(style === "opp" ? 64 : style === "spec" ? 50 : 36) + (Math.random() * 14 - 7)}%`;
         el.innerHTML = isChat ? `<span>💬</span><span class="r-msg">${esc(sender)}: ${esc(content)}</span>` : `<span class="r-big">${content}</span><span>${esc(sender)}</span>`;
         $("reaction-stage").appendChild(el);
+        if (!isChat) sfx.reaction();
         setTimeout(() => el.remove(), 2600);
       }
 
@@ -736,12 +882,12 @@
         const putDigit = (d) => {
           if (disabled || !boxes[idx]) return;
           boxes[idx].value = d; boxes[idx].classList.remove("pop"); void boxes[idx].offsetWidth; boxes[idx].classList.add("pop");
-          validate(false); setSlot(idx < len - 1 ? idx + 1 : len - 1);
+          sfx.digit(); validate(false); setSlot(idx < len - 1 ? idx + 1 : len - 1);
         };
         const delDigit = () => {
           if (disabled || !boxes[idx]) return;
-          if (boxes[idx].value) { boxes[idx].value = ""; validate(false); setSlot(idx); }
-          else if (idx > 0) { boxes[idx - 1].value = ""; validate(false); setSlot(idx - 1); }
+          if (boxes[idx].value) { boxes[idx].value = ""; sfx.erase(); validate(false); setSlot(idx); }
+          else if (idx > 0) { boxes[idx - 1].value = ""; sfx.erase(); validate(false); setSlot(idx - 1); }
         };
         const setVal = (c) => { boxes.forEach((b, i) => b.value = c[i] || ""); setSlot(c.length >= len ? len - 1 : c.length); validate(false); };
         const clear = () => { boxes.forEach((b) => { b.value = ""; b.classList.remove("filled", "error-box", "valid-box", "pop"); }); setSlot(0); setHint(""); };
@@ -834,7 +980,9 @@
 
       // MQTT & Presence
       const PREFIX = "fsp_kawaii_v12", BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+      const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
+      let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
 
       const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : gameMode === "local_duo" ? "2 pe un tel" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
 
@@ -842,19 +990,31 @@
         const t = `${PREFIX}/presence/${playerId}`;
         if (offline) { onlinePlayers.delete(playerId); connected && client?.publish(t, "", { retain: true, qos: 1 }); return; }
         const info = { id: playerId, deviceId, name: getMyName(), status: myStatus(), updatedAt: Date.now() };
-        if (connected) { onlinePlayers.set(playerId, info); renderOnlinePlayers(); client?.publish(t, JSON.stringify(info), { retain: true, qos: 1 }); }
+        if (connected) {
+          lastPresenceAt = Date.now();
+          onlinePlayers.set(playerId, info); renderOnlinePlayers();
+          client?.publish(t, JSON.stringify(info), { retain: true, qos: 1 });
+        }
       }
-      const discover = () => connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId }), { qos: 0 });
-      const pubRoom = (p) => connected && subTopic && client?.publish(subTopic, JSON.stringify({ ...p, senderId: playerId }), { qos: 1 });
+      const discover = () => connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 0 });
+      const pubRoom = (p) => {
+        if (!connected || !client || !subTopic || !p) return false;
+        // QoS 0 for disposable UI traffic; QoS 1 for actions that change game state.
+        const payload = JSON.stringify({ ...p, senderId: playerId, sentAt: Date.now() });
+        if (payload.length > 32000) return false;
+        client.publish(subTopic, payload, { qos: FAST_ROOM_TYPES.has(p.type) ? 0 : 1, retain: false });
+        return true;
+      };
       const pubLobby = (rid, data) => connected && rid && client?.publish(`${PREFIX}/lobby/${rid}`, data ? JSON.stringify(data) : "", { retain: true, qos: 1 });
 
       function pubHostMeta() {
         if (gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
         const specs = getSpecNames();
+        lastHostMetaAt = Date.now();
         pubLobby(roomId, {
           roomId, label: roomLabel, digits: codeLength, hostId: playerId, hostDeviceId: deviceId, hostName: getMyName(),
           guestId: slots.guest.id || null, guestName: slots.guest.id ? slots.guest.name : null,
-          spectatorCount: specs.length, spectatorNames: specs, status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: Date.now()
+          spectatorCount: specs.length, spectatorNames: specs, status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: lastHostMetaAt
         });
       }
 
@@ -874,34 +1034,81 @@
 
       function connectMqtt() {
         if (typeof mqtt === "undefined") { $("net-pill").textContent = "Offline"; return; }
+        if (client && !client.disconnected) return;
+        const generation = ++mqttGeneration;
+        connected = false;
         $("net-pill").classList.remove("online"); $("net-pill").textContent = "Se conectează...";
-        client = mqtt.connect(BROKERS[bIdx % 2], {
-          clientId: `fsp_${playerId}_${Math.random().toString(36).slice(2, 6)}`, clean: true, keepalive: 12, connectTimeout: 9000, reconnectPeriod: 2000,
+        const currentClient = mqtt.connect(BROKERS[bIdx % BROKERS.length], {
+          clientId: `fsp_${playerId}_${randomToken(4)}`,
+          clean: true,
+          keepalive: 20,
+          connectTimeout: 8000,
+          reconnectPeriod: 1600,
+          resubscribe: true,
+          queueQoSZero: false,
           will: { topic: `${PREFIX}/presence/${playerId}`, payload: "", qos: 1, retain: true }
         });
-        client.on("connect", () => {
-          connected = true; $("net-pill").classList.add("online"); $("net-pill").textContent = "● Online";
-          client.subscribe([`${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/discover`, `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`], { qos: 1 });
-          publishPresence();
-          if (subTopic && gameMode === "online" && roomId) {
-            subRoom(roomId, () => {
-              if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
-              else if (mySlot().secret) {
-                if (myRole === "host") pubHostMeta();
-                if (!oppSlot().ready) sendHandShake();
-                else startRetry(() => sendSync(true), 1400, 4);
-              }
-            });
-          } else discover();
-          renderRooms(); renderOnlinePlayers();
+        client = currentClient;
+
+        currentClient.on("connect", () => {
+          if (generation !== mqttGeneration) return;
+          connected = true; reconnectFailures = 0;
+          $("net-pill").classList.add("online"); $("net-pill").textContent = "● Online";
+          currentClient.subscribe([
+            `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/discover`,
+            `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`
+          ], { qos: 1 }, (err) => {
+            if (generation !== mqttGeneration || err) return;
+            publishPresence();
+            if (subTopic && gameMode === "online" && roomId) {
+              subRoom(roomId, () => {
+                if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
+                else if (mySlot().secret) {
+                  if (myRole === "host") pubHostMeta();
+                  if (!oppSlot().ready) sendHandShake();
+                  else startRetry(() => sendSync(true), 850, 4);
+                }
+              });
+            } else discover();
+            renderRooms(); renderOnlinePlayers();
+          });
         });
-        client.on("offline", () => { connected = false; $("net-pill").classList.remove("online"); $("net-pill").textContent = "Reconectare..."; });
-        client.on("error", () => { if (!connected) { try { client.end(true); } catch {} bIdx++; setTimeout(connectMqtt, 500); } });
-        client.on("message", (topic, buf) => {
-          const raw = buf.toString();
+        currentClient.on("reconnect", () => {
+          if (generation !== mqttGeneration) return;
+          reconnectFailures++;
+          $("net-pill").classList.remove("online"); $("net-pill").textContent = "Reconectare...";
+          // Avoid leaving a dead broker connection retrying forever.
+          if (reconnectFailures >= 5 && BROKERS.length > 1) {
+            ++mqttGeneration;
+            connected = false;
+            try { currentClient.end(true); } catch {}
+            client = null;
+            bIdx = (bIdx + 1) % BROKERS.length;
+            setTimeout(connectMqtt, 250);
+          }
+        });
+        currentClient.on("offline", () => {
+          if (generation !== mqttGeneration) return;
+          connected = false;
+          $("net-pill").classList.remove("online"); $("net-pill").textContent = "Reconectare...";
+        });
+        currentClient.on("close", () => {
+          if (generation !== mqttGeneration) return;
+          connected = false;
+          $("net-pill").classList.remove("online");
+        });
+        currentClient.on("error", () => {
+          if (generation !== mqttGeneration) return;
+          // mqtt.js already retries according to reconnectPeriod; do not spawn another client here.
+          if (!connected) $("net-pill").textContent = "Se reconectează...";
+        });
+        currentClient.on("message", (topic, buf) => {
+          if (generation !== mqttGeneration) return;
+          const raw = buf?.toString?.() || "";
+          if (raw.length > 32000) return;
           if (topic === `${PREFIX}/discover`) {
             publishPresence(); pubHostMeta();
-            if (lobbyChatMessages.length) client.publish(`${PREFIX}/lobby_chat_sync`, JSON.stringify({ senderId: playerId, list: lobbyChatMessages.slice(-15) }), { qos: 0 });
+            if (lobbyChatMessages.length) currentClient.publish(`${PREFIX}/lobby_chat_sync`, JSON.stringify({ senderId: playerId, list: lobbyChatMessages.slice(-15) }), { qos: 0 });
             return;
           }
           if (topic === `${PREFIX}/lobby_chat` && raw) {
@@ -910,6 +1117,10 @@
           }
           if (topic === `${PREFIX}/lobby_chat_sync` && raw) {
             try { const d = JSON.parse(raw); if (d.senderId !== playerId && Array.isArray(d.list)) d.list.forEach(addLobbyChatMsg); } catch {}
+            return;
+          }
+          if (topic === `${PREFIX}/lobby_typing` && raw) {
+            try { receiveTyping("lobby", JSON.parse(raw)); } catch {}
             return;
           }
           if (topic.startsWith(`${PREFIX}/presence/`)) {
@@ -936,9 +1147,10 @@
       }
 
       setInterval(() => {
-        if (connected) publishPresence();
+        const now = Date.now();
+        if (connected && now - lastPresenceAt >= 5000) publishPresence();
         if (gameMode === "online" && activeScreen !== "lobby") {
-          if (myRole === "host") pubHostMeta();
+          if (myRole === "host" && now - lastHostMetaAt >= 6000) pubHostMeta();
           if (myRole === "spectator" && activeScreen === "game") {
             spectators.set(playerId, { name: getMyName(), ts: Date.now() });
             pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
@@ -947,11 +1159,15 @@
         renderOnlinePlayers();
         if (activeScreen === "lobby") renderRooms();
         else if (activeScreen === "game" && gameMode === "online" && pruneSpecs()) { renderSpecsBar(); if (myRole === "host") pubHostMeta(); }
-      }, 3000);
+      }, 2500);
+      setInterval(() => {
+        renderTypingIndicator("chat-typing-indicator", roomTyping);
+        renderTypingIndicator("lobby-typing-indicator", lobbyTyping);
+      }, 1000);
 
       function pruneSpecs() {
         const now = Date.now(); let ch = false;
-        for (const [id, v] of spectators) if (id !== playerId && now - v.ts > 9000) { spectators.delete(id); ch = true; }
+        for (const [id, v] of spectators) if (id !== playerId && now - v.ts > 12000) { spectators.delete(id); ch = true; }
         return ch;
       }
       const getSpecNames = () => { pruneSpecs(); return Array.from(spectators.values()).map((x) => x.name); };
@@ -963,7 +1179,7 @@
 
       function renderOnlinePlayers() {
         const now = Date.now();
-        for (const [id, p] of onlinePlayers) if (id !== playerId && now - p.updatedAt > 10000) onlinePlayers.delete(id);
+        for (const [id, p] of onlinePlayers) if (id !== playerId && now - p.updatedAt > 12000) onlinePlayers.delete(id);
         if (connected) onlinePlayers.set(playerId, { id: playerId, name: getMyName(), status: myStatus(), updatedAt: now });
         const list = Array.from(onlinePlayers.values()).sort((a, b) => (a.id === playerId ? -1 : b.id === playerId ? 1 : a.name.localeCompare(b.name, "ro")));
         $("top-online-count").textContent = list.length;
@@ -976,7 +1192,7 @@
       function renderRooms() {
         const now = Date.now(), active = [];
         for (const [rid, r] of lobbyRooms) {
-          if (!r?.updatedAt || now - r.updatedAt > 8500) { lobbyRooms.delete(rid); continue; }
+          if (!r?.updatedAt || now - r.updatedAt > 15000) { lobbyRooms.delete(rid); continue; }
           if (r.hostId !== playerId && r.hostDeviceId !== deviceId) active.push(r);
         }
         const el = $("room-list");
@@ -1016,10 +1232,11 @@
       function sendHandShake() {
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
         const type = myRole === "guest" && roundNum === 1 ? "join" : "ready";
-        startRetry(() => { if (oppSlot().ready) clearInterval(retryTimer); else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) }); });
+        startRetry(() => { if (oppSlot().ready) clearInterval(retryTimer); else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) }); }, 850, 24);
       }
 
       function onRoomMsg(m) {
+        if (m.type === "typing") { receiveTyping("room", m); return; }
         if (m.type === "chat") { addChatMsg(m.msg); saveSession(); return; }
         if (m.type === "react") { showBubble(`${m.role === "spectator" ? "👁️ " : ""}${String(m.name || "Coleg").slice(0, 18)}`, m.emoji || "❤️", m.role === "spectator" ? "spec" : m.senderId === slots.host.id ? "self" : "opp"); return; }
         if (m.type === "spec_ping") {
@@ -1097,8 +1314,11 @@
           if (m.sec) slots[k].secret = decodeCode(m.sec) || slots[k].secret;
           if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: roundNum, index: m.index });
           if (Array.isArray(m.guesses) && m.guesses.length >= slots[k].guesses.length) slots[k].guesses = m.guesses;
-          else if (slots[k].guesses.length <= m.index) slots[k].guesses.push({ guess: m.guess, p: m.p, f: m.f });
+          else if (Number.isInteger(m.index) && m.index === slots[k].guesses.length && /^\d{3,6}$/.test(String(m.guess || ""))) {
+            slots[k].guesses.push({ guess: String(m.guess), p: Math.max(0, Number(m.p) || 0), f: Math.max(0, Number(m.f) || 0) });
+          }
           starterSolved = Boolean(m.starterSolved);
+          sfx.reaction();
           if (m.winner && !winner) {
             winner = m.winner; currentTurnId = "";
             slots.host.wins = Math.max(slots.host.wins, m.hostWins || 0);
@@ -1106,7 +1326,10 @@
             draws = Math.max(draws, m.draws || 0);
             if (myRole !== "spectator") sendSync(false);
             else { specSynced = false; pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }); }
-          } else if (!winner) currentTurnId = myRole === "spectator" ? (m.nextTurnId || "") : playerId;
+          } else if (!winner) {
+            currentTurnId = myRole === "spectator" ? (m.nextTurnId || "") : playerId;
+            if (myRole !== "spectator" && currentTurnId === playerId) sfx.turn();
+          }
           if (myRole === "host") pubHostMeta();
           saveSession(); renderGame(); return;
         }
@@ -1140,7 +1363,7 @@
       function startOnline() {
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea... mai încearcă o secundă."; return; }
         $("lobby-hint").textContent = ""; resetAll(); applyDigits(preferredDigits); setChatOpen(false);
-        gameMode = "online"; myRole = "host"; roomId = myIpKey; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
+        gameMode = "online"; myRole = "host"; roomId = `room_${randomToken(12)}`; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
         slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId; currentTurnId = playerId;
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
@@ -1178,7 +1401,7 @@
             $("setup-subtitle").textContent = `${slots.guest.name} — alege ${codeLength} cifre (${getMyName()} nu se uită!)`;
             secretPin.clear(); secretPin.focusFirst(); return;
           }
-          slots.guest.secret = chosen; duoTurn = roundNum % 2 === 1 ? 1 : 2; showScreen("game"); renderGame(); return;
+          slots.guest.secret = chosen; duoTurn = roundNum % 2 === 1 ? 1 : 2; showScreen("game"); sfx.ready(); renderGame(); return;
         }
         const keepOpp = { ...oppSlot() };
         resetRoundData();
@@ -1188,7 +1411,7 @@
           botPool = [];
           const gen = (cur, mask) => { if (cur.length === codeLength) { botPool.push(cur); return; } for (let d = cur ? 0 : 1; d <= 9; d++) if (!(mask & (1 << d))) gen(cur + d, mask | (1 << d)); };
           gen("", 0);
-          showScreen("game"); renderGame(); return;
+          showScreen("game"); sfx.ready(); renderGame(); return;
         }
         Object.assign(oppSlot(), keepOpp);
         if (pendingReady?.round === roundNum) {
@@ -1206,7 +1429,7 @@
             else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
           }
         });
-        showScreen("game"); saveSession(); renderGame();
+        showScreen("game"); saveSession(); sfx.ready(); renderGame();
       }
 
       function sendGuess() {
@@ -1217,6 +1440,7 @@
         const guess = guessPin.getVal();
         if (hasGuessed(guess)) { guessPin.shake("Ai mai încercat numărul ăsta!"); return; }
         guessPin.clear();
+        sfx.guess();
 
         if (gameMode === "bot") {
           const { p, f } = calcPF(slots.guest.secret, guess);
@@ -1228,6 +1452,7 @@
             const pick = botPool[Math.floor(Math.random() * botPool.length)];
             const res = calcPF(slots.host.secret, pick);
             slots.guest.guesses.push({ guess: pick, ...res });
+            sfx.reaction();
             botPool = botPool.filter((c) => { const s = calcPF(c, pick); return s.p === res.p && s.f === res.f; });
             if (starterSolved && res.p === codeLength) { winner = "draw"; draws++; }
             else if (starterSolved) { winner = playerId; slots.host.wins++; }
@@ -1260,7 +1485,7 @@
         currentTurnId = winner ? "" : opp.id;
         if (myRole === "host") pubHostMeta();
         saveSession();
-        startRetry(() => pubRoom({ type: "guess", role: myRole, round: roundNum, index: idx, guess, p, f, guesses: me.guesses, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins, sec: encodeCode(me.secret) }), 1200, 12);
+        startRetry(() => pubRoom({ type: "guess", role: myRole, round: roundNum, index: idx, guess, p, f, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins }), 650, 10);
         renderGame();
       }
 
@@ -1333,6 +1558,9 @@
           gCard.classList.remove("active-turn"); badge.className = "badge turn"; badge.textContent = "✧ Final rundă ✧";
           if (!winnerShown) {
             winnerShown = true; ban.classList.remove("hidden");
+            if (gameMode === "local_duo") sfx.ready();
+            else if (winner === "draw" || winner === playerId) sfx.win();
+            else sfx.lose();
             const codes = isSpec || gameMode === "local_duo" ? ` (${left.secret || dots} / ${right.secret || dots})` : ` Codul era ${right.secret || dots}`;
             const txt = winner === "draw" ? `Egalitate!${codes}` : (winner === playerId || winner === "p1") ? `Ai câștigat, ${left.name}!${codes}` : winner === left.id ? `${left.name} a câștigat!${codes}` : `${right.name} a câștigat!${codes}`;
             if (winner === "draw" || winner === playerId || gameMode === "local_duo") launchConfetti();
@@ -1401,7 +1629,8 @@
         else { $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`; $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`; showScreen("setup"); secretPin.focusFirst(); }
       } else showScreen("lobby");
 
-      detectIp().finally(connectMqtt);
+      // Connect immediately; the public-IP lookup previously delayed multiplayer startup.
+      connectMqtt();
     })();
   </script>
 </body>
