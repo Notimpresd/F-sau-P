@@ -91,10 +91,17 @@
     }
     .pass-input:focus { border-color:var(--lav); }
 
-    /* Friend Requests Banner */
+    /* Friend & Game Invite Banners */
     .req-banner {
       background:linear-gradient(135deg,#fff0f6,#f3e8ff); border:1.5px solid var(--pink);
       border-radius:14px; padding:8px 10px; margin-bottom:10px; display:flex; flex-direction:column; gap:6px;
+    }
+    .global-invite-banner {
+      position:fixed; top:48px; left:50%; transform:translateX(-50%); z-index:1008;
+      width:min(94vw,430px); background:linear-gradient(135deg,#fff0f6,#f5f0ff);
+      border:2px solid var(--pink); border-radius:16px; padding:10px 12px;
+      box-shadow:0 14px 32px rgba(59,39,62,.22); display:flex; flex-direction:column; gap:6px;
+      animation:popIn .25s var(--spring) both;
     }
     .req-item {
       display:flex; align-items:center; justify-content:space-between; gap:8px;
@@ -397,11 +404,23 @@
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <div id="reaction-stage" class="reaction-stage" aria-hidden="true"></div>
 
+  <div id="global-invite-banner" class="global-invite-banner hidden">
+    <div class="sec-head" style="margin-bottom:2px;"><span>🎮 Invitație în cameră</span><span id="global-invite-count" class="sub">0</span></div>
+    <div id="global-invite-list"></div>
+  </div>
+
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
   <button id="btn-rank-top" class="rank-fab" type="button" title="Clasament global">🏆 <span id="top-rank-pts">0</span></button>
   <button id="btn-music" class="music-fab" type="button" title="Melodie de fundal oprită" aria-label="Activează sau oprește melodia de fundal" aria-pressed="false">🎵</button>
   <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
   <button id="btn-help" class="help-fab" type="button" title="Reguli & Notițe">?</button>
+
+  <div id="invite-friends-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h2>🤝 Invită prieteni în cameră</h2><button id="btn-close-invite-friends" class="btn-close" type="button">✕</button></div>
+      <div id="invite-friends-list" class="modal-online-list"></div>
+    </div>
+  </div>
 
   <div id="online-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -561,6 +580,7 @@
             <span id="sb-draws" class="sb-draws hidden">=0</span>
           </div>
           <div class="hud-actions">
+            <button id="btn-game-friends-invite" class="btn-icon hidden" type="button" title="Invită prieteni în cameră">🤝</button>
             <button id="btn-game-invite" class="btn-icon hidden" type="button" title="Copiază link de invitație">🔗</button>
             <button id="btn-rematch" class="btn-icon" type="button" title="Votează revanșa">↻</button>
             <button id="btn-leave" class="btn-icon" type="button" title="Ieși la listă">✕</button>
@@ -650,7 +670,6 @@
         } catch {}
       }
 
-      // Gentle pastel loop (C maj7 -> A min7 -> F maj7 -> G6)
       const MELODY_NOTES = [
         261.63, 329.63, 392.00, 493.88,
         220.00, 261.63, 329.63, 392.00,
@@ -768,7 +787,7 @@
         return Array.from(data, (v) => v.toString(16).padStart(2, "0")).join("");
       };
 
-      // Profile, Avatar, Stats, Match History, Friends, Friend Requests, Challenges & Achievements
+      // Profile, Avatar, Stats, Match History, Friends, Friend Requests, Room Invites, Challenges & Achievements
       const AVATARS = ["✿", "🦊", "🐼", "🐱", "🦄", "🦉", "⚡", "🎯", "👑", "🌸"];
       let myAvatar = sGet(localStorage, "fsp_avatar") || "✿";
       if (!AVATARS.includes(myAvatar)) myAvatar = "✿";
@@ -794,6 +813,7 @@
 
       let outgoingFriendReqs = new Set();
       let incomingFriendReqs = [];
+      let incomingRoomInvites = [];
 
       let unlockedAch = (() => {
         try { return JSON.parse(sGet(localStorage, "fsp_ach_v1") || "[]"); }
@@ -951,6 +971,7 @@
         const show = gameMode === "online" && Boolean(roomId) && myRole !== "spectator";
         $("btn-copy-invite")?.classList.toggle("hidden", !show);
         $("btn-game-invite")?.classList.toggle("hidden", !show);
+        $("btn-game-friends-invite")?.classList.toggle("hidden", !show);
       }
 
       function saveSession() {
@@ -1002,11 +1023,12 @@
         renderOnlinePlayers();
         renderFriends();
         renderFriendRequests();
+        renderRoomInvitesBanner();
         renderNetworkStatus();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); renderChallenges(); } else saveSession();
       }
 
-      // Friends & Friend Requests System
+      // Friends, Friend Requests & Direct Room Invites
       function addFriendDirect(pid, pname, pavatar = "✿") {
         if (!pid || pid === playerId) return;
         if (!friends.some((f) => f.id === pid)) {
@@ -1042,6 +1064,77 @@
         showBubble("💌 Cerere trimisă", `Către ${pname || "Jucător"}`, "self", true);
       }
 
+      function sendDirectRoomInvite(targetId, targetName) {
+        if (!targetId || !roomId || gameMode !== "online") return;
+        if (connected && client) {
+          client.publish(`${PREFIX}/friend_req/${targetId}`, JSON.stringify({
+            type: "room_invite",
+            inviteId: `${playerId}_${targetId}_${Date.now()}`,
+            fromId: playerId,
+            fromName: getMyName(),
+            fromAvatar: myAvatar,
+            roomId,
+            label: roomLabel || "Sala",
+            digits: codeLength,
+            isPrivate: roomIsPrivate,
+            password: roomIsPrivate ? roomPassword : "",
+            ts: Date.now()
+          }), { qos: 1, retain: false });
+        }
+        showBubble("🎮 Invitație trimisă", `Către ${targetName || "prieten"}`, "self", true);
+      }
+
+      function renderRoomInvitesBanner() {
+        const box = $("global-invite-banner");
+        const list = $("global-invite-list");
+        if (!box || !list) return;
+        $("global-invite-count").textContent = String(incomingRoomInvites.length);
+        box.classList.toggle("hidden", incomingRoomInvites.length === 0);
+        if (!incomingRoomInvites.length) { list.innerHTML = ""; return; }
+        list.innerHTML = incomingRoomInvites.map((inv) => `
+          <div class="req-item">
+            <span><strong>${esc(inv.fromAvatar)} ${esc(inv.fromName)}</strong> te invită în <strong>${esc(inv.label)}</strong> (${inv.digits}c${inv.isPrivate ? " 🔒" : ""})</span>
+            <div class="req-btns">
+              <button type="button" class="btn small primary" data-join-inv="${esc(inv.inviteId)}">Intră</button>
+              <button type="button" class="btn small secondary" data-ign-inv="${esc(inv.inviteId)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        list.querySelectorAll("[data-join-inv]").forEach((btn) => {
+          btn.onclick = () => {
+            const inv = incomingRoomInvites.find((x) => x.inviteId === btn.dataset.joinInv);
+            incomingRoomInvites = incomingRoomInvites.filter((x) => x.inviteId !== btn.dataset.joinInv);
+            renderRoomInvitesBanner();
+            if (!inv) return;
+            if (gameMode === "online" && roomId && activeScreen !== "lobby") {
+              exitToLobby(true);
+            }
+            const targetRoom = {
+              roomId: inv.roomId,
+              label: inv.label,
+              digits: inv.digits,
+              isPrivate: inv.isPrivate,
+              password: inv.password,
+              hostId: inv.fromId,
+              hostName: inv.fromName
+            };
+            if (inv.isPrivate && inv.password) {
+              requestJoinRoom(targetRoom);
+            } else {
+              enterOnlineRoom(targetRoom);
+            }
+          };
+        });
+
+        list.querySelectorAll("[data-ign-inv]").forEach((btn) => {
+          btn.onclick = () => {
+            incomingRoomInvites = incomingRoomInvites.filter((x) => x.inviteId !== btn.dataset.ignInv);
+            renderRoomInvitesBanner();
+          };
+        });
+      }
+
       function handleIncomingFriendSignal(raw) {
         try {
           const data = JSON.parse(raw || "{}");
@@ -1061,6 +1154,24 @@
           } else if (data.type === "friend_accept" && data.fromId && data.fromId !== playerId) {
             addFriendDirect(data.fromId, data.fromName, data.fromAvatar);
             showBubble("🤝 Prieten nou!", `${data.fromName || "Jucător"} a acceptat cererea`, "self", true);
+          } else if (data.type === "room_invite" && data.fromId && data.fromId !== playerId && data.roomId) {
+            if (roomId === data.roomId && activeScreen === "game") return;
+            if (!incomingRoomInvites.some((x) => x.roomId === data.roomId && x.fromId === data.fromId)) {
+              incomingRoomInvites.unshift({
+                inviteId: String(data.inviteId || randomToken(6)),
+                fromId: String(data.fromId),
+                fromName: String(data.fromName || "Prieten").slice(0, 18),
+                fromAvatar: AVATARS.includes(data.fromAvatar) ? data.fromAvatar : "✿",
+                roomId: String(data.roomId),
+                label: String(data.label || "Sala").slice(0, 20),
+                digits: clampDigits(data.digits || 4),
+                isPrivate: Boolean(data.isPrivate),
+                password: String(data.password || "")
+              });
+              sfx.message();
+              showBubble("🎮 Invitație în joc", `${data.fromName || "Prieten"} te invită în ${data.label || "sală"}`, "opp", true);
+              renderRoomInvitesBanner();
+            }
           }
         } catch {}
       }
@@ -1118,29 +1229,40 @@
           box.innerHTML = `<span class="online-empty-text">Trimite o cerere de prietenie unui jucător online.</span>`;
           return;
         }
+        const canInviteNow = gameMode === "online" && Boolean(roomId) && myRole !== "spectator";
         box.innerHTML = friends.map((f) => {
           const live = onlinePlayers.get(f.id);
           const isOn = Boolean(live);
-          return `<span class="player-chip"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span><span class="p-tag">${esc(isOn ? live.status : "Offline")}</span>${isOn && myRole === "host" && roomId ? `<button type="button" class="chip-mini-btn" data-invite="${esc(f.id)}">Invită</button>` : ""}</span>`;
+          return `<span class="player-chip"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span><span class="p-tag">${esc(isOn ? live.status : "Offline")}</span>${isOn && canInviteNow ? `<button type="button" class="chip-mini-btn" data-invite-id="${esc(f.id)}" data-invite-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</span>`;
         }).join("");
-        box.querySelectorAll("[data-invite]").forEach((btn) => {
-          btn.onclick = () => {
-            const targetId = btn.dataset.invite;
-            const link = getInviteUrl();
-            navigator.clipboard?.writeText(link).catch(() => {});
-            const msg = {
-              id: `${playerId}_${Date.now()}_inv`,
-              senderId: playerId,
-              name: getMyName(),
-              text: `Invitație în ${roomLabel || "sală"} (${codeLength}c) — link copiat!`,
-              ts: Date.now()
-            };
-            addLobbyChatMsg(msg);
-            if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(msg), { qos: 0 });
-            showBubble("🤝 Invitație trimisă", `Link copiat pentru ${targetId}`, "self", true);
-          };
+        box.querySelectorAll("[data-invite-id]").forEach((btn) => {
+          btn.onclick = () => sendDirectRoomInvite(btn.dataset.inviteId, btn.dataset.inviteName);
         });
       }
+
+      function openInviteFriendsModal() {
+        const list = $("invite-friends-list");
+        if (!list) return;
+        if (!friends.length) {
+          list.innerHTML = `<div class="lobby-empty">Nu ai prieteni adăugați încă.</div>`;
+        } else {
+          list.innerHTML = friends.map((f) => {
+            const live = onlinePlayers.get(f.id);
+            const isOn = Boolean(live);
+            return `<div class="modal-player-row"><div class="modal-player-left"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(isOn ? live.status : "Offline")}</span>${isOn ? `<button type="button" class="btn small primary" data-modal-inv-id="${esc(f.id)}" data-modal-inv-name="${esc(live?.name || f.name)}">Invită</button>` : ""}</div></div>`;
+          }).join("");
+          list.querySelectorAll("[data-modal-inv-id]").forEach((btn) => {
+            btn.onclick = () => {
+              sendDirectRoomInvite(btn.dataset.modalInvId, btn.dataset.modalInvName);
+              $("invite-friends-modal").classList.add("hidden");
+            };
+          });
+        }
+        $("invite-friends-modal").classList.remove("hidden");
+      }
+      on("btn-game-friends-invite", "click", openInviteFriendsModal);
+      on("btn-close-invite-friends", "click", () => $("invite-friends-modal").classList.add("hidden"));
+      on("invite-friends-modal", "click", (e) => e.target.id === "invite-friends-modal" && $("invite-friends-modal").classList.add("hidden"));
 
       // Profile, Achievements & Match History Modal
       function openProfileModal() {
@@ -2387,7 +2509,7 @@
       }
 
       on("btn-new-room", "click", startOnline);
-      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderFriendRequests(); renderRooms(); renderChallenges(); });
+      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderFriendRequests(); renderRoomInvitesBanner(); renderRooms(); renderChallenges(); });
       on("btn-vs-bot", "click", () => startOffline("bot"));
       on("btn-local-duo", "click", () => startOffline("local_duo"));
       on("btn-back-lobby", "click", () => exitToLobby(true));
@@ -2408,6 +2530,7 @@
       renderChallenges();
       renderFriends();
       renderFriendRequests();
+      renderRoomInvitesBanner();
       if (musicEnabled) startMusicLoop();
 
       const urlParams = new URLSearchParams(window.location.search);
