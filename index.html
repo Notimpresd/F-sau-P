@@ -93,18 +93,19 @@
     }
     .pass-input:focus { border-color:var(--lav); }
 
-    /* Friend & Game Invite Banners — High legibility on mobile */
-    .req-banner {
-      background:linear-gradient(135deg,#ffeaf2,#f3e8ff); border:2px solid var(--pink-d);
-      border-radius:16px; padding:10px 12px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px;
-      box-shadow:0 6px 18px rgba(214,51,108,.12);
-    }
-    .global-invite-banner {
-      position:fixed; top:50px; left:50%; transform:translateX(-50%); z-index:1008;
-      width:min(95vw,440px); background:#ffffff;
-      border:2px solid var(--pink-d); border-radius:18px; padding:11px 13px;
-      box-shadow:0 16px 36px rgba(59,39,62,.26); display:flex; flex-direction:column; gap:7px;
+    /* Bottom Invites & Requests Dock */
+    .bottom-invites-dock {
+      position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:1006;
+      width:min(95vw,450px); max-height:42vh; overflow-y:auto;
+      background:linear-gradient(135deg,#fff5f9,#f6f0ff);
+      border:2px solid var(--pink-d); border-radius:18px; padding:10px 12px;
+      box-shadow:0 14px 34px rgba(59,39,62,.26); display:flex; flex-direction:column; gap:7px;
       animation:popIn .25s var(--spring) both;
+      transition:bottom .18s ease;
+    }
+    body:not(.spectator-mode):not(.chat-typing) #secret-numpad-wrap:not(.hidden) ~ .bottom-invites-dock,
+    body:not(.spectator-mode):not(.chat-typing) #guess-numpad-wrap:not(.hidden) ~ .bottom-invites-dock {
+      bottom:154px;
     }
     .req-item {
       display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
@@ -131,11 +132,8 @@
     .p-tag { font-size:.68rem; font-weight:800; color:var(--muted); background:var(--soft); padding:1px 6px; border-radius:999px; white-space:nowrap; }
     .online-empty-text { font-size:.79rem; font-weight:700; color:var(--muted); }
 
-    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); white-space:nowrap; }
     .net-pill.online { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
-    .net-pill.latency-good { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
-    .net-pill.latency-mid { background:var(--amber); color:var(--amber-t); border-color:var(--amber-b); }
-    .net-pill.latency-poor { background:var(--red); color:var(--red-t); border-color:var(--red-b); }
     button:focus-visible, input:focus-visible { outline:3px solid rgba(111,78,242,.35); outline-offset:2px; }
 
     /* Rooms */
@@ -407,11 +405,6 @@
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <div id="reaction-stage" class="reaction-stage" aria-hidden="true"></div>
 
-  <div id="global-invite-banner" class="global-invite-banner hidden" role="status" aria-live="polite">
-    <div class="sec-head" style="margin-bottom:2px;"><span>🎮 Invitație în cameră</span><span id="global-invite-count" class="sub">0</span></div>
-    <div id="global-invite-list"></div>
-  </div>
-
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
   <button id="btn-rank-top" class="rank-fab" type="button" title="Clasament global">🏆 <span id="top-rank-pts">0</span></button>
   <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
@@ -503,11 +496,6 @@
             <button type="button" class="digit-choice-btn" data-digits="6">6</button>
           </div>
         </div>
-      </div>
-
-      <div id="friend-requests-box" class="req-banner hidden" role="status" aria-live="polite">
-        <div class="sec-head" style="margin-bottom:2px;"><span>💌 Cereri de prietenie</span><span id="friend-req-count" class="sub">0</span></div>
-        <div id="friend-requests-list"></div>
       </div>
 
       <div class="quick-nav-row">
@@ -622,6 +610,11 @@
   <div id="guess-numpad-wrap" class="docked-numpad-wrap hidden">
     <div id="guess-numpad" class="mini-numpad"></div>
     <div class="docked-actions"><button id="btn-guess" class="btn primary" type="button">Trimite</button></div>
+  </div>
+
+  <div id="bottom-invites-dock" class="bottom-invites-dock hidden" role="region" aria-label="Invitații și cereri" aria-live="polite">
+    <div class="sec-head" style="margin-bottom:0;"><span>💌 Invitații &amp; Cereri</span><span id="bottom-invites-count" class="sub">0</span></div>
+    <div id="bottom-invites-list" style="display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 
   <script>
@@ -954,13 +947,12 @@
         publishPresence();
         renderOnlinePlayers();
         renderFriends();
-        renderFriendRequests();
-        renderRoomInvitesBanner();
+        renderBottomInvites();
         renderNetworkStatus();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); renderChallenges(); } else saveSession();
       }
 
-      // Friends, Friend Requests & Direct Room Invites
+      // Friends, Friend Requests & Direct Room Invites (Bottom Dock)
       function addFriendDirect(pid, pname, pavatar = "✿") {
         if (!pid || pid === playerId) return;
         if (!friends.some((f) => f.id === pid)) {
@@ -1001,7 +993,7 @@
         if (connected && client) {
           client.publish(`${PREFIX}/friend_req/${targetId}`, JSON.stringify({
             type: "room_invite",
-            inviteId: `${playerId}_${targetId}_${Date.now()}`,
+            inviteId: `${playerId}_${targetId}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             fromId: playerId,
             fromName: getMyName(),
             fromAvatar: myAvatar,
@@ -1016,28 +1008,81 @@
         showBubble("🎮 Invitație trimisă", `Către ${targetName || "prieten"}`, "self", true);
       }
 
-      function renderRoomInvitesBanner() {
-        const box = $("global-invite-banner");
-        const list = $("global-invite-list");
-        if (!box || !list) return;
-        $("global-invite-count").textContent = String(incomingRoomInvites.length);
-        box.classList.toggle("hidden", incomingRoomInvites.length === 0);
-        if (!incomingRoomInvites.length) { list.innerHTML = ""; return; }
-        list.innerHTML = incomingRoomInvites.map((inv) => `
-          <div class="req-item">
-            <span class="req-label"><strong>${esc(inv.fromAvatar)} ${esc(inv.fromName)}</strong> te invită în <strong>${esc(inv.label)}</strong> (${inv.digits}c${inv.isPrivate ? " 🔒" : ""})</span>
-            <div class="req-btns">
-              <button type="button" class="btn small primary" data-join-inv="${esc(inv.inviteId)}">Intră</button>
-              <button type="button" class="btn small secondary" data-ign-inv="${esc(inv.inviteId)}">✕</button>
+      function renderBottomInvites() {
+        const dock = $("bottom-invites-dock");
+        const list = $("bottom-invites-list");
+        const countEl = $("bottom-invites-count");
+        if (!dock || !list) return;
+
+        const items = [];
+        for (const r of incomingFriendReqs) {
+          items.push({ kind: "friend", id: r.fromId, data: r });
+        }
+        for (const inv of incomingRoomInvites) {
+          items.push({ kind: "room", id: inv.inviteId, data: inv });
+        }
+
+        if (countEl) countEl.textContent = String(items.length);
+        dock.classList.toggle("hidden", items.length === 0);
+        if (!items.length) { list.innerHTML = ""; return; }
+
+        list.innerHTML = items.map((it) => {
+          if (it.kind === "friend") {
+            const r = it.data;
+            return `
+              <div class="req-item">
+                <span class="req-label">💌 <strong>${esc(r.fromAvatar)} ${esc(r.fromName)}</strong> <span class="sub">cerere de prietenie</span></span>
+                <div class="req-btns">
+                  <button type="button" class="btn small primary" data-acc-id="${esc(r.fromId)}" data-acc-name="${esc(r.fromName)}" data-acc-av="${esc(r.fromAvatar)}">Acceptă</button>
+                  <button type="button" class="btn small secondary" data-dec-id="${esc(r.fromId)}">✕</button>
+                </div>
+              </div>
+            `;
+          }
+          const inv = it.data;
+          return `
+            <div class="req-item">
+              <span class="req-label">🎮 <strong>${esc(inv.fromAvatar)} ${esc(inv.fromName)}</strong> te invită în <strong>${esc(inv.label)}</strong> (${inv.digits}c${inv.isPrivate ? " 🔒" : ""})</span>
+              <div class="req-btns">
+                <button type="button" class="btn small primary" data-join-inv="${esc(inv.inviteId)}">Intră</button>
+                <button type="button" class="btn small secondary" data-ign-inv="${esc(inv.inviteId)}">✕</button>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
+
+        list.querySelectorAll("[data-acc-id]").forEach((btn) => {
+          btn.onclick = () => {
+            const targetId = btn.dataset.accId;
+            const targetName = btn.dataset.accName;
+            const targetAv = btn.dataset.accAv;
+            incomingFriendReqs = incomingFriendReqs.filter((x) => x.fromId !== targetId);
+            addFriendDirect(targetId, targetName, targetAv);
+            if (connected && client) {
+              client.publish(`${PREFIX}/friend_req/${targetId}`, JSON.stringify({
+                type: "friend_accept",
+                fromId: playerId,
+                fromName: getMyName(),
+                fromAvatar: myAvatar,
+                ts: Date.now()
+              }), { qos: 1, retain: false });
+            }
+            renderBottomInvites();
+          };
+        });
+
+        list.querySelectorAll("[data-dec-id]").forEach((btn) => {
+          btn.onclick = () => {
+            incomingFriendReqs = incomingFriendReqs.filter((x) => x.fromId !== btn.dataset.decId);
+            renderBottomInvites();
+          };
+        });
 
         list.querySelectorAll("[data-join-inv]").forEach((btn) => {
           btn.onclick = () => {
             const inv = incomingRoomInvites.find((x) => x.inviteId === btn.dataset.joinInv);
             incomingRoomInvites = incomingRoomInvites.filter((x) => x.inviteId !== btn.dataset.joinInv);
-            renderRoomInvitesBanner();
+            renderBottomInvites();
             if (!inv) return;
             if (gameMode === "online" && roomId && activeScreen !== "lobby") {
               exitToLobby(true);
@@ -1062,7 +1107,7 @@
         list.querySelectorAll("[data-ign-inv]").forEach((btn) => {
           btn.onclick = () => {
             incomingRoomInvites = incomingRoomInvites.filter((x) => x.inviteId !== btn.dataset.ignInv);
-            renderRoomInvitesBanner();
+            renderBottomInvites();
           };
         });
       }
@@ -1081,7 +1126,7 @@
               });
               sfx.message();
               showBubble("💌 Cerere prietenie", `${data.fromName || "Jucător"} vrea să fiți prieteni`, "opp", true);
-              renderFriendRequests();
+              renderBottomInvites();
             }
           } else if (data.type === "friend_accept" && data.fromId && data.fromId !== playerId) {
             addFriendDirect(data.fromId, data.fromName, data.fromAvatar);
@@ -1102,55 +1147,10 @@
               });
               sfx.message();
               showBubble("🎮 Invitație în joc", `${data.fromName || "Prieten"} te invită în ${data.label || "sală"}`, "opp", true);
-              renderRoomInvitesBanner();
+              renderBottomInvites();
             }
           }
         } catch {}
-      }
-
-      function renderFriendRequests() {
-        const box = $("friend-requests-box");
-        const list = $("friend-requests-list");
-        if (!box || !list) return;
-        $("friend-req-count").textContent = String(incomingFriendReqs.length);
-        box.classList.toggle("hidden", incomingFriendReqs.length === 0);
-        if (!incomingFriendReqs.length) { list.innerHTML = ""; return; }
-        list.innerHTML = incomingFriendReqs.map((r) => `
-          <div class="req-item">
-            <span class="req-label"><strong>${esc(r.fromAvatar)} ${esc(r.fromName)}</strong> <span class="sub">vrea să vă adăugați</span></span>
-            <div class="req-btns">
-              <button type="button" class="btn small primary" data-acc-id="${esc(r.fromId)}" data-acc-name="${esc(r.fromName)}" data-acc-av="${esc(r.fromAvatar)}">Acceptă</button>
-              <button type="button" class="btn small secondary" data-dec-id="${esc(r.fromId)}">✕</button>
-            </div>
-          </div>
-        `).join("");
-
-        list.querySelectorAll("[data-acc-id]").forEach((btn) => {
-          btn.onclick = () => {
-            const targetId = btn.dataset.accId;
-            const targetName = btn.dataset.accName;
-            const targetAv = btn.dataset.accAv;
-            incomingFriendReqs = incomingFriendReqs.filter((x) => x.fromId !== targetId);
-            addFriendDirect(targetId, targetName, targetAv);
-            if (connected && client) {
-              client.publish(`${PREFIX}/friend_req/${targetId}`, JSON.stringify({
-                type: "friend_accept",
-                fromId: playerId,
-                fromName: getMyName(),
-                fromAvatar: myAvatar,
-                ts: Date.now()
-              }), { qos: 1, retain: false });
-            }
-            renderFriendRequests();
-          };
-        });
-
-        list.querySelectorAll("[data-dec-id]").forEach((btn) => {
-          btn.onclick = () => {
-            incomingFriendReqs = incomingFriendReqs.filter((x) => x.fromId !== btn.dataset.decId);
-            renderFriendRequests();
-          };
-        });
       }
 
       function renderFriends() {
@@ -1613,42 +1613,19 @@
       const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack", "rematch_vote"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
       let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
-      const diagTopic = `${PREFIX}/diag/${playerId}`;
       const friendReqTopic = `${PREFIX}/friend_req/${playerId}`;
-      let latencyTimer = null, pendingPingId = "", pendingPingAt = 0, latencyMs = null;
 
       function renderNetworkStatus(message = "") {
         const elements = [$("net-pill"), $("game-net-pill")].filter(Boolean);
-        let label = message;
-        let quality = "";
-        if (!label) {
-          if (!connected) label = "Se conectează...";
-          else if (latencyMs === null) label = "● Online";
-          else {
-            label = `● ${latencyMs} ms`;
-            quality = latencyMs <= 100 ? "latency-good" : latencyMs <= 250 ? "latency-mid" : "latency-poor";
-          }
-        }
+        const label = message || (connected ? "● Online" : "Se conectează...");
         for (const el of elements) {
           el.textContent = label;
-          el.className = `net-pill${connected ? " online" : ""}${quality ? ` ${quality}` : ""}`;
-          el.title = connected && latencyMs !== null ? `Latență măsurată: ${latencyMs} ms` : label;
+          el.className = `net-pill${connected ? " online" : ""}`;
+          el.title = label;
           el.setAttribute("aria-label", label);
         }
         const gamePill = $("game-net-pill");
         if (gamePill) gamePill.classList.toggle("hidden", !(gameMode === "online" && activeScreen === "game"));
-      }
-      function stopLatencyProbe() {
-        clearInterval(latencyTimer); latencyTimer = null; pendingPingId = ""; pendingPingAt = 0;
-      }
-      function sendLatencyProbe() {
-        if (!connected || !client || document.visibilityState === "hidden") return;
-        pendingPingId = randomToken(6); pendingPingAt = Date.now();
-        client.publish(diagTopic, JSON.stringify({ id: pendingPingId, ts: pendingPingAt }), { qos: 0, retain: false });
-      }
-      function startLatencyProbe() {
-        stopLatencyProbe(); latencyMs = null; renderNetworkStatus(); sendLatencyProbe();
-        latencyTimer = setInterval(sendLatencyProbe, 8000);
       }
 
       const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : gameMode === "local_duo" ? "2 pe un tel" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
@@ -1722,16 +1699,15 @@
 
         currentClient.on("connect", () => {
           if (generation !== mqttGeneration) return;
-          connected = true; reconnectFailures = 0; latencyMs = null;
+          connected = true; reconnectFailures = 0;
           renderNetworkStatus("● Online");
           currentClient.subscribe([
             `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/rankings/+`, `${PREFIX}/discover`,
-            `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`, diagTopic, friendReqTopic
+            `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`, friendReqTopic
           ], { qos: 1 }, (err) => {
             if (generation !== mqttGeneration || err) return;
             publishPresence();
             publishRanking();
-            startLatencyProbe();
             if (subTopic && gameMode === "online" && roomId) {
               subRoom(roomId, () => {
                 if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
@@ -1748,7 +1724,7 @@
         currentClient.on("reconnect", () => {
           if (generation !== mqttGeneration) return;
           reconnectFailures++;
-          stopLatencyProbe(); renderNetworkStatus("Reconectare...");
+          renderNetworkStatus("Reconectare...");
           if (reconnectFailures >= 5 && BROKERS.length > 1) {
             ++mqttGeneration;
             connected = false;
@@ -1760,12 +1736,12 @@
         });
         currentClient.on("offline", () => {
           if (generation !== mqttGeneration) return;
-          connected = false; stopLatencyProbe();
+          connected = false;
           renderNetworkStatus("Reconectare...");
         });
         currentClient.on("close", () => {
           if (generation !== mqttGeneration) return;
-          connected = false; stopLatencyProbe();
+          connected = false;
           renderNetworkStatus("Offline");
         });
         currentClient.on("error", () => {
@@ -1778,17 +1754,6 @@
           if (raw.length > 32000) return;
           if (topic === friendReqTopic && raw) {
             handleIncomingFriendSignal(raw);
-            return;
-          }
-          if (topic === diagTopic && raw) {
-            try {
-              const pong = JSON.parse(raw);
-              if (pong.id && pong.id === pendingPingId) {
-                latencyMs = Math.max(0, Date.now() - pendingPingAt);
-                pendingPingId = ""; pendingPingAt = 0;
-                renderNetworkStatus();
-              }
-            } catch {}
             return;
           }
           if (topic === `${PREFIX}/discover`) {
@@ -1839,7 +1804,7 @@
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && connected) { publishPresence(); sendLatencyProbe(); }
+        if (document.visibilityState === "visible" && connected) publishPresence();
       });
       setInterval(() => {
         const now = Date.now();
@@ -2443,7 +2408,7 @@
       }
 
       on("btn-new-room", "click", startOnline);
-      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderFriendRequests(); renderRoomInvitesBanner(); renderRooms(); renderChallenges(); });
+      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderBottomInvites(); renderRooms(); renderChallenges(); });
       on("btn-vs-bot", "click", () => startOffline("bot"));
       on("btn-local-duo", "click", () => startOffline("local_duo"));
       on("btn-back-lobby", "click", () => exitToLobby(true));
@@ -2463,8 +2428,7 @@
       renderTopRank();
       renderChallenges();
       renderFriends();
-      renderFriendRequests();
-      renderRoomInvitesBanner();
+      renderBottomInvites();
 
       const urlParams = new URLSearchParams(window.location.search);
       const inviteRoomId = urlParams.get("room");
