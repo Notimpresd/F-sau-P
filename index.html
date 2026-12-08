@@ -39,7 +39,7 @@
     .hidden { display:none !important; }
 
     /* Header */
-    .app-header { text-align:center; margin-bottom:10px; padding:0 100px; animation:fadeDown .45s var(--spring) both; }
+    .app-header { text-align:center; margin-bottom:10px; padding:0 116px; animation:fadeDown .45s var(--spring) both; }
     .app-header h1 {
       font-size:1.34rem; font-weight:800; letter-spacing:-.02em;
       background:linear-gradient(135deg,var(--pink-d),var(--lav)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
@@ -52,27 +52,59 @@
       background:var(--surface); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
       border:1.5px solid var(--border); border-radius:var(--r); padding:12px 14px; margin-bottom:9px; box-shadow:var(--shadow);
     }
-    .lobby-card { max-width:450px; margin:4px auto 0; padding:14px; animation:popIn .38s var(--spring) both; }
-    .sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; font-size:.82rem; font-weight:800; color:var(--text); }
+    .lobby-card { max-width:470px; margin:4px auto 0; padding:14px; animation:popIn .38s var(--spring) both; }
+    .sec-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; font-size:.82rem; font-weight:800; color:var(--text); }
     .sec-head .sub { font-size:.72rem; font-weight:800; color:var(--muted); }
+    .sec-actions { display:flex; align-items:center; gap:5px; }
 
     /* Profile & Settings Grid */
-    .profile-grid { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; background:var(--soft); border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
+    .profile-grid { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; background:var(--soft); border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
+    .avatar-btn {
+      width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border-s);
+      background:#fff; font-size:1.35rem; display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; box-shadow:0 2px 0 var(--border); transition:transform .15s var(--spring);
+    }
+    .avatar-btn:hover { transform:scale(1.06); }
+    .avatar-picker { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .avatar-opt {
+      width:38px; height:38px; border-radius:11px; border:1.5px solid var(--border);
+      background:var(--soft); font-size:1.2rem; cursor:pointer; transition:transform .12s var(--spring),border-color .12s;
+    }
+    .avatar-opt.active { background:var(--pink-s); border-color:var(--pink-d); transform:scale(1.08); }
     .field-wrap { display:flex; flex-direction:column; gap:3px; min-width:0; }
     .field-label { font-size:.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
     .field-wrap input { font-family:inherit; font-weight:800; font-size:.9rem; color:var(--text); background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:5px 10px; outline:none; transition:border-color .15s,box-shadow .15s; width:100%; }
     .field-wrap input:focus { border-color:var(--pink); box-shadow:0 0 0 3px rgba(244,93,146,.14); }
 
     .seg-control { display:inline-flex; background:#fff; border:1.5px solid var(--border); border-radius:11px; padding:2px; gap:2px; }
-    .digit-choice-btn { font-family:inherit; font-weight:800; font-size:.84rem; min-width:30px; height:28px; border-radius:8px; border:none; background:transparent; color:var(--muted); cursor:pointer; transition:all .15s; touch-action:manipulation; }
+    .digit-choice-btn { font-family:inherit; font-weight:800; font-size:.84rem; min-width:28px; height:28px; border-radius:8px; border:none; background:transparent; color:var(--muted); cursor:pointer; transition:all .15s; touch-action:manipulation; }
     .digit-choice-btn.active { background:linear-gradient(135deg,var(--pink),var(--pink-d)); color:#fff; box-shadow:0 2px 6px rgba(214,51,108,.28); }
 
-    /* Online Players Strip */
+    .room-options-box {
+      display:flex; flex-direction:column; gap:7px; background:var(--soft); border:1.5px solid var(--border);
+      border-radius:13px; padding:8px 10px; margin-bottom:8px; font-size:.8rem;
+    }
+    .check-row { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+    .check-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--pink-d); cursor:pointer; }
+    .pass-input {
+      font-family:inherit; font-weight:800; font-size:.84rem; color:var(--text);
+      background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:5px 9px; outline:none; width:100%;
+    }
+    .pass-input:focus { border-color:var(--lav); }
+
+    /* Online Players & Friends Strip */
     .online-box { background:linear-gradient(135deg,#f8fbff,#f5f3ff); border:1.5px solid #d5e6fb; border-radius:14px; padding:8px 10px; margin-bottom:10px; }
-    .online-chips { display:flex; flex-wrap:wrap; gap:5px; max-height:76px; overflow-y:auto; }
+    .friends-box { background:linear-gradient(135deg,#fff9fb,#f9f5ff); border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
+    .online-chips { display:flex; flex-wrap:wrap; gap:5px; max-height:86px; overflow-y:auto; }
     .player-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#fff; border:1.5px solid #d5e6fb; font-size:.76rem; font-weight:800; max-width:100%; }
     .player-chip.me { background:var(--pink-s); border-color:var(--border-s); color:var(--pink-d); }
+    .chip-mini-btn {
+      font-family:inherit; font-weight:800; font-size:.66rem; border:1px solid var(--border-s);
+      background:var(--pink-s); color:var(--pink-d); border-radius:999px; padding:1px 6px; cursor:pointer;
+    }
+    .chip-mini-btn.added { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
     .p-dot { width:7px; height:7px; border-radius:50%; background:#22c55e; flex-shrink:0; box-shadow:0 0 0 2px rgba(34,197,94,.22); }
+    .p-dot.off { background:#cbd5e1; box-shadow:none; }
     .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:105px; font-weight:800; }
     .p-tag { font-size:.67rem; font-weight:800; color:var(--muted); background:var(--soft); padding:1px 6px; border-radius:999px; white-space:nowrap; }
     .online-empty-text { font-size:.78rem; font-weight:700; color:var(--muted); }
@@ -98,7 +130,17 @@
     .room-pill.full { background:var(--lav-s); color:var(--lav); border:1px solid #d5c8fb; }
     .room-pill.digits { background:var(--pink-s); color:var(--pink-d); border:1px solid var(--border-s); }
     .room-pill.specs { background:var(--sky); color:var(--sky-t); border:1px solid var(--sky-b); }
+    .room-pill.priv { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
     .lobby-empty { text-align:center; padding:12px 8px; color:var(--muted); font-size:.82rem; font-weight:700; border:1.5px dashed var(--border); border-radius:14px; }
+
+    /* Challenges mini-strip */
+    .challenge-list { display:flex; flex-direction:column; gap:6px; }
+    .challenge-row {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:6px 9px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.78rem;
+    }
+    .challenge-row.done { background:var(--mint); border-color:var(--mint-b); color:var(--mint-t); }
+    .challenge-prog { font-weight:800; font-size:.72rem; white-space:nowrap; }
 
     /* Lobby Global Chat */
     .lobby-chat-box { background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-top:10px; }
@@ -127,7 +169,7 @@
 
     /* Setup & PIN Boxes */
     .setup-card { max-width:400px; margin:14px auto 0; padding:16px 12px 14px; text-align:center; animation:popIn .35s var(--spring) both; }
-    .setup-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .setup-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:6px; flex-wrap:wrap; }
     .setup-subtitle { font-size:.9rem; font-weight:800; color:var(--pink-d); margin-bottom:14px; }
     .room-tag { font-size:.74rem; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 9px; border-radius:999px; white-space:nowrap; }
 
@@ -166,7 +208,7 @@
     .top-hud { padding:8px 10px; background:linear-gradient(135deg,#fff,#fdf6fa 55%,#f6f2ff); display:flex; flex-direction:column; gap:6px; position:relative; }
     .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .sb-inline { display:flex; align-items:center; justify-content:center; gap:5px; flex:1; min-width:0; }
-    .sb-name { font-weight:800; font-size:.85rem; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sb-name { font-weight:800; font-size:.85rem; max-width:86px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sb-name.pink { color:var(--pink-d); }
     .sb-name.lavender { color:var(--lav); }
     .sb-points { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 6px; border-radius:7px; font-weight:800; font-size:.88rem; font-variant-numeric:tabular-nums; }
@@ -250,15 +292,16 @@
     .pill-f { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
 
     /* Top Corner Pills & Modals */
-    .online-fab, .help-fab, .sound-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
-    .online-fab { left:10px; padding:0 11px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:5px; box-shadow:0 4px 12px rgba(2,132,199,.25); }
+    .online-fab, .help-fab, .sound-fab, .rank-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
+    .online-fab { left:10px; padding:0 10px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:4px; box-shadow:0 4px 12px rgba(2,132,199,.25); }
+    .rank-fab { left:74px; padding:0 9px; border-radius:999px; background:linear-gradient(135deg,#8b5cf6,#6f4ef2); display:inline-flex; align-items:center; gap:3px; box-shadow:0 4px 12px rgba(111,78,242,.25); }
     .help-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--pink-d)); font-size:.98rem; box-shadow:0 4px 12px rgba(214,51,108,.28); }
-    .sound-fab { right:50px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
+    .sound-fab { right:48px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
     .sound-fab[aria-pressed="false"] { background:linear-gradient(135deg,#94a3b8,#64748b); }
-    .online-fab:hover, .help-fab:hover, .sound-fab:hover { transform:scale(1.06); }
+    .online-fab:hover, .help-fab:hover, .sound-fab:hover, .rank-fab:hover { transform:scale(1.06); }
 
     .modal-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(59,39,62,.35); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:14px; }
-    .modal-card { width:100%; max-width:400px; background:#fff; border:1.5px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 20px 44px rgba(59,39,62,.22); animation:popIn .28s var(--spring) both; }
+    .modal-card { width:100%; max-width:430px; max-height:86vh; overflow-y:auto; background:#fff; border:1.5px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 20px 44px rgba(59,39,62,.22); animation:popIn .28s var(--spring) both; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .modal-header h2 { font-size:1.05rem; font-weight:800; color:var(--pink-d); }
     .btn-close { font-family:inherit; background:var(--pink-s); border:none; color:var(--pink-d); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; }
@@ -280,8 +323,24 @@
     .modal-player-left { display:flex; align-items:center; gap:7px; min-width:0; }
     .modal-player-status { font-size:.74rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#fff; color:var(--muted); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
 
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+    .stat-box { background:var(--soft); border:1.5px solid var(--border); border-radius:12px; padding:8px 6px; text-align:center; }
+    .stat-val { font-size:1rem; font-weight:800; color:var(--pink-d); }
+    .stat-lbl { font-size:.69rem; color:var(--muted); text-transform:uppercase; }
+    .badge-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+    .ach-card { padding:8px; border-radius:12px; border:1.5px solid var(--border); background:var(--soft); opacity:.62; }
+    .ach-card.unlocked { background:var(--mint); border-color:var(--mint-b); opacity:1; }
+    .ach-title { font-size:.8rem; font-weight:800; }
+    .ach-desc { font-size:.7rem; color:var(--muted); margin-top:2px; }
+    .ach-card.unlocked .ach-desc { color:var(--mint-t); }
+    .hist-item { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:7px 9px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.78rem; margin-bottom:5px; }
+    .hist-res.win { color:var(--mint-t); }
+    .hist-res.loss { color:var(--red-t); }
+    .hist-res.draw { color:var(--amber-t); }
+
     .winner-banner { background:linear-gradient(135deg,#fff0f6,#f3e8ff); border:2px solid var(--pink); border-radius:var(--r); padding:12px; text-align:center; margin-bottom:8px; box-shadow:var(--shadow); animation:popIn .35s var(--spring) both; }
-    .winner-banner h3 { font-size:.96rem; font-weight:800; color:var(--pink-d); margin-bottom:8px; }
+    .winner-banner h3 { font-size:.96rem; font-weight:800; color:var(--pink-d); margin-bottom:6px; }
+    .rematch-status { font-size:.78rem; color:var(--lav); margin-bottom:8px; }
     .winner-actions { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
 
     .stagger-1 { animation:popIn .3s var(--spring) .02s both; }
@@ -297,10 +356,11 @@
     @media (max-width:420px) {
       body { padding:9px 6px 164px; }
       body.spectator-mode, body.chat-typing { padding-bottom:20px; }
-      .app-header { margin-bottom:7px; padding:0 92px; }
+      .app-header { margin-bottom:7px; padding:0 96px; }
       .app-header h1 { font-size:1.18rem; }
       .card { margin-bottom:7px; border-radius:16px; }
-      .profile-grid { grid-template-columns:1fr; }
+      .profile-grid { grid-template-columns:auto 1fr; }
+      .profile-grid .field-wrap:last-child { grid-column:1 / -1; }
       .sb-name { max-width:56px; font-size:.78rem; }
       .pin-group.compact .pin-box { width:42px; height:44px; font-size:1.34rem; }
       .pin-group.compact.many .pin-box { width:35px; height:40px; font-size:1.2rem; }
@@ -313,7 +373,6 @@
     @keyframes digitPop { 0%{transform:scale(.85)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
     @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
     @keyframes softPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
-    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
     @keyframes rowIn { from{opacity:0;transform:translateY(6px) scale(.97)} to{opacity:1;transform:none} }
     @keyframes confettiFall { to{transform:translateY(105vh) rotate(540deg);opacity:0} }
     @keyframes reactFloat {
@@ -327,6 +386,7 @@
   <div id="reaction-stage" class="reaction-stage" aria-hidden="true"></div>
 
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
+  <button id="btn-rank-top" class="rank-fab" type="button" title="Clasament global">🏆 <span id="top-rank-pts">0</span></button>
   <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
   <button id="btn-help" class="help-fab" type="button" title="Reguli & Notițe">?</button>
 
@@ -334,6 +394,36 @@
     <div class="modal-card">
       <div class="modal-header"><h2 id="modal-online-title">👥 Jucători online (0)</h2><button id="btn-close-online" class="btn-close" type="button">✕</button></div>
       <div id="modal-online-list" class="modal-online-list"></div>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h2 id="profile-modal-title">✿ Profil, Statistici &amp; Insigne</h2><button id="btn-close-profile" class="btn-close" type="button">✕</button></div>
+      <div class="field-label" style="margin-bottom:5px;">Alege avatarul</div>
+      <div id="avatar-picker" class="avatar-picker"></div>
+      <div id="stats-grid" class="stats-grid"></div>
+      <div class="sec-head"><span>🏅 Realizări &amp; Insigne</span><span id="ach-count-label" class="sub">0/0</span></div>
+      <div id="badge-grid" class="badge-grid"></div>
+      <div class="sec-head"><span>📜 Istoricul partidelor</span><button id="btn-clear-history" class="btn small secondary" type="button">Șterge</button></div>
+      <div id="match-history-list"></div>
+    </div>
+  </div>
+
+  <div id="rankings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h2>🏆 Clasament Global</h2><button id="btn-close-rankings" class="btn-close" type="button">✕</button></div>
+      <div id="rankings-list" class="modal-online-list"></div>
+    </div>
+  </div>
+
+  <div id="password-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h2>🔒 Cameră privată</h2><button id="btn-close-password" class="btn-close" type="button">✕</button></div>
+      <p id="password-room-desc" class="setup-subtitle" style="margin-bottom:10px;"></p>
+      <input id="password-join-input" class="pass-input" type="password" maxlength="20" placeholder="Introdu parola camerei..." style="margin-bottom:10px;" />
+      <p id="password-join-hint" class="live-hint" style="margin-bottom:8px;"></p>
+      <button id="btn-confirm-password" class="btn primary btn-full" type="button">Intră în cameră</button>
     </div>
   </div>
 
@@ -363,6 +453,7 @@
 
     <section id="lobby-view" class="card lobby-card">
       <div class="profile-grid">
+        <button id="btn-avatar-open" class="avatar-btn" type="button" title="Schimbă avatarul &amp; vezi profilul">✿</button>
         <div class="field-wrap">
           <label class="field-label" for="player-name-input">Nume jucător</label>
           <input id="player-name-input" type="text" maxlength="18" placeholder="ex: Ionuț" autocomplete="off" />
@@ -378,13 +469,36 @@
         </div>
       </div>
 
+      <div class="sec-head" style="margin-bottom:8px;">
+        <button id="btn-open-profile" class="btn small secondary" type="button" style="flex:1;">📊 Profil, Istoric &amp; Insigne</button>
+        <button id="btn-open-rankings" class="btn small secondary" type="button" style="flex:1;">🏆 Clasament</button>
+      </div>
+
       <div class="online-box">
         <div class="sec-head"><span id="lobby-online-count">👥 Jucători online (0)</span><span id="net-pill" class="net-pill">Se conectează...</span></div>
         <div id="lobby-online-list" class="online-chips"><span class="online-empty-text">Se încarcă lista...</span></div>
       </div>
 
+      <div class="friends-box">
+        <div class="sec-head"><span>🤝 Prieteni (<span id="friends-count">0</span>)</span><span class="sub">Invită rapid</span></div>
+        <div id="friends-list" class="online-chips"><span class="online-empty-text">Adaugă prieteni din lista de jucători online.</span></div>
+      </div>
+
+      <div class="online-box" style="background:linear-gradient(135deg,#fffdf5,#fff5f9);border-color:var(--border);">
+        <div class="sec-head"><span>🎯 Provocări zilnice</span><span id="challenges-date" class="sub">Azi</span></div>
+        <div id="challenges-list" class="challenge-list"></div>
+      </div>
+
       <div class="sec-head"><span>Săli active</span><button id="btn-refresh-lobby" class="btn small secondary" type="button" title="Reîmprospătează">↻</button></div>
       <div id="room-list" class="room-list"><div class="lobby-empty">Se caută săli active...</div></div>
+
+      <div class="room-options-box">
+        <label class="check-row">
+          <span>🔒 Cameră privată (protejată cu parolă)</span>
+          <input id="private-room-toggle" type="checkbox" />
+        </label>
+        <input id="private-room-pass" class="pass-input hidden" type="text" maxlength="20" placeholder="Setează o parolă pentru cameră..." />
+      </div>
 
       <button id="btn-new-room" class="btn primary btn-full" type="button">+ Creează sală online</button>
       <div class="offline-modes">
@@ -406,7 +520,11 @@
 
     <section id="setup-view" class="hidden">
       <div class="card setup-card">
-        <div class="setup-top"><button id="btn-back-lobby" class="btn small secondary" type="button">← Înapoi</button><span id="setup-room-tag" class="room-tag">Sală nouă • 4 cifre</span></div>
+        <div class="setup-top">
+          <button id="btn-back-lobby" class="btn small secondary" type="button">← Înapoi</button>
+          <span id="setup-room-tag" class="room-tag">Sală nouă • 4 cifre</span>
+          <button id="btn-copy-invite" class="btn small secondary hidden" type="button" title="Copiază linkul de invitație">🔗 Invită</button>
+        </div>
         <p id="setup-subtitle" class="setup-subtitle">Alege numărul tău secret (4 cifre)</p>
         <div id="secret-boxes" class="pin-group"></div>
         <p id="secret-hint" class="live-hint"></p>
@@ -424,7 +542,11 @@
             <span id="sb-opp-wins" class="sb-points lavender">0</span><span id="sb-opp-name" class="sb-name lavender">Coleg</span>
             <span id="sb-draws" class="sb-draws hidden">=0</span>
           </div>
-          <div class="hud-actions"><button id="btn-rematch" class="btn-icon" type="button" title="Rundă nouă">↻</button><button id="btn-leave" class="btn-icon" type="button" title="Ieși la listă">✕</button></div>
+          <div class="hud-actions">
+            <button id="btn-game-invite" class="btn-icon hidden" type="button" title="Copiază link de invitație">🔗</button>
+            <button id="btn-rematch" class="btn-icon" type="button" title="Votează revanșa">↻</button>
+            <button id="btn-leave" class="btn-icon" type="button" title="Ieși la listă">✕</button>
+          </div>
         </div>
         <div class="hud-row">
           <div class="secret-pill"><strong id="my-secret" class="secret-mask">••••</strong><button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button></div>
@@ -477,7 +599,7 @@
       const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
-      // Lightweight synthesized SFX: no audio downloads, no extra network requests.
+      // Sound effects
       let soundEnabled = sGet(localStorage, "fsp_sound") !== "0";
       let audioContext = null;
       function unlockAudio() {
@@ -555,6 +677,104 @@
         return Array.from(data, (v) => v.toString(16).padStart(2, "0")).join("");
       };
 
+      // Profile, Avatar, Stats, Match History, Friends, Challenges & Achievements
+      const AVATARS = ["✿", "🦊", "🐼", "🐱", "🦄", "🦉", "⚡", "🎯", "👑", "🌸"];
+      let myAvatar = sGet(localStorage, "fsp_avatar") || "✿";
+      if (!AVATARS.includes(myAvatar)) myAvatar = "✿";
+
+      const defaultStats = () => ({ wins: 0, losses: 0, draws: 0, games: 0, streak: 0, bestStreak: 0, totalGuessesWon: 0, points: 0, reactionsSent: 0, chatSent: 0, rematches: 0 });
+      let stats = (() => {
+        try { return { ...defaultStats(), ...JSON.parse(sGet(localStorage, "fsp_stats_v1") || "{}") }; }
+        catch { return defaultStats(); }
+      })();
+      const saveStats = () => { sSet(localStorage, "fsp_stats_v1", JSON.stringify(stats)); renderTopRank(); publishRanking(); };
+
+      let matchHistory = (() => {
+        try { return JSON.parse(sGet(localStorage, "fsp_history_v1") || "[]"); }
+        catch { return []; }
+      })();
+      const saveHistory = () => sSet(localStorage, "fsp_history_v1", JSON.stringify(matchHistory.slice(0, 30)));
+
+      let friends = (() => {
+        try { return JSON.parse(sGet(localStorage, "fsp_friends_v1") || "[]"); }
+        catch { return []; }
+      })();
+      const saveFriends = () => sSet(localStorage, "fsp_friends_v1", JSON.stringify(friends.slice(0, 50)));
+
+      let unlockedAch = (() => {
+        try { return JSON.parse(sGet(localStorage, "fsp_ach_v1") || "[]"); }
+        catch { return []; }
+      })();
+      const saveAch = () => sSet(localStorage, "fsp_ach_v1", JSON.stringify(unlockedAch));
+
+      const ACHIEVEMENTS = [
+        { id: "first_win", title: "🥇 Prima Victorie", desc: "Câștigă primul tău meci", check: (s) => s.wins >= 1 },
+        { id: "sharp_mind", title: "🧠 Mintea Ascuțită", desc: "Câștigă în cel mult 5 încercări", check: (_s, ctx) => Boolean(ctx?.fastWin) },
+        { id: "streak_3", title: "🔥 Serie de 3", desc: "Leagă 3 victorii consecutive", check: (s) => s.bestStreak >= 3 },
+        { id: "social_star", title: "💬 Sufletul Camerei", desc: "Trimite 10 mesaje sau reacții", check: (s) => (s.chatSent + s.reactionsSent) >= 10 },
+        { id: "rematch_pro", title: "↻ Spirit Sportiv", desc: "Acceptă sau inițiază 3 revanșe", check: (s) => s.rematches >= 3 },
+        { id: "veteran_10", title: "⭐ Veteran", desc: "Joacă 10 partide complete", check: (s) => s.games >= 10 }
+      ];
+
+      function checkAchievements(ctx = {}) {
+        let newlyUnlocked = false;
+        for (const a of ACHIEVEMENTS) {
+          if (!unlockedAch.includes(a.id) && a.check(stats, ctx)) {
+            unlockedAch.push(a.id);
+            stats.points += 25;
+            newlyUnlocked = true;
+            showBubble("🏅 Insignă nouă!", a.title, "self", true);
+          }
+        }
+        if (newlyUnlocked) { saveAch(); saveStats(); }
+      }
+
+      // Daily Challenges
+      const todayKey = () => new Date().toISOString().slice(0, 10);
+      const CHALLENGE_TEMPLATES = [
+        { id: "win_1", label: "Câștigă 1 rundă", target: 1, reward: 30 },
+        { id: "guess_6", label: "Trimite 6 ghiciri", target: 6, reward: 20 },
+        { id: "social_3", label: "Trimite 3 reacții sau mesaje", target: 3, reward: 20 }
+      ];
+      let dailyState = (() => {
+        try {
+          const parsed = JSON.parse(sGet(localStorage, "fsp_daily_v1") || "null");
+          if (parsed?.date === todayKey()) return parsed;
+        } catch {}
+        return { date: todayKey(), progress: { win_1: 0, guess_6: 0, social_3: 0 }, claimed: [] };
+      })();
+      function saveDaily() { sSet(localStorage, "fsp_daily_v1", JSON.stringify(dailyState)); renderChallenges(); }
+      function bumpChallenge(id, amt = 1) {
+        if (dailyState.date !== todayKey()) {
+          dailyState = { date: todayKey(), progress: { win_1: 0, guess_6: 0, social_3: 0 }, claimed: [] };
+        }
+        const tpl = CHALLENGE_TEMPLATES.find((t) => t.id === id);
+        if (!tpl) return;
+        dailyState.progress[id] = Math.min(tpl.target, (dailyState.progress[id] || 0) + amt);
+        if (dailyState.progress[id] >= tpl.target && !dailyState.claimed.includes(id)) {
+          dailyState.claimed.push(id);
+          stats.points += tpl.reward;
+          saveStats();
+          showBubble("🎯 Provocare completă!", `+${tpl.reward} pct • ${tpl.label}`, "self", true);
+        }
+        saveDaily();
+      }
+      function renderChallenges() {
+        const box = $("challenges-list");
+        if (!box) return;
+        $("challenges-date").textContent = dailyState.date;
+        box.innerHTML = CHALLENGE_TEMPLATES.map((t) => {
+          const cur = Math.min(t.target, dailyState.progress[t.id] || 0);
+          const done = dailyState.claimed.includes(t.id);
+          return `<div class="challenge-row${done ? " done" : ""}"><span>${done ? "✓ " : ""}${esc(t.label)} (+${t.reward}p)</span><span class="challenge-prog">${cur}/${t.target}</span></div>`;
+        }).join("");
+      }
+
+      function renderTopRank() {
+        if ($("top-rank-pts")) $("top-rank-pts").textContent = stats.points;
+        if ($("btn-avatar-open")) $("btn-avatar-open").textContent = myAvatar;
+      }
+
       const nameInput = $("player-name-input");
       let playerName = sGet(localStorage, "fsp_player_name") || "";
       let nameTimer = null;
@@ -563,9 +783,9 @@
         nameInput.addEventListener("input", () => {
           playerName = nameInput.value.trim().slice(0, 18);
           sSet(localStorage, "fsp_player_name", playerName);
-          renderOnlinePlayers();
+          renderOnlinePlayers(); renderFriends();
           clearTimeout(nameTimer);
-          nameTimer = setTimeout(() => publishPresence(), 300);
+          nameTimer = setTimeout(() => { publishPresence(); publishRanking(); }, 300);
         });
       }
       const getMyName = () => ((nameInput ? nameInput.value : playerName).trim().slice(0, 18) || "Jucător");
@@ -597,15 +817,17 @@
 
       const makeSlot = (name = "Coleg") => ({ id: "", name, secret: "", wins: 0, guesses: [], ready: false });
       let activeScreen = "lobby", gameMode = "online", roomId = "", roomLabel = "", myRole = "host";
+      let roomIsPrivate = false, roomPassword = "", pendingPrivateRoom = null;
       let roundNum = 1, starterId = "", currentTurnId = "", starterSolved = false, winner = null, draws = 0;
       let secretVisible = false, winnerShown = false, pendingReady = null, specSynced = false;
+      let rematchVotes = new Set();
       let slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") };
       let duoStep = 1, duoTurn = 1, botPool = [];
 
       let chatMessages = [], lobbyChatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
       const seenChat = new Set(), seenLobbyChat = new Set(), seenRoomActionIds = new Set();
       let pendingGuessActionId = "";
-      const spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map();
+      const spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map(), globalRankings = new Map();
       const roomTyping = new Map(), lobbyTyping = new Map();
       const typingLastSent = { room: 0, lobby: 0 };
       const typingStopTimers = { room: null, lobby: null };
@@ -617,10 +839,30 @@
       const oppSlot = () => (myRole === "guest" ? slots.host : slots.guest);
       const cloneSlot = (s) => ({ id: s.id, name: s.name, sec: encodeCode(s.secret), wins: s.wins, guesses: s.guesses, ready: s.ready });
 
+      function getInviteUrl() {
+        if (!roomId || gameMode !== "online") return window.location.href;
+        const u = new URL(window.location.href);
+        u.searchParams.set("room", roomId);
+        u.searchParams.set("digits", String(codeLength));
+        if (roomIsPrivate) u.searchParams.set("priv", "1");
+        else u.searchParams.delete("priv");
+        return u.toString();
+      }
+      function copyInviteLink() {
+        const url = getInviteUrl();
+        navigator.clipboard?.writeText(url).catch(() => {});
+        showBubble("🔗 Link copiat!", "Trimite linkul prietenului tău", "self", true);
+      }
+      function updateInviteButtons() {
+        const show = gameMode === "online" && Boolean(roomId) && myRole !== "spectator";
+        $("btn-copy-invite")?.classList.toggle("hidden", !show);
+        $("btn-game-invite")?.classList.toggle("hidden", !show);
+      }
+
       function saveSession() {
         if (otherTab || gameMode !== "online" || !roomId || activeScreen === "lobby") return;
         sSet(localStorage, SESS_KEY, JSON.stringify({
-          ts: Date.now(), screen: activeScreen, roomId, roomLabel, myRole, codeLength, roundNum,
+          ts: Date.now(), screen: activeScreen, roomId, roomLabel, roomIsPrivate, myRole, codeLength, roundNum,
           starterId, currentTurnId, starterSolved, winner, draws, slots, chatMessages: chatMessages.slice(-35)
         }));
       }
@@ -661,13 +903,128 @@
         $("secret-numpad-wrap").classList.toggle("hidden", name !== "setup");
         $("guess-numpad-wrap").classList.toggle("hidden", name !== "game" || isSpec);
         $("reaction-picker").classList.add("hidden");
+        updateInviteButtons();
         publishPresence();
         renderOnlinePlayers();
+        renderFriends();
         renderNetworkStatus();
-        if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); } else saveSession();
+        if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); renderChallenges(); } else saveSession();
       }
 
-      // Live typing indicators (ephemeral QoS 0 messages with an expiry fallback).
+      // Friends System
+      function toggleFriend(pid, pname, pavatar = "✿") {
+        if (!pid || pid === playerId) return;
+        const idx = friends.findIndex((f) => f.id === pid);
+        if (idx >= 0) friends.splice(idx, 1);
+        else friends.unshift({ id: pid, name: pname || "Jucător", avatar: pavatar || "✿" });
+        saveFriends();
+        renderFriends();
+        renderOnlinePlayers();
+      }
+      function renderFriends() {
+        const box = $("friends-list");
+        if (!box) return;
+        $("friends-count").textContent = friends.length;
+        if (!friends.length) {
+          box.innerHTML = `<span class="online-empty-text">Adaugă prieteni din lista de jucători online.</span>`;
+          return;
+        }
+        box.innerHTML = friends.map((f) => {
+          const live = onlinePlayers.get(f.id);
+          const isOn = Boolean(live);
+          return `<span class="player-chip"><span class="p-dot${isOn ? "" : " off"}"></span><span>${esc(live?.avatar || f.avatar || "✿")}</span><span class="p-name">${esc(live?.name || f.name)}</span><span class="p-tag">${esc(isOn ? live.status : "Offline")}</span>${isOn && myRole === "host" && roomId ? `<button type="button" class="chip-mini-btn" data-invite="${esc(f.id)}">Invită</button>` : ""}</span>`;
+        }).join("");
+        box.querySelectorAll("[data-invite]").forEach((btn) => {
+          btn.onclick = () => {
+            const targetId = btn.dataset.invite;
+            const link = getInviteUrl();
+            navigator.clipboard?.writeText(link).catch(() => {});
+            const msg = {
+              id: `${playerId}_${Date.now()}_inv`,
+              senderId: playerId,
+              name: getMyName(),
+              text: `Invitație în ${roomLabel || "sală"} (${codeLength}c) — link copiat!`,
+              ts: Date.now()
+            };
+            addLobbyChatMsg(msg);
+            if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(msg), { qos: 0 });
+            showBubble("🤝 Invitație trimisă", `Link copiat pentru ${targetId}`, "self", true);
+          };
+        });
+      }
+
+      // Profile, Achievements & Match History Modal
+      function openProfileModal() {
+        const picker = $("avatar-picker");
+        picker.innerHTML = AVATARS.map((av) => `<button type="button" class="avatar-opt${av === myAvatar ? " active" : ""}" data-av="${av}">${av}</button>`).join("");
+        picker.querySelectorAll(".avatar-opt").forEach((b) => {
+          b.onclick = () => {
+            myAvatar = b.dataset.av;
+            sSet(localStorage, "fsp_avatar", myAvatar);
+            renderTopRank(); publishPresence(); publishRanking(); openProfileModal();
+          };
+        });
+
+        const winRate = stats.games > 0 ? Math.round((stats.wins / stats.games) * 100) : 0;
+        $("stats-grid").innerHTML = `
+          <div class="stat-box"><div class="stat-val">${stats.wins}</div><div class="stat-lbl">Victorii</div></div>
+          <div class="stat-box"><div class="stat-val">${winRate}%</div><div class="stat-lbl">Rată câștig</div></div>
+          <div class="stat-box"><div class="stat-val">${stats.bestStreak}</div><div class="stat-lbl">Serie max</div></div>
+          <div class="stat-box"><div class="stat-val">${stats.games}</div><div class="stat-lbl">Meciuri</div></div>
+          <div class="stat-box"><div class="stat-val">${stats.draws}</div><div class="stat-lbl">Egalități</div></div>
+          <div class="stat-box"><div class="stat-val">${stats.points}</div><div class="stat-lbl">Puncte rank</div></div>
+        `;
+
+        $("ach-count-label").textContent = `${unlockedAch.length}/${ACHIEVEMENTS.length}`;
+        $("badge-grid").innerHTML = ACHIEVEMENTS.map((a) => {
+          const ok = unlockedAch.includes(a.id);
+          return `<div class="ach-card${ok ? " unlocked" : ""}"><div class="ach-title">${esc(a.title)}</div><div class="ach-desc">${esc(a.desc)}</div></div>`;
+        }).join("");
+
+        const hList = $("match-history-list");
+        hList.innerHTML = matchHistory.length ? matchHistory.slice(0, 12).map((m) => {
+          const cls = m.outcome === "win" ? "win" : m.outcome === "loss" ? "loss" : "draw";
+          const lbl = m.outcome === "win" ? "Victorie" : m.outcome === "loss" ? "Înfrângere" : "Egalitate";
+          return `<div class="hist-item"><div><strong>${esc(m.opp)}</strong> <span class="sub">(${esc(m.mode)} • ${m.digits}c)</span><br><span class="sub">${fmtTime(m.ts)} • ${m.moves} încercări</span></div><span class="hist-res ${cls}">${lbl}</span></div>`;
+        }).join("") : `<div class="lobby-empty">Nicio partidă în istoric încă.</div>`;
+
+        $("profile-modal").classList.remove("hidden");
+      }
+      on("btn-avatar-open", "click", openProfileModal);
+      on("btn-open-profile", "click", openProfileModal);
+      on("btn-close-profile", "click", () => $("profile-modal").classList.add("hidden"));
+      on("profile-modal", "click", (e) => e.target.id === "profile-modal" && $("profile-modal").classList.add("hidden"));
+      on("btn-clear-history", "click", () => { matchHistory = []; saveHistory(); openProfileModal(); });
+
+      // Global Rankings Modal
+      function publishRanking() {
+        if (!connected || !client) return;
+        const entry = { id: playerId, avatar: myAvatar, name: getMyName(), points: stats.points, wins: stats.wins, updatedAt: Date.now() };
+        globalRankings.set(playerId, entry);
+        client.publish(`${PREFIX}/rankings/${playerId}`, JSON.stringify(entry), { retain: true, qos: 1 });
+      }
+      function renderRankingsModal() {
+        publishRanking();
+        const now = Date.now();
+        const rows = [];
+        for (const [id, r] of globalRankings) {
+          if (id !== playerId && now - (r.updatedAt || 0) > 86400000 * 3) continue;
+          rows.push(r);
+        }
+        rows.sort((a, b) => (b.points || 0) - (a.points || 0) || (b.wins || 0) - (a.wins || 0));
+        $("rankings-list").innerHTML = rows.length ? rows.slice(0, 20).map((r, i) => {
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+          const isMe = r.id === playerId;
+          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span>${medal}</span><span>${esc(r.avatar || "✿")}</span><span class="p-name">${esc(isMe ? `${r.name} (tu)` : r.name)}</span></div><span class="modal-player-status">${r.points || 0} pct • ${r.wins || 0}W</span></div>`;
+        }).join("") : `<div class="lobby-empty">Niciun scor înregistrat încă.</div>`;
+      }
+      const openRankings = () => { renderRankingsModal(); $("rankings-modal").classList.remove("hidden"); };
+      on("btn-rank-top", "click", openRankings);
+      on("btn-open-rankings", "click", openRankings);
+      on("btn-close-rankings", "click", () => $("rankings-modal").classList.add("hidden"));
+      on("rankings-modal", "click", (e) => e.target.id === "rankings-modal" && $("rankings-modal").classList.add("hidden"));
+
+      // Live typing indicators
       function renderTypingIndicator(elementId, typingMap) {
         const el = $(elementId);
         if (!el) return;
@@ -756,6 +1113,7 @@
         inp.value = "";
         if (!txt || Date.now() - lastChatAt < 350) return;
         lastChatAt = Date.now();
+        stats.chatSent++; saveStats(); bumpChallenge("social_3", 1); checkAchievements();
         const m = { id: `${playerId}_${lastChatAt}_${Math.random().toString(36).slice(2, 5)}`, senderId: playerId, name: getMyName(), text: txt, ts: lastChatAt };
         addLobbyChatMsg(m);
         if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(m), { qos: 0 });
@@ -781,9 +1139,7 @@
         seenChat.add(m.id);
         chatMessages.push({ id: String(m.id).slice(0, 160), senderId: String(m.senderId || "").slice(0, 96), name: String(m.name || "Jucător").slice(0, 18), role: safeRole(m.role), text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now() });
         if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
-        if (notify && m.senderId !== playerId && m.role !== "system") {
-          sfx.message();
-        }
+        if (notify && m.senderId !== playerId && m.role !== "system") sfx.message();
         if (notify && !chatOpen && m.senderId !== playerId && m.role !== "system") {
           unreadChat++;
           const st = m.role === "spectator" ? "spec" : m.role === "guest" ? "opp" : "self";
@@ -811,6 +1167,7 @@
         inp.value = "";
         if (!txt || Date.now() - lastChatAt < 350) return;
         lastChatAt = Date.now();
+        stats.chatSent++; saveStats(); bumpChallenge("social_3", 1); checkAchievements();
         const m = { id: `${playerId}_${lastChatAt}_${Math.random().toString(36).slice(2, 5)}`, senderId: playerId, name: getMyName(), role: myRole, text: txt, ts: lastChatAt };
         addChatMsg(m, false);
         saveSession();
@@ -838,6 +1195,7 @@
           $("reaction-picker").classList.add("hidden");
           if (Date.now() - lastReactAt < 350) return;
           lastReactAt = Date.now();
+          stats.reactionsSent++; saveStats(); bumpChallenge("social_3", 1); checkAchievements();
           const isSpec = myRole === "spectator";
           showBubble(isSpec ? `👁️ ${getMyName()}` : getMyName(), em, isSpec ? "spec" : "self");
           if (gameMode === "online") pubRoom({ type: "react", emoji: em, name: getMyName(), role: myRole });
@@ -854,6 +1212,25 @@
       on("btn-online-top", "click", () => { renderOnlinePlayers(); $("online-modal").classList.remove("hidden"); });
       on("btn-close-online", "click", () => $("online-modal").classList.add("hidden"));
       ["help-modal", "online-modal"].forEach((id) => on(id, "click", (e) => e.target.id === id && $(id).classList.add("hidden")));
+
+      on("private-room-toggle", "change", () => {
+        $("private-room-pass").classList.toggle("hidden", !$("private-room-toggle").checked);
+      });
+
+      on("btn-close-password", "click", () => { pendingPrivateRoom = null; $("password-modal").classList.add("hidden"); });
+      on("btn-confirm-password", "click", () => {
+        if (!pendingPrivateRoom) return;
+        const entered = $("password-join-input").value.trim();
+        const expected = String(pendingPrivateRoom.password || "").trim();
+        if (expected && entered !== expected) {
+          $("password-join-hint").textContent = "Parolă incorectă!";
+          return;
+        }
+        const r = pendingPrivateRoom;
+        pendingPrivateRoom = null;
+        $("password-modal").classList.add("hidden");
+        enterOnlineRoom(r);
+      });
 
       for (let d = 0; d <= 9; d++) {
         const b = document.createElement("button"); b.type = "button"; b.className = "digit-btn"; b.textContent = d; b.dataset.s = "0";
@@ -988,7 +1365,7 @@
 
       // MQTT & Presence
       const PREFIX = "fsp_kawaii_v12", BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
-      const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack"]);
+      const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack", "rematch_vote"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
       let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
       const diagTopic = `${PREFIX}/diag/${playerId}`;
@@ -1033,17 +1410,16 @@
       function publishPresence(offline = false) {
         const t = `${PREFIX}/presence/${playerId}`;
         if (offline) { onlinePlayers.delete(playerId); connected && client?.publish(t, "", { retain: true, qos: 1 }); return; }
-        const info = { id: playerId, deviceId, name: getMyName(), status: myStatus(), updatedAt: Date.now() };
+        const info = { id: playerId, deviceId, avatar: myAvatar, name: getMyName(), status: myStatus(), updatedAt: Date.now() };
         if (connected) {
           lastPresenceAt = Date.now();
-          onlinePlayers.set(playerId, info); renderOnlinePlayers();
+          onlinePlayers.set(playerId, info); renderOnlinePlayers(); renderFriends();
           client?.publish(t, JSON.stringify(info), { retain: true, qos: 1 });
         }
       }
       const discover = () => connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 0 });
       const pubRoom = (p) => {
         if (!connected || !client || !subTopic || !p) return false;
-        // QoS 0 for disposable UI traffic; QoS 1 for actions that change game state.
         const payload = JSON.stringify({ ...p, messageId: p.messageId || randomToken(8), senderId: playerId, sentAt: Date.now() });
         if (payload.length > 32000) return false;
         client.publish(subTopic, payload, { qos: FAST_ROOM_TYPES.has(p.type) ? 0 : 1, retain: false });
@@ -1056,7 +1432,8 @@
         const specs = getSpecNames();
         lastHostMetaAt = Date.now();
         pubLobby(roomId, {
-          roomId, label: roomLabel, digits: codeLength, hostId: playerId, hostDeviceId: deviceId, hostName: getMyName(),
+          roomId, label: roomLabel, digits: codeLength, isPrivate: roomIsPrivate, password: roomIsPrivate ? roomPassword : "",
+          hostId: playerId, hostDeviceId: deviceId, hostName: getMyName(),
           guestId: slots.guest.id || null, guestName: slots.guest.id ? slots.guest.name : null,
           spectatorCount: specs.length, spectatorNames: specs, status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: lastHostMetaAt
         });
@@ -1102,11 +1479,12 @@
           connected = true; reconnectFailures = 0; latencyMs = null;
           renderNetworkStatus("● Online");
           currentClient.subscribe([
-            `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/discover`,
+            `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/rankings/+`, `${PREFIX}/discover`,
             `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`, diagTopic
           ], { qos: 1 }, (err) => {
             if (generation !== mqttGeneration || err) return;
             publishPresence();
+            publishRanking();
             startLatencyProbe();
             if (subTopic && gameMode === "online" && roomId) {
               subRoom(roomId, () => {
@@ -1118,14 +1496,13 @@
                 }
               });
             } else discover();
-            renderRooms(); renderOnlinePlayers();
+            renderRooms(); renderOnlinePlayers(); renderFriends();
           });
         });
         currentClient.on("reconnect", () => {
           if (generation !== mqttGeneration) return;
           reconnectFailures++;
           stopLatencyProbe(); renderNetworkStatus("Reconectare...");
-          // Avoid leaving a dead broker connection retrying forever.
           if (reconnectFailures >= 5 && BROKERS.length > 1) {
             ++mqttGeneration;
             connected = false;
@@ -1147,7 +1524,6 @@
         });
         currentClient.on("error", () => {
           if (generation !== mqttGeneration) return;
-          // mqtt.js already retries according to reconnectPeriod; do not spawn another client here.
           if (!connected) renderNetworkStatus("Se reconectează...");
         });
         currentClient.on("message", (topic, buf) => {
@@ -1166,7 +1542,7 @@
             return;
           }
           if (topic === `${PREFIX}/discover`) {
-            publishPresence(); pubHostMeta();
+            publishPresence(); pubHostMeta(); publishRanking();
             if (lobbyChatMessages.length) currentClient.publish(`${PREFIX}/lobby_chat_sync`, JSON.stringify({ senderId: playerId, list: lobbyChatMessages.slice(-15) }), { qos: 0 });
             return;
           }
@@ -1182,6 +1558,13 @@
             try { receiveTyping("lobby", JSON.parse(raw)); } catch {}
             return;
           }
+          if (topic.startsWith(`${PREFIX}/rankings/`) && raw) {
+            try {
+              const r = JSON.parse(raw);
+              if (r?.id) globalRankings.set(r.id, r);
+            } catch {}
+            return;
+          }
           if (topic.startsWith(`${PREFIX}/presence/`)) {
             const pid = topic.slice(`${PREFIX}/presence/`.length);
             if (!raw) {
@@ -1189,7 +1572,7 @@
               for (const [rid, r] of lobbyRooms) if (r.hostId === pid) { lobbyRooms.delete(rid); if (activeScreen === "lobby") pubLobby(rid, null); }
               renderRooms();
             } else try { onlinePlayers.set(pid, JSON.parse(raw)); } catch {}
-            renderOnlinePlayers(); return;
+            renderOnlinePlayers(); renderFriends(); return;
           }
           if (topic.startsWith(`${PREFIX}/lobby/`)) {
             const rid = topic.slice(`${PREFIX}/lobby/`.length);
@@ -1218,7 +1601,7 @@
             pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
           }
         }
-        renderOnlinePlayers();
+        renderOnlinePlayers(); renderFriends();
         if (activeScreen === "lobby") renderRooms();
         else if (activeScreen === "game" && gameMode === "online" && pruneSpecs()) { renderSpecsBar(); if (myRole === "host") pubHostMeta(); }
       }, 2500);
@@ -1242,13 +1625,52 @@
       function renderOnlinePlayers() {
         const now = Date.now();
         for (const [id, p] of onlinePlayers) if (id !== playerId && now - p.updatedAt > 12000) onlinePlayers.delete(id);
-        if (connected) onlinePlayers.set(playerId, { id: playerId, name: getMyName(), status: myStatus(), updatedAt: now });
+        if (connected) onlinePlayers.set(playerId, { id: playerId, avatar: myAvatar, name: getMyName(), status: myStatus(), updatedAt: now });
         const list = Array.from(onlinePlayers.values()).sort((a, b) => (a.id === playerId ? -1 : b.id === playerId ? 1 : a.name.localeCompare(b.name, "ro")));
         $("top-online-count").textContent = list.length;
         $("lobby-online-count").textContent = `👥 Jucători online (${list.length})`;
         $("modal-online-title").textContent = `👥 Jucători online (${list.length})`;
-        $("lobby-online-list").innerHTML = list.length ? list.map((p) => `<span class="player-chip${p.id === playerId ? " me" : ""}"><span class="p-dot"></span><span class="p-name">${esc(p.id === playerId ? p.name + " (tu)" : p.name)}</span><span class="p-tag">${esc(p.status)}</span></span>`).join("") : `<span class="online-empty-text">Niciun jucător conectat încă...</span>`;
-        $("modal-online-list").innerHTML = list.length ? list.map((p) => `<div class="modal-player-row${p.id === playerId ? " me" : ""}"><div class="modal-player-left"><span class="p-dot"></span><span class="p-name">${esc(p.id === playerId ? p.name + " (tu)" : p.name)}</span></div><span class="modal-player-status">${esc(p.status)}</span></div>`).join("") : `<div class="lobby-empty">Niciun jucător online momentan.</div>`;
+        $("lobby-online-list").innerHTML = list.length ? list.map((p) => {
+          const isMe = p.id === playerId;
+          const isFr = friends.some((f) => f.id === p.id);
+          return `<span class="player-chip${isMe ? " me" : ""}"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name">${esc(isMe ? p.name + " (tu)" : p.name)}</span><span class="p-tag">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn${isFr ? " added" : ""}" data-friend-id="${esc(p.id)}" data-friend-name="${esc(p.name)}" data-friend-av="${esc(p.avatar || "✿")}">${isFr ? "✓ Prieten" : "+ Prieten"}</button>` : ""}</span>`;
+        }).join("") : `<span class="online-empty-text">Niciun jucător conectat încă...</span>`;
+        document.querySelectorAll("[data-friend-id]").forEach((btn) => {
+          btn.onclick = (e) => { e.stopPropagation(); toggleFriend(btn.dataset.friendId, btn.dataset.friendName, btn.dataset.friendAv); };
+        });
+        $("modal-online-list").innerHTML = list.length ? list.map((p) => {
+          const isMe = p.id === playerId;
+          const isFr = friends.some((f) => f.id === p.id);
+          return `<div class="modal-player-row${isMe ? " me" : ""}"><div class="modal-player-left"><span class="p-dot"></span><span>${esc(p.avatar || "✿")}</span><span class="p-name">${esc(p.name)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="modal-player-status">${esc(p.status)}</span>${!isMe ? `<button type="button" class="chip-mini-btn${isFr ? " added" : ""}" data-mfriend-id="${esc(p.id)}" data-mfriend-name="${esc(p.name)}" data-mfriend-av="${esc(p.avatar || "✿")}">${isFr ? "✓ Prieten" : "+ Prieten"}</button>` : ""}</div></div>`;
+        }).join("") : `<div class="lobby-empty">Niciun jucător online momentan.</div>`;
+        document.querySelectorAll("[data-mfriend-id]").forEach((btn) => {
+          btn.onclick = () => { toggleFriend(btn.dataset.mfriendId, btn.dataset.mfriendName, btn.dataset.mfriendAv); renderOnlinePlayers(); };
+        });
+      }
+
+      function enterOnlineRoom(r) {
+        resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label;
+        roomIsPrivate = Boolean(r.isPrivate); roomPassword = r.password || "";
+        applyDigits(clampDigits(r.digits || 4));
+        slots.host = { ...makeSlot(r.hostName), id: r.hostId, ready: true };
+        slots.guest = { ...makeSlot(getMyName()), id: playerId };
+        starterId = r.hostId; currentTurnId = r.hostId;
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
+        showScreen("setup"); secretPin.focusFirst();
+      }
+
+      function requestJoinRoom(r) {
+        if (r.isPrivate && r.password) {
+          pendingPrivateRoom = r;
+          $("password-room-desc").textContent = `Sala ${r.label} (${r.hostName}) este protejată cu parolă.`;
+          $("password-join-input").value = "";
+          $("password-join-hint").textContent = "";
+          $("password-modal").classList.remove("hidden");
+          $("password-join-input").focus();
+          return;
+        }
+        enterOnlineRoom(r);
       }
 
       function renderRooms() {
@@ -1264,26 +1686,47 @@
         active.forEach((r) => {
           const open = r.status === "waiting" && !r.guestId, dig = clampDigits(r.digits || 4);
           const row = document.createElement("div"); row.className = "room-item" + (open ? " open" : "");
-          row.innerHTML = `<div class="room-info"><div class="room-name">${esc(r.label)} • ${esc(r.guestName ? `${r.hostName} vs ${r.guestName}` : r.hostName)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? "1/2 • Loc liber" : "2/2 • În joc"}</span><span class="room-pill digits">${dig} cifre</span>${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
+          row.innerHTML = `<div class="room-info"><div class="room-name">${r.isPrivate ? "🔒 " : ""}${esc(r.label)} • ${esc(r.guestName ? `${r.hostName} vs ${r.guestName}` : r.hostName)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? "1/2 • Loc liber" : "2/2 • În joc"}</span>${r.isPrivate ? `<span class="room-pill priv">🔒 Privată</span>` : ""}<span class="room-pill digits">${dig} cifre</span>${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
           const act = row.querySelector(".room-actions");
           const wBtn = document.createElement("button"); wBtn.type = "button"; wBtn.className = "btn small spectate-btn"; wBtn.textContent = open ? "👁️" : "👁️ Urmărește";
           wBtn.onclick = () => joinAsSpectator(r);
           act.appendChild(wBtn);
           if (open) {
             const jBtn = document.createElement("button"); jBtn.type = "button"; jBtn.className = "btn small primary"; jBtn.textContent = "Intră";
-            jBtn.onclick = () => {
-              resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label; applyDigits(dig);
-              slots.host = { ...makeSlot(r.hostName), id: r.hostId, ready: true };
-              slots.guest = { ...makeSlot(getMyName()), id: playerId };
-              starterId = r.hostId; currentTurnId = r.hostId;
-              $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
-              $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
-              showScreen("setup"); secretPin.focusFirst();
-            };
+            jBtn.onclick = () => requestJoinRoom(r);
             act.appendChild(jBtn);
           }
           el.appendChild(row);
         });
+      }
+
+      function recordMatchOutcome(outcome, oppName, movesCount) {
+        if (myRole === "spectator") return;
+        stats.games++;
+        if (outcome === "win") {
+          stats.wins++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+          stats.points += 20;
+          bumpChallenge("win_1", 1);
+          checkAchievements({ fastWin: movesCount > 0 && movesCount <= 5 });
+        } else if (outcome === "loss") {
+          stats.losses++; stats.streak = 0;
+          stats.points = Math.max(0, stats.points - 5);
+          checkAchievements();
+        } else {
+          stats.draws++; stats.streak = 0;
+          stats.points += 8;
+          checkAchievements();
+        }
+        saveStats();
+        matchHistory.unshift({
+          ts: Date.now(),
+          opp: oppName || "Coleg",
+          mode: gameMode === "bot" ? "Robot" : gameMode === "local_duo" ? "2 Local" : "Online",
+          digits: codeLength,
+          outcome,
+          moves: movesCount
+        });
+        saveHistory();
       }
 
       // Room Sync & Messages
@@ -1295,6 +1738,14 @@
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
         const type = myRole === "guest" && roundNum === 1 ? "join" : "ready";
         startRetry(() => { if (oppSlot().ready) clearInterval(retryTimer); else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) }); }, 850, 24);
+      }
+
+      function updateRematchUI() {
+        const st = $("rematch-status-text");
+        if (!st) return;
+        if (rematchVotes.size === 0) st.textContent = "Așteaptă votul pentru revanșă.";
+        else if (rematchVotes.size === 1 && rematchVotes.has(playerId)) st.textContent = `1/2 voturi: Ai votat pentru revanșă. Așteptăm adversarul...`;
+        else st.textContent = `${rematchVotes.size}/2 voturi pentru revanșă.`;
       }
 
       function onRoomMsg(m) {
@@ -1314,6 +1765,15 @@
           showBubble(`${role === "spectator" ? "👁️ " : ""}${String(m.name || "Coleg").slice(0, 18)}`, emoji, role === "spectator" ? "spec" : m.senderId === slots.host.id ? "self" : "opp");
           return;
         }
+        if (m.type === "rematch_vote") {
+          if (m.round && m.round !== roundNum) return;
+          rematchVotes.add(m.senderId);
+          updateRematchUI();
+          if (myRole !== "spectator" && rematchVotes.has(playerId) && oppSlot().id && rematchVotes.has(oppSlot().id)) {
+            nextRound(true, roundNum + 1);
+          }
+          return;
+        }
         if (m.type === "spec_ping") {
           const isNew = !spectators.has(m.senderId);
           spectators.set(m.senderId, { name: String(m.name || "Spectator").slice(0, 18), ts: Date.now() });
@@ -1326,7 +1786,7 @@
 
         if (m.type === "state_sync") {
           if (m.round && m.round < roundNum) return;
-          if (m.round && m.round > roundNum) { roundNum = m.round; slots.host.guesses = []; slots.guest.guesses = []; starterSolved = false; winner = null; winnerShown = false; }
+          if (m.round && m.round > roundNum) { roundNum = m.round; rematchVotes.clear(); slots.host.guesses = []; slots.guest.guesses = []; starterSolved = false; winner = null; winnerShown = false; }
           if (m.digits) applyDigits(m.digits);
           if (m.starterId) starterId = m.starterId;
           starterSolved = Boolean(m.starterSolved) || starterSolved;
@@ -1420,8 +1880,11 @@
             slots.host.wins = Math.max(slots.host.wins, m.hostWins || 0);
             slots.guest.wins = Math.max(slots.guest.wins, m.guestWins || 0);
             draws = Math.max(draws, m.draws || 0);
-            if (myRole !== "spectator") sendSync(false);
-            else { specSynced = false; pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }); }
+            if (myRole !== "spectator") {
+              const out = winner === "draw" ? "draw" : winner === playerId ? "win" : "loss";
+              recordMatchOutcome(out, oppSlot().name, mySlot().guesses.length);
+              sendSync(false);
+            } else { specSynced = false; pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }); }
           } else if (!winner) {
             currentTurnId = myRole === "spectator" ? (m.nextTurnId || "") : playerId;
             if (myRole !== "spectator" && currentTurnId === playerId) sfx.turn();
@@ -1442,7 +1905,7 @@
           clearInterval(retryTimer);
           if (m.senderId === slots.host.id && myRole !== "host") { alert("Gazda a închis sala."); exitToLobby(false); }
           else {
-            slots.guest = makeSlot("Coleg"); slots.host.guesses = []; winner = null; winnerShown = false; starterSolved = false;
+            slots.guest = makeSlot("Coleg"); slots.host.guesses = []; winner = null; winnerShown = false; starterSolved = false; rematchVotes.clear();
             if (myRole === "host") { starterId = playerId; currentTurnId = playerId; pubHostMeta(); }
             saveSession(); renderGame();
           }
@@ -1452,22 +1915,27 @@
       // Game Actions
       function resetRoundData() {
         slots.host.secret = ""; slots.guest.secret = ""; slots.host.guesses = []; slots.guest.guesses = [];
-        starterSolved = false; winner = null; winnerShown = false; secretVisible = false;
+        starterSolved = false; winner = null; winnerShown = false; secretVisible = false; rematchVotes.clear();
         $("winner-banner").classList.add("hidden"); $("winner-banner").innerHTML = "";
         guessPin.clear(); guessPin.clearCrossed(); guessPin.setDisabled(false); clearNotes();
       }
       function resetAll() {
         resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); seenRoomActionIds.clear(); pendingGuessActionId = ""; unreadChat = 0;
+        roomIsPrivate = false; roomPassword = "";
         slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") }; pendingReady = null; draws = 0; roundNum = 1;
         starterId = ""; currentTurnId = "";
       }
 
       function startOnline() {
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea... mai încearcă o secundă."; return; }
+        const priv = Boolean($("private-room-toggle")?.checked);
+        const pass = ($("private-room-pass")?.value || "").trim();
+        if (priv && !pass) { $("lobby-hint").textContent = "Introdu o parolă pentru camera privată."; return; }
         $("lobby-hint").textContent = ""; resetAll(); applyDigits(preferredDigits); setChatOpen(false);
         gameMode = "online"; myRole = "host"; roomId = `room_${randomToken(12)}`; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
+        roomIsPrivate = priv; roomPassword = priv ? pass : "";
         slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId; currentTurnId = playerId;
-        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
       }
@@ -1534,6 +2002,18 @@
         showScreen("game"); saveSession(); sfx.ready(); renderGame();
       }
 
+      function voteRematch() {
+        if (myRole === "spectator") return;
+        stats.rematches++; saveStats(); checkAchievements();
+        if (gameMode !== "online") { nextRound(true); return; }
+        rematchVotes.add(playerId);
+        pubRoom({ type: "rematch_vote", round: roundNum });
+        updateRematchUI();
+        if (!oppSlot().id || rematchVotes.has(oppSlot().id)) {
+          nextRound(true, roundNum + 1);
+        }
+      }
+
       function sendGuess() {
         if (myRole === "spectator") return;
         if (gameMode === "online" && (!isMyTurn() || winner)) { guessPin.shake("Nu e rândul tău încă", true); return; }
@@ -1543,6 +2023,7 @@
         if (hasGuessed(guess)) { guessPin.shake("Ai mai încercat numărul ăsta!"); return; }
         guessPin.clear();
         sfx.guess();
+        bumpChallenge("guess_6", 1);
 
         if (gameMode === "bot") {
           const { p, f } = calcPF(slots.guest.secret, guess);
@@ -1556,9 +2037,9 @@
             slots.guest.guesses.push({ guess: pick, ...res });
             sfx.reaction();
             botPool = botPool.filter((c) => { const s = calcPF(c, pick); return s.p === res.p && s.f === res.f; });
-            if (starterSolved && res.p === codeLength) { winner = "draw"; draws++; }
-            else if (starterSolved) { winner = playerId; slots.host.wins++; }
-            else if (res.p === codeLength) { winner = "bot"; slots.guest.wins++; }
+            if (starterSolved && res.p === codeLength) { winner = "draw"; draws++; recordMatchOutcome("draw", "Robot 🤖", slots.host.guesses.length); }
+            else if (starterSolved) { winner = playerId; slots.host.wins++; recordMatchOutcome("win", "Robot 🤖", slots.host.guesses.length); }
+            else if (res.p === codeLength) { winner = "bot"; slots.guest.wins++; recordMatchOutcome("loss", "Robot 🤖", slots.host.guesses.length); }
             renderGame();
           }, 420);
           return;
@@ -1570,9 +2051,9 @@
           const { p, f } = calcPF(tar.secret, guess);
           act.guesses.push({ guess, p, f });
           if (rStart === duoTurn) { if (p === codeLength) starterSolved = true; duoTurn = 3 - duoTurn; }
-          else if (starterSolved && p === codeLength) { winner = "draw"; draws++; }
-          else if (starterSolved) { winner = rStart === 1 ? "p1" : "p2"; (rStart === 1 ? slots.host : slots.guest).wins++; }
-          else if (p === codeLength) { winner = duoTurn === 1 ? "p1" : "p2"; act.wins++; }
+          else if (starterSolved && p === codeLength) { winner = "draw"; draws++; recordMatchOutcome("draw", right.name, act.guesses.length); }
+          else if (starterSolved) { winner = rStart === 1 ? "p1" : "p2"; (rStart === 1 ? slots.host : slots.guest).wins++; recordMatchOutcome("win", tar.name, act.guesses.length); }
+          else if (p === codeLength) { winner = duoTurn === 1 ? "p1" : "p2"; act.wins++; recordMatchOutcome("win", tar.name, act.guesses.length); }
           else duoTurn = 3 - duoTurn;
           renderGame(); return;
         }
@@ -1581,9 +2062,9 @@
         const { p, f } = calcPF(opp.secret, guess);
         me.guesses.push({ guess, p, f });
         if (starterId === playerId) { if (p === codeLength) starterSolved = true; }
-        else if (starterSolved && p === codeLength) { winner = "draw"; draws++; }
-        else if (starterSolved) { winner = opp.id; opp.wins++; }
-        else if (p === codeLength) { winner = playerId; me.wins++; }
+        else if (starterSolved && p === codeLength) { winner = "draw"; draws++; recordMatchOutcome("draw", opp.name, me.guesses.length); }
+        else if (starterSolved) { winner = opp.id; opp.wins++; recordMatchOutcome("loss", opp.name, me.guesses.length); }
+        else if (p === codeLength) { winner = playerId; me.wins++; recordMatchOutcome("win", opp.name, me.guesses.length); }
         currentTurnId = winner ? "" : opp.id;
         if (myRole === "host") pubHostMeta();
         saveSession();
@@ -1639,6 +2120,7 @@
 
       function renderGame() {
         renderNetworkStatus();
+        updateInviteButtons();
         const isSpec = myRole === "spectator", dots = "•".repeat(codeLength);
         const left = myRole === "guest" ? slots.guest : slots.host;
         const right = myRole === "guest" ? slots.host : slots.guest;
@@ -1648,7 +2130,7 @@
         renderSpecsBar();
         $("sb-draws").classList.toggle("hidden", draws <= 0);
         $("sb-draws").textContent = `=${draws}`;
-        $("sb-my-name").textContent = left.name; $("sb-my-wins").textContent = left.wins;
+        $("sb-my-name").textContent = `${myAvatar} ${left.name}`; $("sb-my-wins").textContent = left.wins;
         $("sb-opp-name").textContent = right.id ? right.name : "Așteptăm..."; $("sb-opp-wins").textContent = right.wins;
         $("my-history-title").textContent = `✿ ${left.name}`;
         $("opp-history-title").textContent = `☆ ${right.id ? right.name : "Coleg"}`;
@@ -1674,8 +2156,9 @@
             const codes = isSpec || gameMode === "local_duo" ? ` (${left.secret || dots} / ${right.secret || dots})` : ` Codul era ${right.secret || dots}`;
             const txt = winner === "draw" ? `Egalitate!${codes}` : (winner === playerId || winner === "p1") ? `Ai câștigat, ${left.name}!${codes}` : winner === left.id ? `${left.name} a câștigat!${codes}` : `${right.name} a câștigat!${codes}`;
             if (winner === "draw" || winner === playerId || gameMode === "local_duo") launchConfetti();
-            ban.innerHTML = `<h3>${esc(txt)}</h3><div class="winner-actions">${isSpec ? "" : `<button id="ban-rematch" class="btn primary">Rundă nouă</button>`}<button id="ban-leave" class="btn secondary">← Înapoi la săli</button></div>`;
-            on("ban-rematch", "click", () => nextRound(true));
+            ban.innerHTML = `<h3>${esc(txt)}</h3><div id="rematch-status-text" class="rematch-status"></div><div class="winner-actions">${isSpec ? "" : `<button id="ban-rematch" class="btn primary">Votează revanșa</button>`}<button id="ban-leave" class="btn secondary">← Înapoi la săli</button></div>`;
+            updateRematchUI();
+            on("ban-rematch", "click", voteRematch);
             on("ban-leave", "click", () => exitToLobby(true));
           }
           return;
@@ -1704,14 +2187,16 @@
       }
 
       on("btn-new-room", "click", startOnline);
-      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderRooms(); });
+      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderRooms(); renderChallenges(); });
       on("btn-vs-bot", "click", () => startOffline("bot"));
       on("btn-local-duo", "click", () => startOffline("local_duo"));
       on("btn-back-lobby", "click", () => exitToLobby(true));
+      on("btn-copy-invite", "click", copyInviteLink);
+      on("btn-game-invite", "click", copyInviteLink);
       on("btn-random", "click", () => secretPin.setVal(randomCode()));
       on("btn-join", "click", confirmSecret);
       on("btn-guess", "click", sendGuess);
-      on("btn-rematch", "click", () => nextRound(true));
+      on("btn-rematch", "click", voteRematch);
       on("btn-leave", "click", () => exitToLobby(true));
       on("btn-toggle-secret", "click", () => { if (myRole !== "spectator") { secretVisible = !secretVisible; $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength); } });
 
@@ -1719,9 +2204,17 @@
       window.addEventListener("pagehide", onUnload);
       window.addEventListener("beforeunload", onUnload);
 
+      renderTopRank();
+      renderChallenges();
+      renderFriends();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const inviteRoomId = urlParams.get("room");
+      const inviteDigits = clampDigits(urlParams.get("digits") || preferredDigits);
+
       const saved = loadSession();
       if (saved) {
-        gameMode = "online"; roomId = saved.roomId; roomLabel = saved.roomLabel || "Sala"; myRole = saved.myRole || "host";
+        gameMode = "online"; roomId = saved.roomId; roomLabel = saved.roomLabel || "Sala"; roomIsPrivate = Boolean(saved.roomIsPrivate); myRole = saved.myRole || "host";
         applyDigits(saved.codeLength || 4); roundNum = saved.roundNum || 1;
         starterId = saved.starterId || ""; currentTurnId = saved.currentTurnId || starterId;
         starterSolved = Boolean(saved.starterSolved); winner = saved.winner || null; draws = saved.draws || 0;
@@ -1737,9 +2230,15 @@
         if (myRole === "spectator") { spectators.set(playerId, { name: getMyName(), ts: Date.now() }); setChatOpen(true); showScreen("game"); renderGame(); }
         else if (saved.screen === "game" && mySlot().secret) { showScreen("game"); renderGame(); }
         else { $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`; $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`; showScreen("setup"); secretPin.focusFirst(); }
+      } else if (inviteRoomId) {
+        resetAll(); gameMode = "online"; myRole = "guest"; roomId = inviteRoomId; roomLabel = `Sala ${inviteRoomId.slice(-4)}`;
+        applyDigits(inviteDigits);
+        slots.guest = { ...makeSlot(getMyName()), id: playerId };
+        $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
+        $("setup-subtitle").textContent = `Intri prin invitație (${codeLength} cifre)`;
+        showScreen("setup"); secretPin.focusFirst();
       } else showScreen("lobby");
 
-      // Connect immediately; the public-IP lookup previously delayed multiplayer startup.
       renderNetworkStatus();
       connectMqtt();
     })();
