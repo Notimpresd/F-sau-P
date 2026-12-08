@@ -321,6 +321,10 @@
     .online-fab:hover, .help-fab:hover, .sound-fab:hover, .rank-fab:hover { transform:scale(1.06); }
 
     .modal-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(59,39,62,.35); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:14px; }
+    .device-lock-backdrop { position:fixed; inset:0; z-index:2000; background:rgba(59,39,62,.62); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .device-lock-card { width:100%; max-width:390px; background:#fff; border:2px solid var(--red-b); border-radius:var(--r); padding:20px 18px; text-align:center; box-shadow:0 24px 50px rgba(59,39,62,.34); animation:popIn .28s var(--spring) both; }
+    .device-lock-card h2 { font-size:1.08rem; font-weight:800; color:var(--red-t); margin-bottom:8px; }
+    .device-lock-card p { font-size:.86rem; font-weight:700; color:var(--muted); margin-bottom:14px; line-height:1.45; }
     .modal-card { width:100%; max-width:430px; max-height:86vh; overflow-y:auto; background:#fff; border:1.5px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 20px 44px rgba(59,39,62,.22); animation:popIn .28s var(--spring) both; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .modal-header h2 { font-size:1.05rem; font-weight:800; color:var(--pink-d); }
@@ -411,6 +415,17 @@
 <body>
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <div id="reaction-stage" class="reaction-stage" aria-hidden="true"></div>
+
+  <div id="device-lock-modal" class="device-lock-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="device-lock-title">
+    <div class="device-lock-card">
+      <h2 id="device-lock-title">🔒 Un singur cont pe device</h2>
+      <p>Acest device are deja o sesiune activă deschisă. Nu sunt permise conturi sau sesiuni multiple de pe același device.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btn-takeover-device" class="btn primary btn-full" type="button">Preia sesiunea pe acest tab</button>
+        <button id="btn-close-lock-tab" class="btn secondary btn-full" type="button">Închide tab-ul secundar</button>
+      </div>
+    </div>
+  </div>
 
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
   <button id="btn-rank-top" class="rank-fab" type="button" title="Clasament global">🏆 <span id="top-rank-pts">0</span></button>
@@ -645,6 +660,88 @@
       const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
+      // Single-account / single-active-session enforcement per device
+      let deviceId = sGet(localStorage, "fsp_dev_id");
+      if (!deviceId || !/^d_[a-z0-9]{6,20}$/i.test(deviceId)) {
+        deviceId = "d_" + Math.random().toString(36).slice(2, 12);
+        sSet(localStorage, "fsp_dev_id", deviceId);
+      }
+      const playerId = deviceId;
+      const tabInstanceId = "tab_" + Math.random().toString(36).slice(2, 12);
+      const DEVICE_LOCK_KEY = `fsp_dev_lock_${deviceId}`;
+      const LOCK_TTL_MS = 4500;
+      let isDeviceLockedOut = false;
+
+      const bcChannel = (() => {
+        try { return new BroadcastChannel(`fsp_single_device_${deviceId}`); }
+        catch { return null; }
+      })();
+
+      function readDeviceLock() {
+        try { return JSON.parse(sGet(localStorage, DEVICE_LOCK_KEY) || "null"); }
+        catch { return null; }
+      }
+
+      function writeDeviceLock() {
+        sSet(localStorage, DEVICE_LOCK_KEY, JSON.stringify({ ownerTab: tabInstanceId, deviceId, ts: Date.now() }));
+      }
+
+      function setLockedState(locked) {
+        isDeviceLockedOut = Boolean(locked);
+        $("device-lock-modal")?.classList.toggle("hidden", !isDeviceLockedOut);
+        if (isDeviceLockedOut) {
+          disconnectMqttForLock();
+        } else {
+          writeDeviceLock();
+          connectMqtt();
+        }
+      }
+
+      function enforceSingleDeviceSession() {
+        const cur = readDeviceLock();
+        const now = Date.now();
+        if (cur && cur.ownerTab && cur.ownerTab !== tabInstanceId && now - Number(cur.ts || 0) < LOCK_TTL_MS) {
+          setLockedState(true);
+          return false;
+        }
+        writeDeviceLock();
+        if (isDeviceLockedOut) setLockedState(false);
+        return true;
+      }
+
+      on("btn-takeover-device", "click", () => {
+        writeDeviceLock();
+        try { bcChannel?.postMessage({ type: "claim_device", ownerTab: tabInstanceId, ts: Date.now() }); } catch {}
+        setLockedState(false);
+      });
+
+      on("btn-close-lock-tab", "click", () => {
+        try { window.close(); } catch {}
+        try { window.location.replace("about:blank"); } catch {}
+      });
+
+      bcChannel?.addEventListener("message", (ev) => {
+        const msg = ev?.data;
+        if (!msg || msg.ownerTab === tabInstanceId) return;
+        if (msg.type === "claim_device") {
+          setLockedState(true);
+        } else if (msg.type === "heartbeat" && !isDeviceLockedOut) {
+          const cur = readDeviceLock();
+          if (cur?.ownerTab === tabInstanceId) setLockedState(true);
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === DEVICE_LOCK_KEY && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed.ownerTab && parsed.ownerTab !== tabInstanceId && Date.now() - Number(parsed.ts || 0) < LOCK_TTL_MS) {
+              setLockedState(true);
+            }
+          } catch {}
+        }
+      });
+
       // Sound effects
       let soundEnabled = sGet(localStorage, "fsp_sound") !== "0";
       let audioContext = null;
@@ -705,22 +802,6 @@
       });
       renderSoundButton();
 
-      let deviceId = sGet(localStorage, "fsp_dev_id") || ("d_" + Math.random().toString(36).slice(2, 10));
-      sSet(localStorage, "fsp_dev_id", deviceId);
-
-      const isRefresh = sGet(sessionStorage, "fsp_tab") === "1";
-      const otherTab = !isRefresh && (Date.now() - Number(sGet(localStorage, "fsp_ping") || 0) < 3500);
-      let playerId = deviceId;
-      if (otherTab) {
-        const sub = sGet(sessionStorage, "fsp_sub") || Math.random().toString(36).slice(2, 6);
-        sSet(sessionStorage, "fsp_sub", sub);
-        playerId = `${deviceId}_${sub}`;
-      } else {
-        sSet(localStorage, "fsp_ping", String(Date.now()));
-        setInterval(() => sSet(localStorage, "fsp_ping", String(Date.now())), 1500);
-      }
-      sSet(sessionStorage, "fsp_tab", "1");
-
       const randomToken = (bytes = 12) => {
         const data = new Uint8Array(bytes);
         try { crypto.getRandomValues(data); }
@@ -738,19 +819,19 @@
         try { return { ...defaultStats(), ...JSON.parse(sGet(localStorage, "fsp_stats_v1") || "{}") }; }
         catch { return defaultStats(); }
       })();
-      const saveStats = () => { sSet(localStorage, "fsp_stats_v1", JSON.stringify(stats)); renderTopRank(); publishRanking(); publishPresence(); };
+      const saveStats = () => { if (isDeviceLockedOut) return; sSet(localStorage, "fsp_stats_v1", JSON.stringify(stats)); renderTopRank(); publishRanking(); publishPresence(); };
 
       let matchHistory = (() => {
         try { return JSON.parse(sGet(localStorage, "fsp_history_v1") || "[]"); }
         catch { return []; }
       })();
-      const saveHistory = () => sSet(localStorage, "fsp_history_v1", JSON.stringify(matchHistory.slice(0, 30)));
+      const saveHistory = () => { if (isDeviceLockedOut) return; sSet(localStorage, "fsp_history_v1", JSON.stringify(matchHistory.slice(0, 30))); };
 
       let friends = (() => {
         try { return JSON.parse(sGet(localStorage, "fsp_friends_v1") || "[]"); }
         catch { return []; }
       })();
-      const saveFriends = () => sSet(localStorage, "fsp_friends_v1", JSON.stringify(friends.slice(0, 50)));
+      const saveFriends = () => { if (isDeviceLockedOut) return; sSet(localStorage, "fsp_friends_v1", JSON.stringify(friends.slice(0, 50))); };
 
       let outgoingFriendReqs = new Set();
       let incomingFriendReqs = [];
@@ -760,7 +841,7 @@
         try { return JSON.parse(sGet(localStorage, "fsp_ach_v1") || "[]"); }
         catch { return []; }
       })();
-      const saveAch = () => sSet(localStorage, "fsp_ach_v1", JSON.stringify(unlockedAch));
+      const saveAch = () => { if (isDeviceLockedOut) return; sSet(localStorage, "fsp_ach_v1", JSON.stringify(unlockedAch)); };
 
       const ACHIEVEMENTS = [
         { id: "first_win", title: "🥇 Prima Victorie", desc: "Câștigă primul tău meci", check: (s) => s.wins >= 1 },
@@ -772,6 +853,7 @@
       ];
 
       function checkAchievements(ctx = {}) {
+        if (isDeviceLockedOut) return;
         let newlyUnlocked = false;
         for (const a of ACHIEVEMENTS) {
           if (!unlockedAch.includes(a.id) && a.check(stats, ctx)) {
@@ -798,8 +880,9 @@
         } catch {}
         return { date: todayKey(), progress: { win_1: 0, guess_6: 0, social_3: 0 }, claimed: [] };
       })();
-      function saveDaily() { sSet(localStorage, "fsp_daily_v1", JSON.stringify(dailyState)); renderChallenges(); }
+      function saveDaily() { if (isDeviceLockedOut) return; sSet(localStorage, "fsp_daily_v1", JSON.stringify(dailyState)); renderChallenges(); }
       function bumpChallenge(id, amt = 1) {
+        if (isDeviceLockedOut) return;
         if (dailyState.date !== todayKey()) {
           dailyState = { date: todayKey(), progress: { win_1: 0, guess_6: 0, social_3: 0 }, claimed: [] };
         }
@@ -836,6 +919,7 @@
       if (nameInput) {
         nameInput.value = playerName;
         nameInput.addEventListener("input", () => {
+          if (isDeviceLockedOut) return;
           playerName = nameInput.value.trim().slice(0, 18);
           sSet(localStorage, "fsp_player_name", playerName);
           renderOnlinePlayers(); renderFriends();
@@ -916,15 +1000,14 @@
       }
 
       function saveSession() {
-        if (otherTab || gameMode !== "online" || !roomId || activeScreen === "lobby") return;
+        if (isDeviceLockedOut || gameMode !== "online" || !roomId || activeScreen === "lobby") return;
         sSet(localStorage, SESS_KEY, JSON.stringify({
           ts: Date.now(), screen: activeScreen, roomId, roomLabel, roomIsPrivate, myRole, codeLength, roundNum,
           starterId, currentTurnId, starterSolved, winner, draws, slots, chatMessages: chatMessages.slice(-35)
         }));
       }
-      const clearSession = () => !otherTab && sDel(localStorage, SESS_KEY);
+      const clearSession = () => sDel(localStorage, SESS_KEY);
       function loadSession() {
-        if (otherTab) return null;
         try {
           const d = JSON.parse(sGet(localStorage, SESS_KEY) || "null");
           if (!d?.roomId || Date.now() - d.ts > 7200000) { clearSession(); return null; }
@@ -951,7 +1034,7 @@
         const active = activeId === h.id ? h : g;
         return active.id ? { id: active.id, name: active.name } : null;
       }
-      const isMyTurn = () => gameMode === "online" && myRole !== "spectator" && !pendingGuessActionId && getTurnInfo()?.id === playerId;
+      const isMyTurn = () => !isDeviceLockedOut && gameMode === "online" && myRole !== "spectator" && !pendingGuessActionId && getTurnInfo()?.id === playerId;
       const hasGuessed = (val) => ((gameMode === "local_duo" && duoTurn === 2) ? slots.guest.guesses : mySlot().guesses).some((x) => x?.guess === val);
 
       function showScreen(name) {
@@ -990,7 +1073,7 @@
       }
 
       function sendFriendRequest(pid, pname, pavatar = "✿") {
-        if (!pid || pid === playerId || pid === "bot" || pid === "local_duo") return;
+        if (isDeviceLockedOut || !pid || pid === playerId || pid === "bot" || pid === "local_duo") return;
         if (friends.some((f) => f.id === pid)) {
           const idx = friends.findIndex((f) => f.id === pid);
           if (idx >= 0) friends.splice(idx, 1);
@@ -1016,7 +1099,7 @@
       }
 
       function sendDirectRoomInvite(targetId, targetName) {
-        if (!targetId || !roomId || gameMode !== "online") return;
+        if (isDeviceLockedOut || !targetId || !roomId || gameMode !== "online") return;
         if (connected && client) {
           client.publish(`${PREFIX}/friend_req/${targetId}`, JSON.stringify({
             type: "room_invite",
@@ -1050,7 +1133,7 @@
         }
 
         if (countEl) countEl.textContent = String(items.length);
-        dock.classList.toggle("hidden", items.length === 0);
+        dock.classList.toggle("hidden", items.length === 0 || isDeviceLockedOut);
         if (!items.length) { list.innerHTML = ""; return; }
 
         list.innerHTML = items.map((it) => {
@@ -1140,6 +1223,7 @@
       }
 
       function handleIncomingFriendSignal(raw) {
+        if (isDeviceLockedOut) return;
         try {
           const data = JSON.parse(raw || "{}");
           if (data.type === "friend_request" && data.fromId && data.fromId !== playerId) {
@@ -1191,7 +1275,7 @@
           box.innerHTML = `<span class="online-empty-text">Trimite o cerere de prietenie unui jucător online.</span>`;
           return;
         }
-        const canInviteNow = gameMode === "online" && Boolean(roomId) && myRole !== "spectator";
+        const canInviteNow = !isDeviceLockedOut && gameMode === "online" && Boolean(roomId) && myRole !== "spectator";
         box.innerHTML = friends.map((f) => {
           const live = onlinePlayers.get(f.id);
           const isOn = Boolean(live);
@@ -1262,7 +1346,7 @@
         const isReq = outgoingFriendReqs.has(targetId);
         const btnCls = isFr ? "added" : isReq ? "pending" : "";
         const btnTxt = isFr ? "✓ Prieten" : isReq ? "⏳ Cerere trimisă" : "+ Add prieten";
-        const canInviteNow = gameMode === "online" && Boolean(roomId) && myRole !== "spectator" && Boolean(live);
+        const canInviteNow = !isDeviceLockedOut && gameMode === "online" && Boolean(roomId) && myRole !== "spectator" && Boolean(live);
 
         $("view-profile-title").textContent = `${avatar} Profil • ${name}`;
         $("view-profile-body").innerHTML = `
@@ -1322,6 +1406,7 @@
         picker.innerHTML = AVATARS.map((av) => `<button type="button" class="avatar-opt${av === myAvatar ? " active" : ""}" data-av="${av}">${av}</button>`).join("");
         picker.querySelectorAll(".avatar-opt").forEach((b) => {
           b.onclick = () => {
+            if (isDeviceLockedOut) return;
             myAvatar = b.dataset.av;
             sSet(localStorage, "fsp_avatar", myAvatar);
             renderTopRank(); publishPresence(); publishRanking(); openProfileModal();
@@ -1359,11 +1444,11 @@
       on("btn-open-profile", "click", openProfileModal);
       on("btn-close-profile", "click", () => $("profile-modal").classList.add("hidden"));
       on("profile-modal", "click", (e) => e.target.id === "profile-modal" && $("profile-modal").classList.add("hidden"));
-      on("btn-clear-history", "click", () => { matchHistory = []; saveHistory(); publishRanking(); openProfileModal(); });
+      on("btn-clear-history", "click", () => { if (isDeviceLockedOut) return; matchHistory = []; saveHistory(); publishRanking(); openProfileModal(); });
 
       // Global Rankings Modal
       function publishRanking() {
-        if (!connected || !client) return;
+        if (isDeviceLockedOut || !connected || !client) return;
         const entry = {
           id: playerId,
           avatar: myAvatar,
@@ -1443,7 +1528,7 @@
         renderTypingIndicator(scope === "room" ? "chat-typing-indicator" : "lobby-typing-indicator", map);
       }
       function broadcastTyping(scope, active) {
-        if (!connected) return;
+        if (isDeviceLockedOut || !connected) return;
         const payload = { active: Boolean(active), name: getMyName() };
         if (scope === "room") {
           if (gameMode === "online" && roomId && subTopic) pubRoom({ type: "typing", ...payload });
@@ -1459,6 +1544,7 @@
         broadcastTyping(scope, false);
       }
       function noteTyping(scope) {
+        if (isDeviceLockedOut) return;
         const input = $(scope === "room" ? "chat-input" : "lobby-chat-input");
         if (!input || !input.value.trim()) { stopTyping(scope); return; }
         const now = Date.now();
@@ -1497,6 +1583,7 @@
       on("lobby-chat-input", "blur", () => stopTyping("lobby"));
       on("lobby-chat-form", "submit", (e) => {
         e.preventDefault();
+        if (isDeviceLockedOut) return;
         stopTyping("lobby");
         const inp = $("lobby-chat-input"), txt = inp.value.trim().slice(0, 140);
         inp.value = "";
@@ -1551,6 +1638,7 @@
       on("chat-input", "blur", () => stopTyping("room"));
       on("chat-form", "submit", (e) => {
         e.preventDefault();
+        if (isDeviceLockedOut) return;
         stopTyping("room");
         const inp = $("chat-input"), txt = inp.value.trim().slice(0, 140);
         inp.value = "";
@@ -1582,6 +1670,7 @@
         b.onclick = (e) => {
           e.stopPropagation();
           $("reaction-picker").classList.add("hidden");
+          if (isDeviceLockedOut) return;
           if (Date.now() - lastReactAt < 350) return;
           lastReactAt = Date.now();
           stats.reactionsSent++; saveStats(); bumpChallenge("social_3", 1); checkAchievements();
@@ -1654,12 +1743,12 @@
           setHint(""); boxes.forEach((b) => b.classList.add("valid-box")); return true;
         }
         const putDigit = (d) => {
-          if (disabled || !boxes[idx]) return;
+          if (disabled || isDeviceLockedOut || !boxes[idx]) return;
           boxes[idx].value = d; boxes[idx].classList.remove("pop"); void boxes[idx].offsetWidth; boxes[idx].classList.add("pop");
           sfx.digit(); validate(false); setSlot(idx < len - 1 ? idx + 1 : len - 1);
         };
         const delDigit = () => {
-          if (disabled || !boxes[idx]) return;
+          if (disabled || isDeviceLockedOut || !boxes[idx]) return;
           if (boxes[idx].value) { boxes[idx].value = ""; sfx.erase(); validate(false); setSlot(idx); }
           else if (idx > 0) { boxes[idx - 1].value = ""; sfx.erase(); validate(false); setSlot(idx - 1); }
         };
@@ -1733,6 +1822,7 @@
       document.querySelectorAll(".digit-choice-btn").forEach((b) => {
         b.classList.toggle("active", +b.dataset.digits === preferredDigits);
         b.onclick = () => {
+          if (isDeviceLockedOut) return;
           preferredDigits = clampDigits(b.dataset.digits);
           sSet(localStorage, "fsp_digits", String(preferredDigits));
           document.querySelectorAll(".digit-choice-btn").forEach((x) => x.classList.toggle("active", +x.dataset.digits === preferredDigits));
@@ -1759,12 +1849,24 @@
       let mqttGeneration = 0, reconnectFailures = 0, lastPresenceAt = 0, lastHostMetaAt = 0;
       const friendReqTopic = `${PREFIX}/friend_req/${playerId}`;
 
+      function disconnectMqttForLock() {
+        ++mqttGeneration;
+        clearInterval(retryTimer);
+        retryTimer = null;
+        connected = false;
+        if (client) {
+          try { client.end(true); } catch {}
+          client = null;
+        }
+        renderNetworkStatus("Blocat (alt tab)");
+      }
+
       function renderNetworkStatus(message = "") {
         const elements = [$("net-pill"), $("game-net-pill")].filter(Boolean);
-        const label = message || (connected ? "● Online" : "Se conectează...");
+        const label = message || (isDeviceLockedOut ? "Blocat (alt tab)" : connected ? "● Online" : "Se conectează...");
         for (const el of elements) {
           el.textContent = label;
-          el.className = `net-pill${connected ? " online" : ""}`;
+          el.className = `net-pill${connected && !isDeviceLockedOut ? " online" : ""}`;
           el.title = label;
           el.setAttribute("aria-label", label);
         }
@@ -1775,6 +1877,7 @@
       const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : gameMode === "local_duo" ? "2 pe un tel" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
 
       function publishPresence(offline = false) {
+        if (isDeviceLockedOut) return;
         const t = `${PREFIX}/presence/${playerId}`;
         if (offline) { onlinePlayers.delete(playerId); connected && client?.publish(t, "", { retain: true, qos: 1 }); return; }
         const info = { id: playerId, deviceId, avatar: myAvatar, name: getMyName(), status: myStatus(), updatedAt: Date.now() };
@@ -1784,18 +1887,18 @@
           client?.publish(t, JSON.stringify(info), { retain: true, qos: 1 });
         }
       }
-      const discover = () => connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 0 });
+      const discover = () => !isDeviceLockedOut && connected && client?.publish(`${PREFIX}/discover`, JSON.stringify({ who: playerId, ts: Date.now() }), { qos: 0 });
       const pubRoom = (p) => {
-        if (!connected || !client || !subTopic || !p) return false;
+        if (isDeviceLockedOut || !connected || !client || !subTopic || !p) return false;
         const payload = JSON.stringify({ ...p, messageId: p.messageId || randomToken(8), senderId: playerId, sentAt: Date.now() });
         if (payload.length > 32000) return false;
         client.publish(subTopic, payload, { qos: FAST_ROOM_TYPES.has(p.type) ? 0 : 1, retain: false });
         return true;
       };
-      const pubLobby = (rid, data) => connected && rid && client?.publish(`${PREFIX}/lobby/${rid}`, data ? JSON.stringify(data) : "", { retain: true, qos: 1 });
+      const pubLobby = (rid, data) => !isDeviceLockedOut && connected && rid && client?.publish(`${PREFIX}/lobby/${rid}`, data ? JSON.stringify(data) : "", { retain: true, qos: 1 });
 
       function pubHostMeta() {
-        if (gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
         const specs = getSpecList();
         lastHostMetaAt = Date.now();
         pubLobby(roomId, {
@@ -1811,7 +1914,7 @@
         const next = `${PREFIX}/room/${rid}`;
         if (client && subTopic && subTopic !== next) client.unsubscribe(subTopic);
         subTopic = next;
-        if (client && connected) client.subscribe(next, { qos: 1 }, () => cb?.());
+        if (client && connected && !isDeviceLockedOut) client.subscribe(next, { qos: 1 }, () => cb?.());
       }
       function unsubRoom() { clearInterval(retryTimer); retryTimer = null; if (client && subTopic) client.unsubscribe(subTopic); subTopic = ""; }
 
@@ -1819,12 +1922,14 @@
         clearInterval(retryTimer);
         let n = 0; fn();
         retryTimer = setInterval(() => {
+          if (isDeviceLockedOut) { clearInterval(retryTimer); retryTimer = null; return; }
           if (++n > max) { clearInterval(retryTimer); retryTimer = null; onFail?.(); return; }
           fn();
         }, ms);
       }
 
       function connectMqtt() {
+        if (isDeviceLockedOut) return;
         if (typeof mqtt === "undefined") { $("net-pill").textContent = "Offline"; return; }
         if (client && !client.disconnected) return;
         const generation = ++mqttGeneration;
@@ -1843,14 +1948,14 @@
         client = currentClient;
 
         currentClient.on("connect", () => {
-          if (generation !== mqttGeneration) return;
+          if (generation !== mqttGeneration || isDeviceLockedOut) return;
           connected = true; reconnectFailures = 0;
           renderNetworkStatus("● Online");
           currentClient.subscribe([
             `${PREFIX}/presence/+`, `${PREFIX}/lobby/+`, `${PREFIX}/rankings/+`, `${PREFIX}/discover`,
             `${PREFIX}/lobby_chat`, `${PREFIX}/lobby_chat_sync`, `${PREFIX}/lobby_typing`, friendReqTopic
           ], { qos: 1 }, (err) => {
-            if (generation !== mqttGeneration || err) return;
+            if (generation !== mqttGeneration || err || isDeviceLockedOut) return;
             publishPresence();
             publishRanking();
             if (subTopic && gameMode === "online" && roomId) {
@@ -1867,7 +1972,7 @@
           });
         });
         currentClient.on("reconnect", () => {
-          if (generation !== mqttGeneration) return;
+          if (generation !== mqttGeneration || isDeviceLockedOut) return;
           reconnectFailures++;
           renderNetworkStatus("Reconectare...");
           if (reconnectFailures >= 5 && BROKERS.length > 1) {
@@ -1890,11 +1995,11 @@
           renderNetworkStatus("Offline");
         });
         currentClient.on("error", () => {
-          if (generation !== mqttGeneration) return;
+          if (generation !== mqttGeneration || isDeviceLockedOut) return;
           if (!connected) renderNetworkStatus("Se reconectează...");
         });
         currentClient.on("message", (topic, buf) => {
-          if (generation !== mqttGeneration) return;
+          if (generation !== mqttGeneration || isDeviceLockedOut) return;
           const raw = buf?.toString?.() || "";
           if (raw.length > 32000) return;
           if (topic === friendReqTopic && raw) {
@@ -1949,9 +2054,15 @@
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && connected) publishPresence();
+        if (document.visibilityState === "visible") {
+          enforceSingleDeviceSession();
+          if (!isDeviceLockedOut && connected) publishPresence();
+        }
       });
       setInterval(() => {
+        if (!enforceSingleDeviceSession()) return;
+        writeDeviceLock();
+        try { bcChannel?.postMessage({ type: "heartbeat", ownerTab: tabInstanceId, ts: Date.now() }); } catch {}
         const now = Date.now();
         if (connected && now - lastPresenceAt >= 5000) publishPresence();
         if (gameMode === "online" && activeScreen !== "lobby") {
@@ -1964,7 +2075,7 @@
         renderOnlinePlayers(); renderFriends();
         if (activeScreen === "lobby") renderRooms();
         else if (activeScreen === "game" && gameMode === "online" && pruneSpecs()) { renderSpecsBar(); if (myRole === "host") pubHostMeta(); }
-      }, 2500);
+      }, 2000);
       setInterval(() => {
         renderTypingIndicator("chat-typing-indicator", roomTyping);
         renderTypingIndicator("lobby-typing-indicator", lobbyTyping);
@@ -2002,7 +2113,7 @@
       function renderOnlinePlayers() {
         const now = Date.now();
         for (const [id, p] of onlinePlayers) if (id !== playerId && now - p.updatedAt > 12000) onlinePlayers.delete(id);
-        if (connected) onlinePlayers.set(playerId, { id: playerId, avatar: myAvatar, name: getMyName(), status: myStatus(), updatedAt: now });
+        if (connected && !isDeviceLockedOut) onlinePlayers.set(playerId, { id: playerId, avatar: myAvatar, name: getMyName(), status: myStatus(), updatedAt: now });
         const list = Array.from(onlinePlayers.values()).sort((a, b) => (a.id === playerId ? -1 : b.id === playerId ? 1 : a.name.localeCompare(b.name, "ro")));
         $("top-online-count").textContent = list.length;
         $("lobby-online-count").textContent = `👥 Jucători online (${list.length})`;
@@ -2038,6 +2149,7 @@
       }
 
       function enterOnlineRoom(r) {
+        if (isDeviceLockedOut) return;
         resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label;
         roomIsPrivate = Boolean(r.isPrivate); roomPassword = r.password || "";
         applyDigits(clampDigits(r.digits || 4));
@@ -2090,7 +2202,7 @@
       }
 
       function recordMatchOutcome(outcome, oppName, movesCount) {
-        if (myRole === "spectator") return;
+        if (isDeviceLockedOut || myRole === "spectator") return;
         stats.games++;
         if (outcome === "win") {
           stats.wins++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
@@ -2120,11 +2232,11 @@
 
       // Room Sync & Messages
       function sendSync(reply = false) {
-        if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
         pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId: computeExpectedTurnId() || currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
       }
       function sendHandShake() {
-        if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
         const type = myRole === "guest" && roundNum === 1 ? "join" : "ready";
         startRetry(() => { if (oppSlot().ready) clearInterval(retryTimer); else pubRoom({ type, round: roundNum, digits: codeLength, name: getMyName(), sec: encodeCode(mySlot().secret) }); }, 850, 24);
       }
@@ -2138,6 +2250,7 @@
       }
 
       function onRoomMsg(m) {
+        if (isDeviceLockedOut) return;
         if (m.type === "guess" && m.messageId) {
           const actionKey = `${m.senderId}:${m.messageId}`;
           if (seenRoomActionIds.has(actionKey)) {
@@ -2336,6 +2449,7 @@
       }
 
       function startOnline() {
+        if (isDeviceLockedOut) return;
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea... mai încearcă o secundă."; return; }
         const priv = Boolean($("private-room-toggle")?.checked);
         const pass = ($("private-room-pass")?.value || "").trim();
@@ -2350,6 +2464,7 @@
       }
 
       function joinAsSpectator(r) {
+        if (isDeviceLockedOut) return;
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea..."; return; }
         resetAll(); gameMode = "online"; myRole = "spectator"; roomId = r.roomId; roomLabel = r.label || "Sala";
         applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || ""; currentTurnId = starterId;
@@ -2361,6 +2476,7 @@
       }
 
       function startOffline(mode) {
+        if (isDeviceLockedOut) return;
         resetAll(); applyDigits(preferredDigits); setChatOpen(false);
         gameMode = mode; myRole = "host"; roomId = mode; roomLabel = mode === "bot" ? "Vs Robot" : "2 Jucători";
         slots.host = { ...makeSlot(getMyName()), id: playerId, ready: true };
@@ -2372,6 +2488,7 @@
       }
 
       function confirmSecret() {
+        if (isDeviceLockedOut) return;
         if (!secretPin.validate(true)) { secretPin.shake(); return; }
         const chosen = secretPin.getVal();
         if (gameMode === "local_duo") {
@@ -2412,7 +2529,7 @@
       }
 
       function voteRematch() {
-        if (myRole === "spectator") return;
+        if (isDeviceLockedOut || myRole === "spectator") return;
         stats.rematches++; saveStats(); checkAchievements();
         if (gameMode !== "online") { nextRound(true); return; }
         rematchVotes.add(playerId);
@@ -2424,7 +2541,7 @@
       }
 
       function sendGuess() {
-        if (myRole === "spectator") return;
+        if (isDeviceLockedOut || myRole === "spectator") return;
         if (pendingGuessActionId) { guessPin.shake("Se trimite mutarea...", true); return; }
         if (gameMode === "online" && (!isMyTurn() || winner)) { guessPin.shake("Nu e rândul tău încă", true); return; }
         if (gameMode === "bot" && (slots.host.guesses.length > slots.guest.guesses.length || winner)) { guessPin.shake("Așteaptă robotul...", true); return; }
@@ -2624,7 +2741,7 @@
       }
 
       on("btn-new-room", "click", startOnline);
-      on("btn-refresh-lobby", "click", () => { publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderBottomInvites(); renderRooms(); renderChallenges(); });
+      on("btn-refresh-lobby", "click", () => { if (isDeviceLockedOut) return; publishPresence(); discover(); renderOnlinePlayers(); renderFriends(); renderBottomInvites(); renderRooms(); renderChallenges(); });
       on("btn-vs-bot", "click", () => startOffline("bot"));
       on("btn-local-duo", "click", () => startOffline("local_duo"));
       on("btn-back-lobby", "click", () => exitToLobby(true));
@@ -2637,7 +2754,11 @@
       on("btn-leave", "click", () => exitToLobby(true));
       on("btn-toggle-secret", "click", () => { if (myRole !== "spectator") { secretVisible = !secretVisible; $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength); } });
 
-      const onUnload = () => { if (!otherTab) sDel(localStorage, "fsp_ping"); saveSession(); publishPresence(true); };
+      const onUnload = () => {
+        const cur = readDeviceLock();
+        if (cur?.ownerTab === tabInstanceId) sDel(localStorage, DEVICE_LOCK_KEY);
+        if (!isDeviceLockedOut) { saveSession(); publishPresence(true); }
+      };
       window.addEventListener("pagehide", onUnload);
       window.addEventListener("beforeunload", onUnload);
 
@@ -2678,7 +2799,9 @@
       } else showScreen("lobby");
 
       renderNetworkStatus();
-      connectMqtt();
+      if (enforceSingleDeviceSession()) {
+        connectMqtt();
+      }
     })();
   </script>
 </body>
