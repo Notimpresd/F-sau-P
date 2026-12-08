@@ -15,7 +15,7 @@
   <style>
     :root {
       --bg-1:#fff5f8; --bg-2:#f8f3ff; --bg-3:#eef7ff; --dot:rgba(230,73,128,.11);
-      --surface:rgba(255,255,255,.92); --surface-solid:#ffffff; --soft:#fdf8fa;
+      --surface:rgba(255,255,255,.94); --surface-solid:#ffffff; --soft:#fdf8fa;
       --border:#f3d2e1; --border-s:#e8adc7; --text:#3b273e; --muted:#7e6482;
       --pink:#f45d92; --pink-d:#d6336c; --pink-s:#ffe6f0;
       --lav:#6f4ef2; --lav-s:#efeaff;
@@ -23,81 +23,83 @@
       --amber:#fef3c7; --amber-t:#b45309; --amber-b:#fcd34d;
       --sky:#e0f2fe; --sky-t:#0369a1; --sky-b:#7dd3fc;
       --red:#ffe4e6; --red-t:#e11d48; --red-b:#fda4af;
-      --r:18px; --spring:cubic-bezier(.34,1.56,.64,1);
-      --shadow:0 10px 28px rgba(59,39,62,.07),0 2px 6px rgba(230,73,128,.08),inset 0 1px 0 rgba(255,255,255,.95);
+      --r:20px; --spring:cubic-bezier(.34,1.56,.64,1);
+      --shadow:0 10px 28px rgba(59,39,62,.06),0 2px 6px rgba(230,73,128,.07),inset 0 1px 0 rgba(255,255,255,.95);
     }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body {
       font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
-      font-weight:700; color:var(--text); min-height:100vh; padding:12px 10px 168px; line-height:1.38; overflow-x:hidden;
+      font-weight:700; color:var(--text); min-height:100vh; padding:16px 12px 172px; line-height:1.45; overflow-x:hidden;
       background:radial-gradient(var(--dot) 1.5px,transparent 1.5px),linear-gradient(155deg,var(--bg-1) 0%,var(--bg-2) 50%,var(--bg-3) 100%);
       background-size:22px 22px,100% 100%;
     }
-    body.spectator-mode, body.chat-typing { padding-bottom:24px; }
+    body.spectator-mode, body.chat-typing { padding-bottom:28px; }
     body.chat-typing .docked-numpad-wrap { display:none !important; }
     .container { max-width:640px; margin:0 auto; }
     .hidden { display:none !important; }
 
     /* Header */
-    .app-header { text-align:center; margin-bottom:10px; padding:0 144px; animation:fadeDown .45s var(--spring) both; }
+    .app-header { text-align:center; margin-bottom:14px; padding:2px 120px; animation:fadeDown .45s var(--spring) both; }
     .app-header h1 {
-      font-size:1.34rem; font-weight:800; letter-spacing:-.02em;
+      font-size:1.38rem; font-weight:800; letter-spacing:-.02em;
       background:linear-gradient(135deg,var(--pink-d),var(--lav)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
       white-space:nowrap;
     }
-    .app-subtitle { font-size:.72rem; font-weight:800; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; margin-top:1px; }
+    .app-subtitle { font-size:.72rem; font-weight:800; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; margin-top:2px; }
 
     /* Cards & Sections */
     .card {
       background:var(--surface); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-      border:1.5px solid var(--border); border-radius:var(--r); padding:12px 14px; margin-bottom:9px; box-shadow:var(--shadow);
+      border:1.5px solid var(--border); border-radius:var(--r); padding:15px 16px; margin-bottom:12px; box-shadow:var(--shadow);
     }
-    .lobby-card { max-width:470px; margin:4px auto 0; padding:14px; animation:popIn .38s var(--spring) both; }
-    .sec-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; font-size:.82rem; font-weight:800; color:var(--text); }
-    .sec-head .sub { font-size:.72rem; font-weight:800; color:var(--muted); }
+    .lobby-card { max-width:490px; margin:6px auto 0; padding:18px 16px; animation:popIn .38s var(--spring) both; }
+    .sec-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-size:.84rem; font-weight:800; color:var(--text); }
+    .sec-head .sub { font-size:.73rem; font-weight:800; color:var(--muted); }
 
     /* Profile & Settings Grid */
-    .profile-grid { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; background:var(--soft); border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
+    .profile-grid { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; background:var(--soft); border:1.5px solid var(--border); border-radius:16px; padding:10px 12px; margin-bottom:14px; }
     .avatar-btn {
-      width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border-s);
+      width:44px; height:44px; border-radius:14px; border:1.5px solid var(--border-s);
       background:#fff; font-size:1.35rem; display:inline-flex; align-items:center; justify-content:center;
       cursor:pointer; box-shadow:0 2px 0 var(--border); transition:transform .15s var(--spring);
     }
     .avatar-btn:hover { transform:scale(1.06); }
-    .avatar-picker { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .avatar-picker { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
     .avatar-opt {
       width:38px; height:38px; border-radius:11px; border:1.5px solid var(--border);
       background:var(--soft); font-size:1.2rem; cursor:pointer; transition:transform .12s var(--spring),border-color .12s;
     }
     .avatar-opt.active { background:var(--pink-s); border-color:var(--pink-d); transform:scale(1.08); }
-    .field-wrap { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .field-wrap { display:flex; flex-direction:column; gap:4px; min-width:0; }
     .field-label { font-size:.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-    .field-wrap input { font-family:inherit; font-weight:800; font-size:.9rem; color:var(--text); background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:5px 10px; outline:none; transition:border-color .15s,box-shadow .15s; width:100%; }
+    .field-wrap input { font-family:inherit; font-weight:800; font-size:.9rem; color:var(--text); background:#fff; border:1.5px solid var(--border); border-radius:11px; padding:6px 10px; outline:none; transition:border-color .15s,box-shadow .15s; width:100%; }
     .field-wrap input:focus { border-color:var(--pink); box-shadow:0 0 0 3px rgba(244,93,146,.14); }
 
-    .seg-control { display:inline-flex; background:#fff; border:1.5px solid var(--border); border-radius:11px; padding:2px; gap:2px; }
-    .digit-choice-btn { font-family:inherit; font-weight:800; font-size:.84rem; min-width:28px; height:28px; border-radius:8px; border:none; background:transparent; color:var(--muted); cursor:pointer; transition:all .15s; touch-action:manipulation; }
+    .seg-control { display:inline-flex; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:2px; gap:2px; }
+    .digit-choice-btn { font-family:inherit; font-weight:800; font-size:.84rem; min-width:28px; height:28px; border-radius:9px; border:none; background:transparent; color:var(--muted); cursor:pointer; transition:all .15s; touch-action:manipulation; }
     .digit-choice-btn.active { background:linear-gradient(135deg,var(--pink),var(--pink-d)); color:#fff; box-shadow:0 2px 6px rgba(214,51,108,.28); }
 
+    .quick-nav-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+
     .room-options-box {
-      display:flex; flex-direction:column; gap:7px; background:var(--soft); border:1.5px solid var(--border);
-      border-radius:13px; padding:8px 10px; margin-bottom:8px; font-size:.8rem;
+      display:flex; flex-direction:column; gap:8px; background:var(--soft); border:1.5px solid var(--border);
+      border-radius:14px; padding:10px 12px; margin-bottom:10px; font-size:.82rem;
     }
     .check-row { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
     .check-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--pink-d); cursor:pointer; }
     .pass-input {
       font-family:inherit; font-weight:800; font-size:.84rem; color:var(--text);
-      background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:5px 9px; outline:none; width:100%;
+      background:#fff; border:1.5px solid var(--border); border-radius:11px; padding:6px 10px; outline:none; width:100%;
     }
     .pass-input:focus { border-color:var(--lav); }
 
     /* Friend & Game Invite Banners */
     .req-banner {
       background:linear-gradient(135deg,#fff0f6,#f3e8ff); border:1.5px solid var(--pink);
-      border-radius:14px; padding:8px 10px; margin-bottom:10px; display:flex; flex-direction:column; gap:6px;
+      border-radius:15px; padding:10px 12px; margin-bottom:14px; display:flex; flex-direction:column; gap:7px;
     }
     .global-invite-banner {
-      position:fixed; top:48px; left:50%; transform:translateX(-50%); z-index:1008;
+      position:fixed; top:50px; left:50%; transform:translateX(-50%); z-index:1008;
       width:min(94vw,430px); background:linear-gradient(135deg,#fff0f6,#f5f0ff);
       border:2px solid var(--pink); border-radius:16px; padding:10px 12px;
       box-shadow:0 14px 32px rgba(59,39,62,.22); display:flex; flex-direction:column; gap:6px;
@@ -105,25 +107,25 @@
     }
     .req-item {
       display:flex; align-items:center; justify-content:space-between; gap:8px;
-      background:#fff; border:1px solid var(--border-s); border-radius:11px; padding:6px 9px; font-size:.8rem;
+      background:#fff; border:1px solid var(--border-s); border-radius:12px; padding:7px 10px; font-size:.8rem;
     }
     .req-btns { display:flex; gap:5px; flex-shrink:0; }
 
     /* Online Players & Friends Strip */
-    .online-box { background:linear-gradient(135deg,#f8fbff,#f5f3ff); border:1.5px solid #d5e6fb; border-radius:14px; padding:8px 10px; margin-bottom:10px; }
-    .friends-box { background:linear-gradient(135deg,#fff9fb,#f9f5ff); border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-bottom:10px; }
-    .online-chips { display:flex; flex-wrap:wrap; gap:5px; max-height:86px; overflow-y:auto; }
-    .player-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#fff; border:1.5px solid #d5e6fb; font-size:.76rem; font-weight:800; max-width:100%; }
+    .online-box { background:linear-gradient(135deg,#f8fbff,#f5f3ff); border:1.5px solid #d5e6fb; border-radius:15px; padding:10px 12px; margin-bottom:14px; }
+    .friends-box { background:linear-gradient(135deg,#fff9fb,#f9f5ff); border:1.5px solid var(--border); border-radius:15px; padding:10px 12px; margin-bottom:14px; }
+    .online-chips { display:flex; flex-wrap:wrap; gap:6px; max-height:90px; overflow-y:auto; }
+    .player-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:#fff; border:1.5px solid #d5e6fb; font-size:.77rem; font-weight:800; max-width:100%; }
     .player-chip.me { background:var(--pink-s); border-color:var(--border-s); color:var(--pink-d); }
     .chip-mini-btn {
-      font-family:inherit; font-weight:800; font-size:.66rem; border:1px solid var(--border-s);
-      background:var(--pink-s); color:var(--pink-d); border-radius:999px; padding:1px 6px; cursor:pointer;
+      font-family:inherit; font-weight:800; font-size:.67rem; border:1px solid var(--border-s);
+      background:var(--pink-s); color:var(--pink-d); border-radius:999px; padding:1px 7px; cursor:pointer;
     }
     .chip-mini-btn.added { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
     .chip-mini-btn.pending { background:var(--amber); color:var(--amber-t); border-color:var(--amber-b); }
     .p-dot { width:7px; height:7px; border-radius:50%; background:#22c55e; flex-shrink:0; box-shadow:0 0 0 2px rgba(34,197,94,.22); }
     .p-dot.off { background:#cbd5e1; box-shadow:none; }
-    .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:105px; font-weight:800; }
+    .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:108px; font-weight:800; }
     .p-tag { font-size:.67rem; font-weight:800; color:var(--muted); background:var(--soft); padding:1px 6px; border-radius:999px; white-space:nowrap; }
     .online-empty-text { font-size:.78rem; font-weight:700; color:var(--muted); }
 
@@ -135,8 +137,8 @@
     button:focus-visible, input:focus-visible { outline:3px solid rgba(111,78,242,.35); outline-offset:2px; }
 
     /* Rooms */
-    .room-list { display:flex; flex-direction:column; gap:7px; margin-bottom:10px; }
-    .room-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 11px; border-radius:14px; background:var(--soft); border:1.5px solid var(--border); transition:transform .15s var(--spring),border-color .15s; }
+    .room-list { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+    .room-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:15px; background:var(--soft); border:1.5px solid var(--border); transition:transform .15s var(--spring),border-color .15s; }
     .room-item.open { background:#fff; border-color:var(--mint-b); }
     .room-item:hover { transform:translateY(-1px); }
     .room-info { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
@@ -149,21 +151,21 @@
     .room-pill.digits { background:var(--pink-s); color:var(--pink-d); border:1px solid var(--border-s); }
     .room-pill.specs { background:var(--sky); color:var(--sky-t); border:1px solid var(--sky-b); }
     .room-pill.priv { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
-    .lobby-empty { text-align:center; padding:12px 8px; color:var(--muted); font-size:.82rem; font-weight:700; border:1.5px dashed var(--border); border-radius:14px; }
+    .lobby-empty { text-align:center; padding:14px 10px; color:var(--muted); font-size:.82rem; font-weight:700; border:1.5px dashed var(--border); border-radius:15px; }
 
-    /* Challenges mini-strip */
-    .challenge-list { display:flex; flex-direction:column; gap:6px; }
+    /* Challenges list in modal */
+    .challenge-list { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
     .challenge-row {
       display:flex; align-items:center; justify-content:space-between; gap:8px;
-      padding:6px 9px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.78rem;
+      padding:7px 10px; border-radius:11px; background:var(--soft); border:1px solid var(--border); font-size:.79rem;
     }
     .challenge-row.done { background:var(--mint); border-color:var(--mint-b); color:var(--mint-t); }
-    .challenge-prog { font-weight:800; font-size:.72rem; white-space:nowrap; }
+    .challenge-prog { font-weight:800; font-size:.73rem; white-space:nowrap; }
 
     /* Lobby Global Chat */
-    .lobby-chat-box { background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:8px 10px; margin-top:10px; }
-    .lobby-chat-msgs { display:flex; flex-direction:column; gap:4px; max-height:110px; overflow-y:auto; margin-bottom:7px; padding-right:2px; }
-    .lc-msg { display:flex; align-items:baseline; gap:5px; padding:4px 8px; border-radius:10px; background:var(--soft); font-size:.8rem; line-height:1.3; word-break:break-word; }
+    .lobby-chat-box { background:#fff; border:1.5px solid var(--border); border-radius:15px; padding:10px 12px; margin-top:14px; }
+    .lobby-chat-msgs { display:flex; flex-direction:column; gap:5px; max-height:116px; overflow-y:auto; margin-bottom:8px; padding-right:2px; }
+    .lc-msg { display:flex; align-items:baseline; gap:6px; padding:5px 9px; border-radius:11px; background:var(--soft); font-size:.8rem; line-height:1.35; word-break:break-word; }
     .lc-msg.me { background:var(--pink-s); }
     .lc-sender { font-weight:800; color:var(--lav); white-space:nowrap; flex-shrink:0; }
     .lc-msg.me .lc-sender { color:var(--pink-d); }
@@ -171,7 +173,7 @@
     .lc-time { font-size:.66rem; font-weight:800; color:var(--muted); flex-shrink:0; }
 
     /* Buttons */
-    .btn { font-family:inherit; font-weight:800; font-size:.9rem; border:none; border-radius:12px; padding:9px 16px; cursor:pointer; white-space:nowrap; touch-action:manipulation; transition:transform .14s var(--spring),opacity .14s,box-shadow .14s; }
+    .btn { font-family:inherit; font-weight:800; font-size:.9rem; border:none; border-radius:13px; padding:10px 16px; cursor:pointer; white-space:nowrap; touch-action:manipulation; transition:transform .14s var(--spring),opacity .14s,box-shadow .14s; }
     .btn:hover:not(:disabled) { transform:translateY(-1px); }
     .btn:active:not(:disabled) { transform:translateY(1px) scale(.98); }
     .btn:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.7); }
@@ -179,9 +181,9 @@
     .btn.primary { background:linear-gradient(135deg,var(--pink),var(--pink-d)); color:#fff; box-shadow:0 3px 0 #b02255,0 5px 12px rgba(214,51,108,.22); }
     .btn.secondary { background:#fff; color:var(--text); border:1.5px solid var(--border); box-shadow:0 2px 0 var(--border); }
     .btn.spectate-btn { background:var(--sky); color:var(--sky-t); border:1.5px solid var(--sky-b); box-shadow:0 2px 0 var(--sky-b); }
-    .btn.small { padding:5px 10px; font-size:.77rem; border-radius:10px; }
+    .btn.small { padding:6px 11px; font-size:.78rem; border-radius:11px; }
     .btn-full { width:100%; }
-    .offline-modes { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:7px; }
+    .offline-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
     .btn-icon { font-family:inherit; background:var(--pink-s); border:1.5px solid var(--border); border-radius:10px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:.85rem; color:var(--pink-d); font-weight:800; flex-shrink:0; touch-action:manipulation; transition:transform .16s var(--spring); }
     .btn-icon:hover { transform:scale(1.07); }
 
@@ -310,14 +312,13 @@
     .pill-f { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
 
     /* Top Corner Pills & Modals */
-    .online-fab, .help-fab, .sound-fab, .music-fab, .rank-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
+    .online-fab, .help-fab, .sound-fab, .rank-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
     .online-fab { left:10px; padding:0 10px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:4px; box-shadow:0 4px 12px rgba(2,132,199,.25); }
     .rank-fab { left:72px; padding:0 9px; border-radius:999px; background:linear-gradient(135deg,#8b5cf6,#6f4ef2); display:inline-flex; align-items:center; gap:3px; box-shadow:0 4px 12px rgba(111,78,242,.25); }
     .help-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--pink-d)); font-size:.98rem; box-shadow:0 4px 12px rgba(214,51,108,.28); }
     .sound-fab { right:46px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
-    .music-fab { right:82px; width:32px; border-radius:50%; background:linear-gradient(135deg,#a855f7,#7e22ce); font-size:.9rem; box-shadow:0 4px 12px rgba(126,34,206,.24); }
-    .sound-fab[aria-pressed="false"], .music-fab[aria-pressed="false"] { background:linear-gradient(135deg,#94a3b8,#64748b); }
-    .online-fab:hover, .help-fab:hover, .sound-fab:hover, .music-fab:hover, .rank-fab:hover { transform:scale(1.06); }
+    .sound-fab[aria-pressed="false"] { background:linear-gradient(135deg,#94a3b8,#64748b); }
+    .online-fab:hover, .help-fab:hover, .sound-fab:hover, .rank-fab:hover { transform:scale(1.06); }
 
     .modal-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(59,39,62,.35); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:14px; }
     .modal-card { width:100%; max-width:430px; max-height:86vh; overflow-y:auto; background:#fff; border:1.5px solid var(--border-s); border-radius:var(--r); padding:16px; box-shadow:0 20px 44px rgba(59,39,62,.22); animation:popIn .28s var(--spring) both; }
@@ -373,11 +374,11 @@
       *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
     }
     @media (max-width:420px) {
-      body { padding:9px 6px 164px; }
-      body.spectator-mode, body.chat-typing { padding-bottom:20px; }
-      .app-header { margin-bottom:7px; padding:0 116px; }
+      body { padding:12px 8px 168px; }
+      body.spectator-mode, body.chat-typing { padding-bottom:24px; }
+      .app-header { margin-bottom:10px; padding:0 96px; }
       .app-header h1 { font-size:1.18rem; }
-      .card { margin-bottom:7px; border-radius:16px; }
+      .card { margin-bottom:10px; border-radius:16px; }
       .profile-grid { grid-template-columns:auto 1fr; }
       .profile-grid .field-wrap:last-child { grid-column:1 / -1; }
       .sb-name { max-width:56px; font-size:.78rem; }
@@ -411,7 +412,6 @@
 
   <button id="btn-online-top" class="online-fab" type="button" title="Vezi jucătorii online">👥 <span id="top-online-count">0</span></button>
   <button id="btn-rank-top" class="rank-fab" type="button" title="Clasament global">🏆 <span id="top-rank-pts">0</span></button>
-  <button id="btn-music" class="music-fab" type="button" title="Melodie de fundal oprită" aria-label="Activează sau oprește melodia de fundal" aria-pressed="false">🎵</button>
   <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
   <button id="btn-help" class="help-fab" type="button" title="Reguli & Notițe">?</button>
 
@@ -431,10 +431,12 @@
 
   <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-header"><h2 id="profile-modal-title">✿ Profil, Statistici &amp; Insigne</h2><button id="btn-close-profile" class="btn-close" type="button">✕</button></div>
-      <div class="field-label" style="margin-bottom:5px;">Alege avatarul</div>
+      <div class="modal-header"><h2 id="profile-modal-title">✿ Profil, Provocări &amp; Insigne</h2><button id="btn-close-profile" class="btn-close" type="button">✕</button></div>
+      <div class="field-label" style="margin-bottom:6px;">Alege avatarul</div>
       <div id="avatar-picker" class="avatar-picker"></div>
       <div id="stats-grid" class="stats-grid"></div>
+      <div class="sec-head"><span>🎯 Provocări zilnice</span><span id="challenges-date" class="sub">Azi</span></div>
+      <div id="challenges-list" class="challenge-list"></div>
       <div class="sec-head"><span>🏅 Realizări &amp; Insigne</span><span id="ach-count-label" class="sub">0/0</span></div>
       <div id="badge-grid" class="badge-grid"></div>
       <div class="sec-head"><span>📜 Istoricul partidelor</span><button id="btn-clear-history" class="btn small secondary" type="button">Șterge</button></div>
@@ -506,9 +508,9 @@
         <div id="friend-requests-list"></div>
       </div>
 
-      <div class="sec-head" style="margin-bottom:8px;">
-        <button id="btn-open-profile" class="btn small secondary" type="button" style="flex:1;">📊 Profil, Istoric &amp; Insigne</button>
-        <button id="btn-open-rankings" class="btn small secondary" type="button" style="flex:1;">🏆 Clasament</button>
+      <div class="quick-nav-row">
+        <button id="btn-open-profile" class="btn small secondary" type="button">📊 Profil, Provocări &amp; Insigne</button>
+        <button id="btn-open-rankings" class="btn small secondary" type="button">🏆 Clasament</button>
       </div>
 
       <div class="online-box">
@@ -519,11 +521,6 @@
       <div class="friends-box">
         <div class="sec-head"><span>🤝 Prieteni (<span id="friends-count">0</span>)</span><span class="sub">Invită rapid</span></div>
         <div id="friends-list" class="online-chips"><span class="online-empty-text">Trimite o cerere de prietenie unui jucător online.</span></div>
-      </div>
-
-      <div class="online-box" style="background:linear-gradient(135deg,#fffdf5,#fff5f9);border-color:var(--border);">
-        <div class="sec-head"><span>🎯 Provocări zilnice</span><span id="challenges-date" class="sub">Azi</span></div>
-        <div id="challenges-list" class="challenge-list"></div>
       </div>
 
       <div class="sec-head"><span>Săli active</span><button id="btn-refresh-lobby" class="btn small secondary" type="button" title="Reîmprospătează">↻</button></div>
@@ -637,12 +634,9 @@
       const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
-      // Sound effects & Background Melody
+      // Sound effects
       let soundEnabled = sGet(localStorage, "fsp_sound") !== "0";
-      let musicEnabled = sGet(localStorage, "fsp_music") === "1";
       let audioContext = null;
-      let musicTimer = null;
-      let musicStep = 0;
 
       function ensureAudioContext() {
         try {
@@ -670,68 +664,6 @@
         } catch {}
       }
 
-      const MELODY_NOTES = [
-        261.63, 329.63, 392.00, 493.88,
-        220.00, 261.63, 329.63, 392.00,
-        174.61, 220.00, 261.63, 349.23,
-        196.00, 246.94, 293.66, 392.00
-      ];
-
-      function playMelodyNote() {
-        if (!musicEnabled) return;
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-        try {
-          const freq = MELODY_NOTES[musicStep % MELODY_NOTES.length];
-          musicStep++;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
-
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(920, now);
-
-          gain.gain.setValueAtTime(.0001, now);
-          gain.gain.exponentialRampToValueAtTime(.014, now + .06);
-          gain.gain.exponentialRampToValueAtTime(.0001, now + .62);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now);
-          osc.stop(now + .65);
-        } catch {}
-      }
-
-      function startMusicLoop() {
-        clearInterval(musicTimer);
-        musicTimer = null;
-        if (!musicEnabled) return;
-        playMelodyNote();
-        musicTimer = setInterval(playMelodyNote, 560);
-      }
-
-      function renderMusicButton() {
-        const b = $("btn-music");
-        if (!b) return;
-        b.title = musicEnabled ? "Melodie de fundal pornită" : "Melodie de fundal oprită";
-        b.setAttribute("aria-pressed", String(musicEnabled));
-        b.style.opacity = musicEnabled ? "1" : ".72";
-      }
-
-      on("btn-music", "click", () => {
-        musicEnabled = !musicEnabled;
-        sSet(localStorage, "fsp_music", musicEnabled ? "1" : "0");
-        renderMusicButton();
-        if (musicEnabled) startMusicLoop();
-        else { clearInterval(musicTimer); musicTimer = null; }
-      });
-
       const sfx = {
         tap: () => tone(520, .035, "sine", .018),
         digit: () => tone(660, .045, "triangle", .025),
@@ -745,8 +677,7 @@
         ready: () => { tone(587, .08, "sine", .03); tone(784, .11, "sine", .03, .09); }
       };
       document.addEventListener("pointerdown", () => {
-        if (soundEnabled || musicEnabled) ensureAudioContext();
-        if (musicEnabled && !musicTimer) startMusicLoop();
+        if (soundEnabled) ensureAudioContext();
       }, { passive: true });
       function renderSoundButton() {
         const b = $("btn-sound");
@@ -762,7 +693,6 @@
         if (soundEnabled) sfx.ready();
       });
       renderSoundButton();
-      renderMusicButton();
 
       let deviceId = sGet(localStorage, "fsp_dev_id") || ("d_" + Math.random().toString(36).slice(2, 10));
       sSet(localStorage, "fsp_dev_id", deviceId);
@@ -1264,7 +1194,7 @@
       on("btn-close-invite-friends", "click", () => $("invite-friends-modal").classList.add("hidden"));
       on("invite-friends-modal", "click", (e) => e.target.id === "invite-friends-modal" && $("invite-friends-modal").classList.add("hidden"));
 
-      // Profile, Achievements & Match History Modal
+      // Profile, Challenges, Achievements & Match History Modal
       function openProfileModal() {
         const picker = $("avatar-picker");
         picker.innerHTML = AVATARS.map((av) => `<button type="button" class="avatar-opt${av === myAvatar ? " active" : ""}" data-av="${av}">${av}</button>`).join("");
@@ -1285,6 +1215,8 @@
           <div class="stat-box"><div class="stat-val">${stats.draws}</div><div class="stat-lbl">Egalități</div></div>
           <div class="stat-box"><div class="stat-val">${stats.points}</div><div class="stat-lbl">Puncte rank</div></div>
         `;
+
+        renderChallenges();
 
         $("ach-count-label").textContent = `${unlockedAch.length}/${ACHIEVEMENTS.length}`;
         $("badge-grid").innerHTML = ACHIEVEMENTS.map((a) => {
@@ -2531,7 +2463,6 @@
       renderFriends();
       renderFriendRequests();
       renderRoomInvitesBanner();
-      if (musicEnabled) startMusicLoop();
 
       const urlParams = new URLSearchParams(window.location.search);
       const inviteRoomId = urlParams.get("room");
