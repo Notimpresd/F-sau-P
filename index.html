@@ -261,12 +261,11 @@
     .pill-f { background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); }
 
     /* Top Corner Pills & Side Widget */
-    .online-fab, .help-fab, .sound-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
+    .online-fab, .sound-fab { position:fixed; top:10px; z-index:40; height:32px; border:1.5px solid #fff; color:#fff; font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; touch-action:manipulation; transition:transform .2s var(--spring),filter .2s; }
     .online-fab { left:10px; padding:0 10px; border-radius:999px; background:linear-gradient(135deg,#38bdf8,#0284c7); display:inline-flex; align-items:center; gap:4px; box-shadow:0 4px 12px rgba(2,132,199,.25); }
-    .help-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--pink-d)); font-size:.98rem; box-shadow:0 4px 12px rgba(214,51,108,.28); }
-    .sound-fab { right:46px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
+    .sound-fab { right:10px; width:32px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#0284c7); font-size:.92rem; box-shadow:0 4px 12px rgba(2,132,199,.24); }
     .sound-fab[aria-pressed="false"] { background:linear-gradient(135deg,#94a3b8,#64748b); }
-    .online-fab:hover, .help-fab:hover, .sound-fab:hover { transform:scale(1.06); }
+    .online-fab:hover, .sound-fab:hover { transform:scale(1.06); }
 
     .side-widget-backdrop { position:fixed; inset:0; z-index:1010; background:rgba(59,39,62,.28); backdrop-filter:blur(3px); }
     .side-widget-panel {
@@ -295,17 +294,6 @@
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .modal-header h2 { font-size:1.05rem; font-weight:800; color:var(--pink-d); }
     .btn-close { font-family:inherit; background:var(--pink-s); border:none; color:var(--pink-d); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; }
-    .rules-list { list-style:none; display:flex; flex-direction:column; gap:7px; font-size:.86rem; font-weight:700; }
-    .rules-list li { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    .modal-divider { border-top:1.5px dashed var(--border); margin:10px 0; }
-    .notepad-header { display:flex; justify-content:space-between; align-items:center; font-size:.85rem; font-weight:800; margin-bottom:8px; }
-    .digit-pad { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
-    .digit-btn { font-family:inherit; font-weight:800; font-size:.95rem; height:34px; border-radius:10px; border:1.5px solid var(--border); background:var(--soft); color:var(--text); cursor:pointer; box-shadow:0 2px 0 var(--border); }
-    .digit-btn.state-1 { background:var(--red); border-color:var(--red-b); color:var(--red-t); text-decoration:line-through; opacity:.78; }
-    .digit-btn.state-2 { background:var(--amber); border-color:var(--amber-b); color:var(--amber-t); }
-    .digit-btn.state-3 { background:var(--mint); border-color:var(--mint-b); color:var(--mint-t); }
-    .pos-slots { display:flex; justify-content:center; gap:7px; }
-    .pos-box { font-family:inherit; font-weight:800; font-size:1rem; width:38px; height:36px; text-align:center; border-radius:10px; border:1.5px solid var(--border-s); background:var(--pink-s); color:var(--pink-d); outline:none; }
 
     .winner-banner { background:linear-gradient(135deg,#fff0f6,#f3e8ff); border:2px solid var(--pink); border-radius:var(--r); padding:12px; text-align:center; margin-bottom:8px; box-shadow:var(--shadow); animation:popIn .35s var(--spring) both; }
     .winner-banner h3 { font-size:.96rem; font-weight:800; color:var(--pink-d); margin-bottom:6px; }
@@ -366,7 +354,6 @@
 
   <button id="btn-online-top" class="online-fab" type="button" title="Jucători online">👥 <span id="top-online-count">0</span></button>
   <button id="btn-sound" class="sound-fab" type="button" title="Sunet pornit" aria-label="Activează sau dezactivează sunetele" aria-pressed="true">🔊</button>
-  <button id="btn-help" class="help-fab" type="button" title="Reguli & Notițe">?</button>
 
   <div id="online-side-widget" class="side-widget-backdrop hidden" aria-hidden="true">
     <aside class="side-widget-panel" role="complementary" aria-label="Jucători online">
@@ -385,24 +372,6 @@
       <input id="password-join-input" class="pass-input" type="password" maxlength="20" placeholder="Introdu parola camerei..." style="margin-bottom:10px;" />
       <p id="password-join-hint" class="live-hint" style="margin-bottom:8px;"></p>
       <button id="btn-confirm-password" class="btn primary btn-full" type="button">Intră în cameră</button>
-    </div>
-  </div>
-
-  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header"><h2>Cum se joacă</h2><button id="btn-close-help" class="btn-close" type="button">✕</button></div>
-      <ul class="rules-list">
-        <li>Alegi un cod din <strong id="rules-digits-text">4 cifre diferite</strong>, fără <strong>0</strong> la început.</li>
-        <li><span class="pill-p">P</span> Cifră corectă, exact pe poziția ei.</li>
-        <li><span class="pill-f">F</span> Cifră prezentă în cod, dar pe altă poziție.</li>
-        <li><strong>Ține apăsat</strong> pe o cifră de pe tastatură ca să o tai.</li>
-      </ul>
-      <div class="modal-divider"></div>
-      <div class="notepad">
-        <div class="notepad-header"><span>✎ Blocnotes cifre</span><button id="btn-clear-notes" class="btn small secondary" type="button">Curăță</button></div>
-        <div id="digit-pad" class="digit-pad"></div>
-        <div id="pos-slots" class="pos-slots"></div>
-      </div>
     </div>
   </div>
 
@@ -763,6 +732,24 @@
       const TYPING_IDLE_MS = 1700, TYPING_REFRESH_MS = 850, TYPING_TTL_MS = 4300;
       const SESS_KEY = "fsp_sess_v6";
 
+      const getCrossStorageKey = () => {
+        const key = roomId || gameMode || "default";
+        return `fsp_crossed_${playerId}_${key}`;
+      };
+      function saveCrossedDigits(digitsArr) {
+        if (isDeviceLockedOut) return;
+        sSet(localStorage, getCrossStorageKey(), JSON.stringify(digitsArr));
+      }
+      function loadCrossedDigits() {
+        try {
+          const parsed = JSON.parse(sGet(localStorage, getCrossStorageKey()) || "[]");
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch { return []; }
+      }
+      function clearSavedCrossedDigits() {
+        sDel(localStorage, getCrossStorageKey());
+      }
+
       const mySlot = () => (myRole === "guest" ? slots.guest : slots.host);
       const oppSlot = () => (myRole === "guest" ? slots.host : slots.guest);
       const cloneSlot = (s) => ({
@@ -841,6 +828,7 @@
         renderOnlinePlayers();
         renderNetworkStatus();
         if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); }
+        else if (name === "game" && !isSpec) { guessPin.restoreCrossed(); }
       }
 
       // Live typing indicators
@@ -1039,11 +1027,6 @@
         if (e.target.id === "online-side-widget") closeSideOnlineWidget();
       });
 
-      // Modals & Notepad
-      on("btn-help", "click", () => $("help-modal").classList.remove("hidden"));
-      on("btn-close-help", "click", () => $("help-modal").classList.add("hidden"));
-      on("help-modal", "click", (e) => e.target.id === "help-modal" && $("help-modal").classList.add("hidden"));
-
       on("private-room-toggle", "change", () => {
         $("private-room-pass").classList.toggle("hidden", !$("private-room-toggle").checked);
       });
@@ -1063,17 +1046,6 @@
         enterOnlineRoom(r);
       });
 
-      for (let d = 0; d <= 9; d++) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "digit-btn"; b.textContent = d; b.dataset.s = "0";
-        b.onclick = () => { const n = (+b.dataset.s + 1) % 4; b.dataset.s = n; b.className = "digit-btn" + (n ? ` state-${n}` : ""); };
-        $("digit-pad").appendChild(b);
-      }
-      const clearNotes = () => {
-        document.querySelectorAll(".digit-btn").forEach((b) => { b.dataset.s = "0"; b.className = "digit-btn"; });
-        document.querySelectorAll(".pos-box").forEach((i) => i.value = "");
-      };
-      on("btn-clear-notes", "click", clearNotes);
-
       // PIN Controller + Numpad
       function createPin(boxId, padId, hintId, ph, onEnter, opts = {}) {
         const group = $(boxId), pad = $(padId), hint = $(hintId);
@@ -1082,6 +1054,22 @@
         const setHint = (t, soft = false) => { hint.textContent = t; hint.classList.toggle("soft", soft); };
         const setSlot = (i) => { idx = Math.max(0, Math.min(len - 1, i)); boxes.forEach((b, k) => b.classList.toggle("active-slot", !disabled && k === idx)); };
         const getVal = () => boxes.map((b) => b.value).join("");
+
+        function syncCrossedVisuals() {
+          dBtns.forEach((b, digit) => {
+            b.classList.toggle("crossed", crossed.has(digit));
+          });
+        }
+        function restoreCrossed() {
+          if (!opts.cross) return;
+          crossed.clear();
+          for (const d of loadCrossedDigits()) crossed.add(d);
+          syncCrossedVisuals();
+        }
+        function persistCrossed() {
+          if (!opts.cross) return;
+          saveCrossedDigits([...crossed]);
+        }
 
         function validate(msg = false) {
           const val = getVal();
@@ -1110,7 +1098,11 @@
         const shake = (m, soft = false) => { if (m) setHint(m, soft); group.classList.remove("shake"); void group.offsetWidth; group.classList.add("shake"); };
         const setDisabled = (d) => { disabled = d; boxes.forEach((b) => b.disabled = d); pad.querySelectorAll("button").forEach((b) => b.disabled = d); setSlot(idx); };
         const focusFirst = () => { const t = boxes.findIndex((b) => !b.value); setSlot(t === -1 ? 0 : t); if (nativeKb) boxes[idx]?.focus(); };
-        const clearCrossed = () => { crossed.clear(); dBtns.forEach((b) => b.classList.remove("crossed", "holding")); };
+        const clearCrossed = (wipeSaved = true) => {
+          crossed.clear();
+          dBtns.forEach((b) => b.classList.remove("crossed", "holding"));
+          if (wipeSaved && opts.cross) clearSavedCrossedDigits();
+        };
 
         function setLength(n) {
           len = clampDigits(n); group.classList.toggle("many", len >= 5); group.innerHTML = ""; boxes = [];
@@ -1149,7 +1141,12 @@
               b.onpointerdown = (e) => {
                 if (disabled || e.button > 0) return;
                 held = false; b.classList.add("holding");
-                pt = setTimeout(() => { held = true; b.classList.remove("holding"); crossed.has(k) ? (crossed.delete(k), b.classList.remove("crossed")) : (crossed.add(k), b.classList.add("crossed")); try { navigator.vibrate?.(25); } catch {} }, 380);
+                pt = setTimeout(() => {
+                  held = true; b.classList.remove("holding");
+                  crossed.has(k) ? (crossed.delete(k), b.classList.remove("crossed")) : (crossed.add(k), b.classList.add("crossed"));
+                  persistCrossed();
+                  try { navigator.vibrate?.(25); } catch {}
+                }, 380);
               };
               const stop = () => { clearTimeout(pt); b.classList.remove("holding"); };
               b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
@@ -1159,7 +1156,7 @@
           pad.appendChild(b);
         });
         setLength(4);
-        return { getVal, setVal, setLength, clear, clearCrossed, validate, shake, setDisabled, focusFirst };
+        return { getVal, setVal, setLength, clear, clearCrossed, restoreCrossed, validate, shake, setDisabled, focusFirst };
       }
 
       const secretPin = createPin("secret-boxes", "secret-numpad", "secret-hint", "•", () => confirmSecret());
@@ -1168,9 +1165,10 @@
       function applyDigits(len) {
         codeLength = clampDigits(len);
         secretPin.setLength(codeLength); guessPin.setLength(codeLength);
-        $("pos-slots").innerHTML = Array.from({ length: codeLength }, () => `<input class="pos-box" maxlength="1" inputmode="numeric" placeholder="•" />`).join("");
-        $("rules-digits-text").textContent = `${codeLength} cifre diferite`;
-        if (myRole !== "spectator") $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength);
+        if (myRole !== "spectator") {
+          $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength);
+          guessPin.restoreCrossed();
+        }
       }
       document.querySelectorAll(".digit-choice-btn").forEach((b) => {
         b.classList.toggle("active", +b.dataset.digits === preferredDigits);
@@ -1398,6 +1396,7 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           enforceSingleDeviceSession();
+          if (!isDeviceLockedOut && activeScreen === "game" && myRole !== "spectator") guessPin.restoreCrossed();
           if (!isDeviceLockedOut && connected) publishPresence();
         }
       });
@@ -1731,7 +1730,7 @@
         starterSolved = false; winner = null; winnerShown = false; secretVisible = false; rematchVotes.clear();
         pendingGuessActionId = "";
         $("winner-banner").classList.add("hidden"); $("winner-banner").innerHTML = "";
-        guessPin.clear(); guessPin.clearCrossed(); guessPin.setDisabled(false); clearNotes();
+        guessPin.clear(); guessPin.clearCrossed(true); guessPin.setDisabled(false);
       }
       function resetAll() {
         resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); seenRoomActionIds.clear(); pendingGuessActionId = ""; unreadChat = 0;
@@ -1791,7 +1790,7 @@
           botPool = [];
           const gen = (cur, mask) => { if (cur.length === codeLength) { botPool.push(cur); return; } for (let d = cur ? 0 : 1; d <= 9; d++) if (!(mask & (1 << d))) gen(cur + d, mask | (1 << d)); };
           gen("", 0);
-          showScreen("game"); sfx.ready(); renderGame(); return;
+          showScreen("game"); guessPin.restoreCrossed(); sfx.ready(); renderGame(); return;
         }
         Object.assign(oppSlot(), keepOpp);
         oppSlot().ready = isValidCode(oppSlot().secret, codeLength);
@@ -1808,7 +1807,7 @@
           if (!oppSlot().ready) sendHandShake();
           else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
         });
-        showScreen("game"); saveSession(); sfx.ready(); renderGame();
+        showScreen("game"); guessPin.restoreCrossed(); sfx.ready(); renderGame();
       }
 
       function voteRematch() {
@@ -1877,7 +1876,6 @@
         else if (p === codeLength) { winner = playerId; me.wins++; }
         currentTurnId = winner ? "" : opp.id;
         if (myRole === "host") pubHostMeta();
-        saveSession();
         const actionId = randomToken(10);
         pendingGuessActionId = actionId;
         $("guess-hint").textContent = "Se trimite mutarea...";
@@ -1904,7 +1902,7 @@
         if (myRole === "spectator") {
           slots.host.ready = false; slots.guest.ready = false;
           starterId = roundNum % 2 === 1 ? slots.host.id : slots.guest.id; currentTurnId = starterId;
-          saveSession(); renderGame(); return;
+          renderGame(); return;
         }
         oppSlot().ready = false;
         if (gameMode === "online") {
@@ -1919,6 +1917,7 @@
 
       function exitToLobby(notify = true) {
         clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = ""; clearSession();
+        clearSavedCrossedDigits();
         const old = roomId;
         if (gameMode === "online") {
           if (notify) pubRoom({ type: myRole === "spectator" ? "spec_leave" : "leave" });
