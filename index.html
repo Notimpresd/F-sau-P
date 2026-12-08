@@ -916,18 +916,26 @@
         } catch { clearSession(); return null; }
       }
 
+      function computeExpectedTurnId() {
+        const h = slots.host, g = slots.guest;
+        if (!h.id || !g.id || !h.ready || !g.ready || winner) return "";
+        const hStart = starterId === h.id ? true : starterId === g.id ? false : (roundNum % 2 === 1);
+        const sMoves = hStart ? h.guesses.length : g.guesses.length;
+        const oMoves = hStart ? g.guesses.length : h.guesses.length;
+        if (sMoves === oMoves) return hStart ? h.id : g.id;
+        if (sMoves > oMoves) return hStart ? g.id : h.id;
+        return hStart ? h.id : g.id;
+      }
+
       function getTurnInfo() {
         const h = slots.host, g = slots.guest;
         if (!h.id || !g.id || !h.ready || !g.ready || winner) return null;
-        if (currentTurnId === h.id) return { id: h.id, name: h.name };
-        if (currentTurnId === g.id) return { id: g.id, name: g.name };
-        const hStart = starterId === h.id;
-        const sMoves = hStart ? h.guesses.length : g.guesses.length;
-        const oMoves = hStart ? g.guesses.length : h.guesses.length;
-        const active = sMoves === oMoves ? (hStart ? h : g) : (sMoves > oMoves ? (hStart ? g : h) : (hStart ? h : g));
-        return { id: active.id, name: active.name };
+        const expectedId = computeExpectedTurnId();
+        const activeId = (currentTurnId === h.id || currentTurnId === g.id) ? currentTurnId : expectedId;
+        const active = activeId === h.id ? h : g;
+        return active.id ? { id: active.id, name: active.name } : null;
       }
-      const isMyTurn = () => gameMode === "online" && myRole !== "spectator" && getTurnInfo()?.id === playerId;
+      const isMyTurn = () => gameMode === "online" && myRole !== "spectator" && !pendingGuessActionId && getTurnInfo()?.id === playerId;
       const hasGuessed = (val) => ((gameMode === "local_duo" && duoTurn === 2) ? slots.guest.guesses : mySlot().guesses).some((x) => x?.guess === val);
 
       function showScreen(name) {
@@ -1953,7 +1961,7 @@
       // Room Sync & Messages
       function sendSync(reply = false) {
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
-        pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
+        pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId: computeExpectedTurnId() || currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
       }
       function sendHandShake() {
         if (gameMode !== "online" || myRole === "spectator" || !mySlot().secret) return;
@@ -2007,7 +2015,7 @@
 
         if (m.type === "state_sync") {
           if (m.round && m.round < roundNum) return;
-          if (m.round && m.round > roundNum) { roundNum = m.round; rematchVotes.clear(); slots.host.guesses = []; slots.guest.guesses = []; starterSolved = false; winner = null; winnerShown = false; }
+          if (m.round && m.round > roundNum) { roundNum = m.round; rematchVotes.clear(); slots.host.guesses = []; slots.guest.guesses = []; starterSolved = false; winner = null; winnerShown = false; pendingGuessActionId = ""; }
           if (m.digits) applyDigits(m.digits);
           if (m.starterId) starterId = m.starterId;
           starterSolved = Boolean(m.starterSolved) || starterSolved;
@@ -2020,11 +2028,18 @@
             cur.secret = keepSec;
             cur.wins = Math.max(cur.wins, inc.wins || 0);
             cur.ready = cur.ready || Boolean(inc.ready) || Boolean(keepSec);
-            if (Array.isArray(inc.guesses) && inc.guesses.length >= cur.guesses.length) cur.guesses = inc.guesses;
+            if (Array.isArray(inc.guesses) && inc.guesses.length > cur.guesses.length) cur.guesses = inc.guesses.slice();
           });
-          if (m.winner && !winner) { winner = m.winner; currentTurnId = ""; }
-          else if (!winner && m.currentTurnId && m.currentTurnId !== playerId && mySlot().guesses.length > oppSlot().guesses.length) currentTurnId = oppSlot().id;
-          else if (!winner && m.currentTurnId === playerId && oppSlot().guesses.length >= mySlot().guesses.length) currentTurnId = playerId;
+          if (m.winner && !winner) { winner = m.winner; currentTurnId = ""; pendingGuessActionId = ""; clearInterval(retryTimer); retryTimer = null; }
+          else if (!winner) {
+            currentTurnId = computeExpectedTurnId() || m.currentTurnId || "";
+            if (pendingGuessActionId && currentTurnId === playerId) {
+              pendingGuessActionId = "";
+              clearInterval(retryTimer);
+              retryTimer = null;
+              $("guess-hint").textContent = "";
+            }
+          }
           if (Array.isArray(m.chatHistory)) { m.chatHistory.forEach((x) => addChatMsg(x, false)); chatMessages.sort((a, b) => a.ts - b.ts); renderChat(); }
           if (myRole === "spectator") { specSynced = true; if (m.currentTurnId) currentTurnId = m.currentTurnId; }
           else if (m.reply) sendSync(false);
@@ -2046,7 +2061,7 @@
           if (m.digits) applyDigits(m.digits);
           slots.host = { ...slots.host, id: m.senderId, name: m.host?.name || "Gazdă", secret: decodeCode(m.host?.sec), wins: m.host?.wins || 0, ready: Boolean(m.host?.ready) };
           slots.guest.id = playerId; slots.guest.wins = m.guest?.wins || 0; draws = m.draws || 0; roundNum = m.round || 1;
-          starterId = m.starterId || m.senderId; currentTurnId = m.currentTurnId || starterId;
+          starterId = m.starterId || m.senderId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId;
           saveSession(); if (activeScreen === "game") renderGame(); return;
         }
 
@@ -2056,8 +2071,8 @@
           if (myRole !== "spectator" && (activeScreen === "setup" || !mySlot().secret)) { pendingReady = { round: roundNum, id: m.senderId, name: m.name, sec }; return; }
           const k = m.senderId === slots.host.id ? "host" : "guest";
           slots[k] = { ...slots[k], id: m.senderId, name: String(m.name || slots[k].name).slice(0, 18), secret: sec || slots[k].secret, ready: true };
-          if (myRole === "host") { starterId = roundNum % 2 === 1 ? playerId : slots.guest.id; currentTurnId = starterId; }
-          else if (m.starterId) { starterId = m.starterId; currentTurnId = m.currentTurnId || starterId; }
+          if (myRole === "host") { starterId = roundNum % 2 === 1 ? playerId : slots.guest.id; currentTurnId = computeExpectedTurnId() || starterId; }
+          else if (m.starterId) { starterId = m.starterId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId; }
           if (m.type === "ready" && myRole !== "spectator") pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(mySlot().secret) });
           else clearInterval(retryTimer);
           saveSession(); if (activeScreen === "game") renderGame(); return;
@@ -2069,8 +2084,9 @@
           const guess = String(m.guess || "");
           const validGuess = guess.length === codeLength && /^[1-9]\d*$/.test(guess) && new Set(guess).size === codeLength;
           if (!k || (m.role && m.role !== k) || !validGuess || !Number.isInteger(m.index)) return;
+
           if (myRole !== "spectator") {
-            if (k === myRole || !mySlot().secret) return;
+            if (k === myRole) return;
             if (m.index < slots[k].guesses.length) {
               if (m.messageId) {
                 seenRoomActionIds.add(`${m.senderId}:${m.messageId}`);
@@ -2079,9 +2095,19 @@
               pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId || "" });
               return;
             }
-            if (m.index !== slots[k].guesses.length || (currentTurnId && currentTurnId !== m.senderId)) return;
+            if (m.index !== slots[k].guesses.length) {
+              sendSync(false);
+              return;
+            }
+            if (!mySlot().secret) {
+              sendSync(false);
+              return;
+            }
             const verified = calcPF(mySlot().secret, guess);
-            if (verified.p !== Number(m.p) || verified.f !== Number(m.f)) return;
+            if (verified.p !== Number(m.p) || verified.f !== Number(m.f)) {
+              sendSync(false);
+              return;
+            }
           } else if (m.index < slots[k].guesses.length) return;
 
           if (m.messageId) {
@@ -2090,14 +2116,14 @@
           }
           slots[k].ready = true;
           if (myRole !== "spectator") pubRoom({ type: "guess_ack", round: m.round, index: m.index, actionId: m.messageId || "" });
-          if (Array.isArray(m.guesses) && m.guesses.length >= slots[k].guesses.length) slots[k].guesses = m.guesses;
+          if (Array.isArray(m.guesses) && m.guesses.length > slots[k].guesses.length) slots[k].guesses = m.guesses.slice();
           else if (m.index === slots[k].guesses.length) {
             slots[k].guesses.push({ guess, p: Math.max(0, Number(m.p) || 0), f: Math.max(0, Number(m.f) || 0) });
           }
-          starterSolved = Boolean(m.starterSolved);
+          starterSolved = Boolean(m.starterSolved) || starterSolved;
           sfx.reaction();
           if (m.winner && !winner) {
-            winner = m.winner; currentTurnId = "";
+            winner = m.winner; currentTurnId = ""; pendingGuessActionId = ""; clearInterval(retryTimer); retryTimer = null;
             slots.host.wins = Math.max(slots.host.wins, m.hostWins || 0);
             slots.guest.wins = Math.max(slots.guest.wins, m.guestWins || 0);
             draws = Math.max(draws, m.draws || 0);
@@ -2107,7 +2133,7 @@
               sendSync(false);
             } else { specSynced = false; pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }); }
           } else if (!winner) {
-            currentTurnId = myRole === "spectator" ? (m.nextTurnId || "") : playerId;
+            currentTurnId = myRole === "spectator" ? (m.nextTurnId || computeExpectedTurnId() || "") : playerId;
             if (myRole !== "spectator" && currentTurnId === playerId) sfx.turn();
           }
           if (myRole === "host") pubHostMeta();
@@ -2115,9 +2141,10 @@
         }
 
         if (m.type === "guess_ack") {
-          if (pendingGuessActionId && m.actionId === pendingGuessActionId && m.senderId === oppSlot().id) {
+          if (pendingGuessActionId && m.actionId === pendingGuessActionId) {
             clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = "";
             $("guess-hint").textContent = "";
+            renderGame();
           }
           return;
         }
@@ -2137,6 +2164,7 @@
       function resetRoundData() {
         slots.host.secret = ""; slots.guest.secret = ""; slots.host.guesses = []; slots.guest.guesses = [];
         starterSolved = false; winner = null; winnerShown = false; secretVisible = false; rematchVotes.clear();
+        pendingGuessActionId = "";
         $("winner-banner").classList.add("hidden"); $("winner-banner").innerHTML = "";
         guessPin.clear(); guessPin.clearCrossed(); guessPin.setDisabled(false); clearNotes();
       }
@@ -2211,8 +2239,8 @@
         }
         if (myRole === "host") {
           starterId = roundNum % 2 === 1 ? playerId : (slots.guest.id || playerId);
-          currentTurnId = starterId;
-        } else if (!currentTurnId) currentTurnId = starterId || slots.host.id;
+          currentTurnId = computeExpectedTurnId() || starterId;
+        } else if (!currentTurnId) currentTurnId = computeExpectedTurnId() || starterId || slots.host.id;
         subRoom(roomId, () => {
           if (myRole === "host") pubHostMeta();
           if (myRole === "guest" || roundNum > 1) {
@@ -2237,6 +2265,7 @@
 
       function sendGuess() {
         if (myRole === "spectator") return;
+        if (pendingGuessActionId) { guessPin.shake("Se trimite mutarea...", true); return; }
         if (gameMode === "online" && (!isMyTurn() || winner)) { guessPin.shake("Nu e rândul tău încă", true); return; }
         if (gameMode === "bot" && (slots.host.guesses.length > slots.guest.guesses.length || winner)) { guessPin.shake("Așteaptă robotul...", true); return; }
         if (!guessPin.validate(true)) { guessPin.shake(); return; }
@@ -2294,8 +2323,14 @@
         $("guess-hint").textContent = "Se trimite mutarea...";
         startRetry(
           () => pubRoom({ type: "guess", messageId: actionId, role: myRole, round: roundNum, index: idx, guess, p, f, nextTurnId: currentTurnId, starterId, starterSolved, winner, draws, hostWins: slots.host.wins, guestWins: slots.guest.wins }),
-          650, 10,
-          () => { if (pendingGuessActionId === actionId) { pendingGuessActionId = ""; $("guess-hint").textContent = "Mutarea nu a fost confirmată. Verifică conexiunea."; } }
+          800, 18,
+          () => {
+            if (pendingGuessActionId === actionId) {
+              pendingGuessActionId = "";
+              $("guess-hint").textContent = "";
+              renderGame();
+            }
+          }
         );
         renderGame();
       }
