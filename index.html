@@ -95,6 +95,7 @@
     .room-item:hover { transform:translateY(-1px); }
     .room-info { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
     .room-name { font-weight:800; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .room-owner-sub { font-size:.74rem; font-weight:800; color:var(--lav); }
     .room-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:.74rem; font-weight:800; }
     .room-actions { display:flex; align-items:center; gap:5px; flex-shrink:0; }
     .room-pill { padding:1px 8px; border-radius:999px; font-size:.71rem; font-weight:800; }
@@ -110,6 +111,7 @@
     .lobby-chat-msgs { display:flex; flex-direction:column; gap:5px; max-height:116px; overflow-y:auto; margin-bottom:8px; padding-right:2px; }
     .lc-msg { display:flex; align-items:baseline; gap:6px; padding:5px 9px; border-radius:11px; background:var(--soft); font-size:.8rem; line-height:1.35; word-break:break-word; }
     .lc-msg.me { background:var(--pink-s); }
+    .lc-msg.system-closed { background:var(--red); color:var(--red-t); border:1px solid var(--red-b); font-weight:800; }
     .lc-sender { font-weight:800; color:var(--lav); white-space:nowrap; flex-shrink:0; }
     .lc-msg.me .lc-sender { color:var(--pink-d); }
     .lc-text { font-weight:700; flex:1; min-width:0; }
@@ -132,6 +134,7 @@
     /* Setup & PIN Boxes */
     .setup-card { max-width:400px; margin:14px auto 0; padding:16px 12px 14px; text-align:center; animation:popIn .35s var(--spring) both; }
     .setup-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:6px; flex-wrap:wrap; }
+    .setup-owner { font-size:.76rem; font-weight:800; color:var(--lav); margin-bottom:6px; }
     .setup-subtitle { font-size:.9rem; font-weight:800; color:var(--pink-d); margin-bottom:14px; }
     .room-tag { font-size:.74rem; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 9px; border-radius:999px; white-space:nowrap; }
 
@@ -214,6 +217,7 @@
     .chat-msg.guest { background:var(--lav-s); border-color:#d5c8fb; }
     .chat-msg.spectator { background:#f0f9ff; border-color:var(--sky-b); }
     .chat-msg.system { justify-content:center; background:transparent; border:none; color:var(--muted); font-size:.73rem; font-weight:800; padding:2px 0; }
+    .chat-msg.system-closed { justify-content:center; background:var(--red); border:1px solid var(--red-b); color:var(--red-t); font-size:.78rem; font-weight:800; padding:5px 8px; }
     .chat-sender { font-weight:800; white-space:nowrap; flex-shrink:0; }
     .chat-msg.host .chat-sender { color:var(--pink-d); }
     .chat-msg.guest .chat-sender { color:var(--lav); }
@@ -441,6 +445,7 @@
           <span id="setup-room-tag" class="room-tag">Sală nouă • 4 cifre</span>
           <button id="btn-copy-invite" class="btn small secondary hidden" type="button" title="Copiază linkul de invitație">🔗 Invită</button>
         </div>
+        <div id="setup-owner-label" class="setup-owner">👑 Owner: —</div>
         <p id="setup-subtitle" class="setup-subtitle">Alege numărul tău secret (4 cifre)</p>
         <div id="secret-boxes" class="pin-group"></div>
         <p id="secret-hint" class="live-hint"></p>
@@ -451,7 +456,7 @@
       <div id="winner-banner" class="winner-banner hidden"></div>
       <div class="card top-hud stagger-1">
         <div class="hud-row">
-          <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
+          <span id="game-room-label" class="room-tag">Sala • 4c • R1 • 👑 —</span>
           <div class="hud-actions">
             <button id="btn-game-invite" class="btn-icon hidden" type="button" title="Copiază link de invitație">🔗</button>
             <button id="btn-rematch" class="btn-icon" type="button" title="Votează revanșa">↻</button>
@@ -518,7 +523,7 @@
       const sSet = (s, k, v) => { try { s.setItem(k, v); } catch { mem[k] = v; } };
       const sDel = (s, k) => { try { s.removeItem(k); } catch { delete mem[k]; } };
       const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
+      const safeRole = (r) => ["host", "guest", "spectator", "system", "system-closed"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
       // Single account / single active session per device
@@ -713,7 +718,7 @@
       };
 
       const makeSlot = (name = "Coleg") => ({ id: "", name, secret: "", wins: 0, guesses: [], ready: false });
-      let activeScreen = "lobby", gameMode = "online", roomId = "", roomLabel = "", myRole = "host";
+      let activeScreen = "lobby", gameMode = "online", roomId = "", roomLabel = "", roomOwnerName = "", myRole = "host";
       let roomIsPrivate = false, roomPassword = "", pendingPrivateRoom = null;
       let roundNum = 1, starterId = "", currentTurnId = "", starterSolved = false, winner = null, draws = 0;
       let secretVisible = false, winnerShown = false, pendingReady = null, specSynced = false;
@@ -722,7 +727,7 @@
       let botPool = [];
 
       let chatMessages = [], lobbyChatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
-      const seenChat = new Set(), seenLobbyChat = new Set(), seenRoomActionIds = new Set();
+      const seenChat = new Set(), seenLobbyChat = new Set(), seenRoomActionIds = new Set(), announcedClosedRooms = new Set();
       let pendingGuessActionId = "";
       const spectators = new Map(), onlinePlayers = new Map(), lobbyRooms = new Map();
       const roomTyping = new Map(), lobbyTyping = new Map();
@@ -735,6 +740,41 @@
       const ROOM_STALE_MS = 45000;
       const PRESENCE_STALE_MS = 20000;
       let rejoinApplied = false;
+
+      function getRoomOwnerDisplay() {
+        if (gameMode === "bot") return "Robot 🤖";
+        if (roomOwnerName) return roomOwnerName;
+        if (slots.host?.name) return slots.host.name;
+        const lr = roomId ? lobbyRooms.get(roomId) : null;
+        return lr?.hostName || "Owner";
+      }
+
+      function syncOwnerLabels() {
+        const owner = getRoomOwnerDisplay();
+        if ($("setup-owner-label")) $("setup-owner-label").textContent = `👑 Owner: ${owner}`;
+      }
+
+      function announceRoomClosed(rid, label, owner) {
+        const cleanLabel = String(label || rid || "Sala").slice(0, 40);
+        const cleanOwner = String(owner || "Owner").slice(0, 24);
+        const text = `🔒 Sala „${cleanLabel}” (Owner: ${cleanOwner}) a fost închisă.`;
+        const dedupKey = `${rid}:${cleanOwner}`;
+        if (announcedClosedRooms.has(dedupKey)) return;
+        announcedClosedRooms.add(dedupKey);
+        setTimeout(() => announcedClosedRooms.delete(dedupKey), 15000);
+
+        addLobbyChatMsg({
+          id: `closed_${rid}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          senderId: "system",
+          name: "Sistem",
+          text,
+          ts: Date.now(),
+          isClosedNotice: true
+        });
+        if (activeScreen === "lobby") {
+          showBubble("🔒 Sală închisă", `${cleanLabel} • Owner: ${cleanOwner}`, "opp", true);
+        }
+      }
 
       const getCrossStorageKey = () => {
         const key = roomId || gameMode || "default";
@@ -795,6 +835,7 @@
             myRole,
             roomId,
             roomLabel,
+            roomOwnerName: getRoomOwnerDisplay(),
             roomIsPrivate,
             roomPassword,
             codeLength,
@@ -839,6 +880,7 @@
         myRole = safeRole(s.myRole);
         roomId = String(s.roomId);
         roomLabel = String(s.roomLabel || "Sala");
+        roomOwnerName = String(s.roomOwnerName || s.host?.name || "Owner");
         roomIsPrivate = Boolean(s.roomIsPrivate);
         roomPassword = String(s.roomPassword || "");
         applyDigits(clampDigits(s.codeLength || 4));
@@ -874,6 +916,7 @@
         if (myRole !== "spectator") {
           mySlot().id = playerId;
           mySlot().name = getMyName();
+          if (myRole === "host") roomOwnerName = getMyName();
           if (isValidCode(s.mySecret, codeLength)) {
             mySlot().secret = s.mySecret;
             mySlot().ready = true;
@@ -881,6 +924,7 @@
         }
 
         if (gameMode === "bot") {
+          roomOwnerName = "Robot 🤖";
           if (!slots.guest.secret) slots.guest.secret = randomCode(codeLength);
           slots.guest.ready = true;
           botPool = [];
@@ -888,6 +932,7 @@
           gen("", 0);
         }
 
+        syncOwnerLabels();
         const targetScreen = s.activeScreen === "setup" ? "setup" : "game";
         if (targetScreen === "setup") {
           $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""} • ${codeLength} cifre`;
@@ -958,6 +1003,7 @@
         $("guess-numpad-wrap").classList.toggle("hidden", name !== "game" || isSpec);
         $("reaction-picker").classList.add("hidden");
         updateInviteButtons();
+        syncOwnerLabels();
         if (name !== "lobby") saveSession();
         publishPresence();
         if (gameMode === "online" && myRole === "host" && roomId) pubHostMeta();
@@ -1032,7 +1078,7 @@
         seenLobbyChat.add(m.id);
         lobbyChatMessages.push({
           id: String(m.id).slice(0, 160), senderId: String(m.senderId || "").slice(0, 96), name: String(m.name || "Jucător").slice(0, 18),
-          text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now()
+          text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now(), isClosedNotice: Boolean(m.isClosedNotice)
         });
         lobbyChatMessages.sort((a, b) => a.ts - b.ts);
         if (lobbyChatMessages.length > 40) lobbyChatMessages = lobbyChatMessages.slice(-40);
@@ -1043,6 +1089,9 @@
         if (!box) return;
         if (!lobbyChatMessages.length) { box.innerHTML = `<div class="chat-empty">Niciun mesaj în lobby. Salută jucătorii!</div>`; return; }
         box.innerHTML = lobbyChatMessages.map((m) => {
+          if (m.isClosedNotice) {
+            return `<div class="lc-msg system-closed"><span class="lc-text">${esc(m.text)}</span><span class="lc-time">${fmtTime(m.ts)}</span></div>`;
+          }
           const isMe = m.senderId === playerId;
           return `<div class="lc-msg${isMe ? " me" : ""}"><span class="lc-sender">${esc(isMe ? `${m.name} (tu)` : m.name)}:</span><span class="lc-text">${esc(m.text)}</span><span class="lc-time">${fmtTime(m.ts)}</span></div>`;
         }).join("");
@@ -1083,8 +1132,8 @@
         seenChat.add(m.id);
         chatMessages.push({ id: String(m.id).slice(0, 160), senderId: String(m.senderId || "").slice(0, 96), name: String(m.name || "Jucător").slice(0, 18), role: safeRole(m.role), text: String(m.text).slice(0, 140), ts: Number(m.ts) || Date.now() });
         if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
-        if (notify && m.senderId !== playerId && m.role !== "system") sfx.message();
-        if (notify && !chatOpen && m.senderId !== playerId && m.role !== "system") {
+        if (notify && m.senderId !== playerId && m.role !== "system" && m.role !== "system-closed") sfx.message();
+        if (notify && !chatOpen && m.senderId !== playerId && m.role !== "system" && m.role !== "system-closed") {
           unreadChat++;
           const st = m.role === "spectator" ? "spec" : m.role === "guest" ? "opp" : "self";
           showBubble(`${m.role === "spectator" ? "👁️ " : ""}${m.name}`, m.text, st, true);
@@ -1095,8 +1144,8 @@
       function renderChat() {
         const box = $("chat-messages");
         if (!chatMessages.length) { box.innerHTML = `<div class="chat-empty">Niciun mesaj încă. Salută sala!</div>`; return; }
-        box.innerHTML = chatMessages.map((m) => m.role === "system"
-          ? `<div class="chat-msg system">${esc(m.text)}</div>`
+        box.innerHTML = chatMessages.map((m) => (m.role === "system" || m.role === "system-closed")
+          ? `<div class="chat-msg ${m.role}">${esc(m.text)}</div>`
           : `<div class="chat-msg ${m.role}"><span class="chat-sender">${m.role === "spectator" ? "👁️ " : m.role === "guest" ? "☆ " : "✿ "}${esc(m.name)}:</span><span class="chat-text">${esc(m.text)}</span></div>`
         ).join("");
         box.scrollTop = box.scrollHeight;
@@ -1390,10 +1439,11 @@
       function pubHostMeta() {
         if (isDeviceLockedOut || gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
         const specs = getSpecNames();
+        roomOwnerName = getMyName();
         lastHostMetaAt = Date.now();
         pubLobby(roomId, {
           roomId, label: roomLabel, digits: codeLength, isPrivate: roomIsPrivate, password: roomIsPrivate ? roomPassword : "",
-          hostId: playerId, hostDeviceId: deviceId, hostName: getMyName(),
+          hostId: playerId, hostDeviceId: deviceId, hostName: roomOwnerName,
           guestId: slots.guest.id || null, guestName: slots.guest.id ? slots.guest.name : null,
           spectatorCount: specs.length, spectatorNames: specs,
           status: winner ? "finished" : slots.guest.id ? "playing" : "waiting", updatedAt: lastHostMetaAt
@@ -1517,7 +1567,9 @@
               onlinePlayers.delete(pid);
               for (const [rid, r] of lobbyRooms) {
                 if (r.hostId === pid) {
+                  const closedRoom = lobbyRooms.get(rid);
                   lobbyRooms.delete(rid);
+                  if (closedRoom && closedRoom.hostId !== playerId) announceRoomClosed(rid, closedRoom.label, closedRoom.hostName);
                   if (activeScreen === "lobby") pubLobby(rid, null);
                 } else if (r.guestId === pid) {
                   r.guestId = null;
@@ -1541,8 +1593,11 @@
           }
           if (topic.startsWith(`${PREFIX}/lobby/`)) {
             const rid = topic.slice(`${PREFIX}/lobby/`.length);
-            if (!raw) lobbyRooms.delete(rid);
-            else try {
+            if (!raw) {
+              const prevRoom = lobbyRooms.get(rid);
+              lobbyRooms.delete(rid);
+              if (prevRoom && prevRoom.hostId !== playerId) announceRoomClosed(rid, prevRoom.label, prevRoom.hostName);
+            } else try {
               const inf = JSON.parse(raw);
               if (inf.hostId === playerId && activeScreen === "lobby") { pubLobby(rid, null); lobbyRooms.delete(rid); }
               else lobbyRooms.set(rid, inf);
@@ -1617,11 +1672,13 @@
       function enterOnlineRoom(r) {
         if (isDeviceLockedOut) return;
         resetAll(); gameMode = "online"; myRole = "guest"; roomId = r.roomId; roomLabel = r.label;
+        roomOwnerName = String(r.hostName || "Owner");
         roomIsPrivate = Boolean(r.isPrivate); roomPassword = r.password || "";
         applyDigits(clampDigits(r.digits || 4));
-        slots.host = { ...makeSlot(r.hostName), id: r.hostId, secret: "", ready: false };
+        slots.host = { ...makeSlot(roomOwnerName), id: r.hostId, secret: "", ready: false };
         slots.guest = { ...makeSlot(getMyName()), id: playerId, secret: "", ready: false };
         starterId = r.hostId; currentTurnId = r.hostId;
+        syncOwnerLabels();
         subRoom(roomId, () => pubRoom({ type: "sync_request" }));
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
@@ -1631,7 +1688,7 @@
       function requestJoinRoom(r) {
         if (r.isPrivate && r.password) {
           pendingPrivateRoom = r;
-          $("password-room-desc").textContent = `Sala ${r.label} (${r.hostName}) este protejată cu parolă.`;
+          $("password-room-desc").textContent = `Sala ${r.label} (Owner: ${r.hostName}) este protejată cu parolă.`;
           $("password-join-input").value = "";
           $("password-join-hint").textContent = "";
           $("password-modal").classList.remove("hidden");
@@ -1644,7 +1701,11 @@
       function renderRooms() {
         const now = Date.now(), active = [];
         for (const [rid, r] of lobbyRooms) {
-          if (!r?.updatedAt || now - r.updatedAt > ROOM_STALE_MS) { lobbyRooms.delete(rid); continue; }
+          if (!r?.updatedAt || now - r.updatedAt > ROOM_STALE_MS) {
+            if (r && r.hostId !== playerId) announceRoomClosed(rid, r.label, r.hostName);
+            lobbyRooms.delete(rid);
+            continue;
+          }
           if (r.hostId !== playerId) active.push(r);
         }
         const el = $("room-list");
@@ -1658,8 +1719,9 @@
           const open = !effectiveGuestName && (r.status === "waiting" || !r.guestId || !guestOnline);
           const pCount = (hostOnline ? 1 : 0) + (effectiveGuestName ? 1 : 0);
           const dig = clampDigits(r.digits || 4);
+          const ownerDisp = String(r.hostName || "Owner");
           const row = document.createElement("div"); row.className = "room-item" + (open ? " open" : "");
-          row.innerHTML = `<div class="room-info"><div class="room-name">${r.isPrivate ? "🔒 " : ""}${esc(r.label)} • ${esc(effectiveGuestName ? `${r.hostName} vs ${effectiveGuestName}` : r.hostName)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? `${Math.max(1, pCount)}/2 • Loc liber` : "2/2 • În joc"}</span>${r.isPrivate ? `<span class="room-pill priv">🔒 Privată</span>` : ""}<span class="room-pill digits">${dig} cifre</span>${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
+          row.innerHTML = `<div class="room-info"><div class="room-name">${r.isPrivate ? "🔒 " : ""}${esc(r.label)} • ${esc(effectiveGuestName ? `${ownerDisp} vs ${effectiveGuestName}` : ownerDisp)}</div><div class="room-owner-sub">👑 Owner: ${esc(ownerDisp)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? `${Math.max(1, pCount)}/2 • Loc liber` : "2/2 • În joc"}</span>${r.isPrivate ? `<span class="room-pill priv">🔒 Privată</span>` : ""}<span class="room-pill digits">${dig} cifre</span>${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
           const act = row.querySelector(".room-actions");
           const wBtn = document.createElement("button"); wBtn.type = "button"; wBtn.className = "btn small spectate-btn"; wBtn.textContent = open ? "👁️" : "👁️ Urmărește";
           wBtn.onclick = () => joinAsSpectator(r);
@@ -1757,6 +1819,8 @@
             cur.ready = isValidCode(keepSec, codeLength);
             if (Array.isArray(inc.guesses) && inc.guesses.length > cur.guesses.length) cur.guesses = inc.guesses.slice();
           });
+          if (slots.host?.name) roomOwnerName = slots.host.name;
+          syncOwnerLabels();
           if (m.winner && !winner) { winner = m.winner; currentTurnId = ""; pendingGuessActionId = ""; clearInterval(retryTimer); retryTimer = null; }
           else if (!winner) {
             currentTurnId = computeExpectedTurnId() || m.currentTurnId || "";
@@ -1790,16 +1854,19 @@
           clearInterval(retryTimer); retryTimer = null;
           if (m.digits) applyDigits(m.digits);
           const hostSec = decodeCode(m.host?.sec);
+          const hName = m.host?.name || roomOwnerName || "Gazdă";
+          roomOwnerName = hName;
           slots.host = {
             ...slots.host,
             id: m.senderId,
-            name: m.host?.name || "Gazdă",
+            name: hName,
             secret: isValidCode(hostSec, codeLength) ? hostSec : slots.host.secret,
             wins: m.host?.wins || 0,
             ready: isValidCode(hostSec, codeLength)
           };
           slots.guest.id = playerId; slots.guest.wins = m.guest?.wins || 0; draws = m.draws || 0; roundNum = m.round || 1;
           starterId = m.starterId || m.senderId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId;
+          syncOwnerLabels();
           saveSession();
           if (activeScreen === "game") renderGame(); return;
         }
@@ -1814,6 +1881,7 @@
           const k = m.senderId === slots.host.id ? "host" : "guest";
           const finalSec = isValidCode(sec, codeLength) ? sec : slots[k].secret;
           slots[k] = { ...slots[k], id: m.senderId, name: String(m.name || slots[k].name).slice(0, 18), secret: finalSec, ready: isValidCode(finalSec, codeLength) };
+          if (k === "host" && slots.host.name) { roomOwnerName = slots.host.name; syncOwnerLabels(); }
           if (myRole === "host") { starterId = roundNum % 2 === 1 ? playerId : slots.guest.id; currentTurnId = computeExpectedTurnId() || starterId; }
           else if (m.starterId) { starterId = m.starterId; currentTurnId = computeExpectedTurnId() || m.currentTurnId || starterId; }
           if (m.type === "ready" && myRole !== "spectator") pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(mySlot().secret) });
@@ -1889,8 +1957,15 @@
         if (m.type === "rematch" && (m.round || roundNum + 1) > roundNum) { nextRound(false, m.round || roundNum + 1); return; }
         if (m.type === "leave") {
           clearInterval(retryTimer);
-          if (m.senderId === slots.host.id && myRole !== "host") { alert("Gazda a închis sala."); exitToLobby(false); }
-          else {
+          const ownerDisp = getRoomOwnerDisplay();
+          if (m.senderId === slots.host.id && myRole !== "host") {
+            const closeMsg = `🔒 Sala „${roomLabel || "Sala"}” a fost închisă de owner (${ownerDisp}).`;
+            addChatMsg({ id: `closed_room_${Date.now()}`, role: "system-closed", text: closeMsg, ts: Date.now() }, false);
+            showBubble("🔒 Sală închisă", `Owner: ${ownerDisp}`, "opp", true);
+            announcedClosedRooms.add(`${roomId}:${ownerDisp}`);
+            alert(closeMsg);
+            exitToLobby(false);
+          } else {
             slots.guest = makeSlot("Coleg"); slots.host.guesses = []; winner = null; winnerShown = false; starterSolved = false; rematchVotes.clear();
             if (myRole === "host") { starterId = playerId; currentTurnId = playerId; pubHostMeta(); }
             saveSession();
@@ -1910,7 +1985,7 @@
       }
       function resetAll() {
         resetRoundData(); spectators.clear(); chatMessages = []; seenChat.clear(); seenRoomActionIds.clear(); pendingGuessActionId = ""; unreadChat = 0;
-        roomIsPrivate = false; roomPassword = "";
+        roomIsPrivate = false; roomPassword = ""; roomOwnerName = "";
         slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") }; pendingReady = null; draws = 0; roundNum = 1;
         starterId = ""; currentTurnId = "";
       }
@@ -1923,8 +1998,10 @@
         if (priv && !pass) { $("lobby-hint").textContent = "Introdu o parolă pentru camera privată."; return; }
         $("lobby-hint").textContent = ""; resetAll(); applyDigits(preferredDigits); setChatOpen(false);
         gameMode = "online"; myRole = "host"; roomId = `room_${randomToken(12)}`; roomLabel = `Sala #${Math.floor(100 + Math.random() * 900)}`;
+        roomOwnerName = getMyName();
         roomIsPrivate = priv; roomPassword = priv ? pass : "";
-        slots.host = { ...makeSlot(getMyName()), id: playerId }; starterId = playerId; currentTurnId = playerId;
+        slots.host = { ...makeSlot(roomOwnerName), id: playerId }; starterId = playerId; currentTurnId = playerId;
+        syncOwnerLabels();
         subRoom(roomId, () => pubHostMeta());
         $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
@@ -1935,9 +2012,11 @@
         if (isDeviceLockedOut) return;
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea..."; return; }
         resetAll(); gameMode = "online"; myRole = "spectator"; roomId = r.roomId; roomLabel = r.label || "Sala";
+        roomOwnerName = String(r.hostName || "Owner");
         applyDigits(r.digits || 4); specSynced = false; starterId = r.hostId || ""; currentTurnId = starterId;
-        slots.host = { ...makeSlot(r.hostName || "Gazdă"), id: r.hostId || "", ready: false };
+        slots.host = { ...makeSlot(roomOwnerName), id: r.hostId || "", ready: false };
         slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: false };
+        syncOwnerLabels();
         spectators.set(playerId, { name: getMyName(), ts: Date.now() });
         subRoom(roomId, () => pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }));
         setChatOpen(true); showScreen("game"); renderGame();
@@ -1946,9 +2025,10 @@
       function startBotGame() {
         if (isDeviceLockedOut) return;
         resetAll(); applyDigits(preferredDigits); setChatOpen(false);
-        gameMode = "bot"; myRole = "host"; roomId = "bot"; roomLabel = "Vs Robot";
+        gameMode = "bot"; myRole = "host"; roomId = "bot"; roomLabel = "Vs Robot"; roomOwnerName = "Robot 🤖";
         slots.host = { ...makeSlot(getMyName()), id: playerId, ready: true };
         slots.guest = { ...makeSlot("Robot 🤖"), id: "bot", ready: true };
+        syncOwnerLabels();
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
@@ -1961,6 +2041,8 @@
         const keepOpp = { ...oppSlot() };
         resetRoundData();
         mySlot().id = playerId; mySlot().name = getMyName(); mySlot().secret = chosen; mySlot().ready = true;
+        if (myRole === "host") roomOwnerName = mySlot().name;
+        syncOwnerLabels();
         if (gameMode === "bot") {
           slots.guest.secret = randomCode(codeLength); slots.guest.ready = true;
           botPool = [];
@@ -2099,9 +2181,14 @@
         clearInterval(retryTimer); retryTimer = null; pendingGuessActionId = ""; clearSession();
         clearSavedCrossedDigits();
         const old = roomId;
+        const oldLabel = roomLabel || "Sala";
+        const oldOwner = getRoomOwnerDisplay();
         if (gameMode === "online") {
           if (notify) pubRoom({ type: myRole === "spectator" ? "spec_leave" : "leave" });
-          if (myRole === "host") pubLobby(old, null);
+          if (myRole === "host") {
+            pubLobby(old, null);
+            announceRoomClosed(old, oldLabel, oldOwner);
+          }
           unsubRoom();
         }
         resetAll(); gameMode = "online"; myRole = "host"; roomId = ""; setChatOpen(false); applyDigits(preferredDigits); showScreen("lobby");
@@ -2116,12 +2203,13 @@
       function renderGame() {
         renderNetworkStatus();
         updateInviteButtons();
+        syncOwnerLabels();
         const isSpec = myRole === "spectator", dots = "•".repeat(codeLength);
         const left = myRole === "guest" ? slots.guest : slots.host;
         const right = myRole === "guest" ? slots.host : slots.guest;
         if (myRole !== "spectator") left.name = getMyName();
 
-        $("game-room-label").textContent = `${roomLabel} • ${codeLength}c • R${roundNum}`;
+        $("game-room-label").textContent = `${roomLabel} • ${codeLength}c • R${roundNum} • 👑 ${getRoomOwnerDisplay()}`;
         renderSpecsBar();
         $("sb-draws").classList.toggle("hidden", draws <= 0);
         $("sb-draws").textContent = `=${draws}`;
