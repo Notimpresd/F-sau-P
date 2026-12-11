@@ -108,10 +108,21 @@
 
     /* Lobby Global Chat */
     .lobby-chat-box { background:#fff; border:1.5px solid var(--border); border-radius:15px; padding:10px 12px; margin-top:14px; }
-    .lobby-chat-msgs { display:flex; flex-direction:column; gap:5px; max-height:116px; overflow-y:auto; margin-bottom:8px; padding-right:2px; }
-    .lc-msg { display:flex; align-items:baseline; gap:6px; padding:5px 9px; border-radius:11px; background:var(--soft); font-size:.8rem; line-height:1.35; word-break:break-word; }
-    .lc-msg.me { background:var(--pink-s); }
-    .lc-msg.system-closed { background:var(--red); color:var(--red-t); border:1px solid var(--red-b); font-weight:800; }
+    .lobby-chat-msgs { display:flex; flex-direction:column; gap:6px; max-height:132px; overflow-y:auto; margin-bottom:8px; padding-right:2px; }
+    .lc-msg {
+      display:flex; align-items:baseline; gap:6px; padding:6px 10px;
+      border-radius:12px; background:var(--soft); border:1.5px solid var(--border);
+      font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+      font-size:.82rem; line-height:1.35; word-break:break-word;
+      box-shadow:0 2px 6px rgba(59,39,62,.04);
+    }
+    .lc-msg.me { background:var(--pink-s); border-color:var(--border-s); }
+    .lc-msg.system-closed {
+      background:#fff; border:1.5px solid var(--border-s);
+      box-shadow:0 3px 10px rgba(214,51,108,.08);
+    }
+    .lc-msg.system-closed .lc-sender { color:var(--pink-d); font-weight:800; }
+    .lc-msg.system-closed .lc-text { color:var(--text); font-weight:700; }
     .lc-sender { font-weight:800; color:var(--lav); white-space:nowrap; flex-shrink:0; }
     .lc-msg.me .lc-sender { color:var(--pink-d); }
     .lc-text { font-weight:700; flex:1; min-width:0; }
@@ -217,7 +228,7 @@
     .chat-msg.guest { background:var(--lav-s); border-color:#d5c8fb; }
     .chat-msg.spectator { background:#f0f9ff; border-color:var(--sky-b); }
     .chat-msg.system { justify-content:center; background:transparent; border:none; color:var(--muted); font-size:.73rem; font-weight:800; padding:2px 0; }
-    .chat-msg.system-closed { justify-content:center; background:var(--red); border:1px solid var(--red-b); color:var(--red-t); font-size:.78rem; font-weight:800; padding:5px 8px; }
+    .chat-msg.system-closed { justify-content:center; background:#fff; border:1.5px solid var(--border-s); color:var(--pink-d); font-size:.78rem; font-weight:800; padding:5px 8px; }
     .chat-sender { font-weight:800; white-space:nowrap; flex-shrink:0; }
     .chat-msg.host .chat-sender { color:var(--pink-d); }
     .chat-msg.guest .chat-sender { color:var(--lav); }
@@ -755,25 +766,22 @@
       }
 
       function announceRoomClosed(rid, label, owner) {
-        const cleanLabel = String(label || rid || "Sala").slice(0, 40);
+        const cleanId = String(rid || "").trim();
+        if (!cleanId || announcedClosedRooms.has(cleanId)) return;
+        announcedClosedRooms.add(cleanId);
+
+        const cleanLabel = String(label || "Sala").slice(0, 40);
         const cleanOwner = String(owner || "Owner").slice(0, 24);
-        const text = `🔒 Sala „${cleanLabel}” (Owner: ${cleanOwner}) a fost închisă.`;
-        const dedupKey = `${rid}:${cleanOwner}`;
-        if (announcedClosedRooms.has(dedupKey)) return;
-        announcedClosedRooms.add(dedupKey);
-        setTimeout(() => announcedClosedRooms.delete(dedupKey), 15000);
+        const text = `Sala „${cleanLabel}” (Owner: ${cleanOwner}) a fost închisă.`;
 
         addLobbyChatMsg({
-          id: `closed_${rid}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-          senderId: "system",
-          name: "Sistem",
+          id: `closed_${cleanId}`,
+          senderId: "room-notice",
+          name: "Sală",
           text,
           ts: Date.now(),
           isClosedNotice: true
         });
-        if (activeScreen === "lobby") {
-          showBubble("🔒 Sală închisă", `${cleanLabel} • Owner: ${cleanOwner}`, "opp", true);
-        }
       }
 
       const getCrossStorageKey = () => {
@@ -1089,11 +1097,10 @@
         if (!box) return;
         if (!lobbyChatMessages.length) { box.innerHTML = `<div class="chat-empty">Niciun mesaj în lobby. Salută jucătorii!</div>`; return; }
         box.innerHTML = lobbyChatMessages.map((m) => {
-          if (m.isClosedNotice) {
-            return `<div class="lc-msg system-closed"><span class="lc-text">${esc(m.text)}</span><span class="lc-time">${fmtTime(m.ts)}</span></div>`;
-          }
           const isMe = m.senderId === playerId;
-          return `<div class="lc-msg${isMe ? " me" : ""}"><span class="lc-sender">${esc(isMe ? `${m.name} (tu)` : m.name)}:</span><span class="lc-text">${esc(m.text)}</span><span class="lc-time">${fmtTime(m.ts)}</span></div>`;
+          const extraClass = m.isClosedNotice ? " system-closed" : (isMe ? " me" : "");
+          const senderLabel = m.isClosedNotice ? "🔒 Sală" : (isMe ? `${m.name} (tu)` : m.name);
+          return `<div class="lc-msg${extraClass}"><span class="lc-sender">${esc(senderLabel)}:</span><span class="lc-text">${esc(m.text)}</span><span class="lc-time">${fmtTime(m.ts)}</span></div>`;
         }).join("");
         box.scrollTop = box.scrollHeight;
       }
@@ -1567,9 +1574,7 @@
               onlinePlayers.delete(pid);
               for (const [rid, r] of lobbyRooms) {
                 if (r.hostId === pid) {
-                  const closedRoom = lobbyRooms.get(rid);
                   lobbyRooms.delete(rid);
-                  if (closedRoom && closedRoom.hostId !== playerId) announceRoomClosed(rid, closedRoom.label, closedRoom.hostName);
                   if (activeScreen === "lobby") pubLobby(rid, null);
                 } else if (r.guestId === pid) {
                   r.guestId = null;
@@ -1596,7 +1601,9 @@
             if (!raw) {
               const prevRoom = lobbyRooms.get(rid);
               lobbyRooms.delete(rid);
-              if (prevRoom && prevRoom.hostId !== playerId) announceRoomClosed(rid, prevRoom.label, prevRoom.hostName);
+              if (prevRoom && prevRoom.hostId !== playerId) {
+                announceRoomClosed(rid, prevRoom.label, prevRoom.hostName);
+              }
             } else try {
               const inf = JSON.parse(raw);
               if (inf.hostId === playerId && activeScreen === "lobby") { pubLobby(rid, null); lobbyRooms.delete(rid); }
@@ -1959,10 +1966,9 @@
           clearInterval(retryTimer);
           const ownerDisp = getRoomOwnerDisplay();
           if (m.senderId === slots.host.id && myRole !== "host") {
-            const closeMsg = `🔒 Sala „${roomLabel || "Sala"}” a fost închisă de owner (${ownerDisp}).`;
-            addChatMsg({ id: `closed_room_${Date.now()}`, role: "system-closed", text: closeMsg, ts: Date.now() }, false);
-            showBubble("🔒 Sală închisă", `Owner: ${ownerDisp}`, "opp", true);
-            announcedClosedRooms.add(`${roomId}:${ownerDisp}`);
+            const closeMsg = `Sala „${roomLabel || "Sala"}” (Owner: ${ownerDisp}) a fost închisă.`;
+            addChatMsg({ id: `closed_room_${roomId}`, role: "system-closed", text: closeMsg, ts: Date.now() }, false);
+            announcedClosedRooms.add(roomId);
             alert(closeMsg);
             exitToLobby(false);
           } else {
