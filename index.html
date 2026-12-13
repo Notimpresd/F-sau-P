@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ro" data-theme="light">
 <head>
@@ -7,7 +8,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>F sau Punct — Logică &amp; Deducție</title>
+  <title>Arcade în 2 — Jocuri &amp; Logică Multiplayer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -672,6 +673,356 @@
       transform: scale(1.06);
       border-color: var(--accent);
       background: var(--accent-soft);
+    }
+
+    /* Hub Game Selector Grid */
+    .hub-intro {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .hub-intro p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .games-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 460px) {
+      .games-hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .game-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s var(--spring), border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    }
+    .game-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow-sm);
+    }
+    .game-tile.featured {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .game-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .game-tile-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+    .game-tile-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+    }
+    .game-tile-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .game-tile-desc {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .lobby-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .selected-game-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Mini-Games Boards */
+    .minigame-card {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .mg-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* X și 0 */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: min(260px, 78vw);
+      aspect-ratio: 1 / 1;
+    }
+    .ttt-cell {
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      background: var(--soft);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s var(--spring), background 0.15s, border-color 0.15s;
+    }
+    .ttt-cell:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface-solid);
+      transform: scale(1.03);
+    }
+    .ttt-cell:disabled {
+      cursor: default;
+    }
+    .ttt-cell.x { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
+    .ttt-cell.o { color: var(--rose-text); background: var(--rose-bg); border-color: var(--rose-border); }
+    .ttt-cell.win { box-shadow: 0 0 0 3px var(--emerald-border); border-color: var(--emerald-text); }
+
+    /* 4 în Linie */
+    .c4-board {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      background: var(--accent-dark);
+      padding: 8px;
+      border-radius: 16px;
+      width: min(340px, 92vw);
+    }
+    .c4-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-solid);
+      cursor: pointer;
+      transition: transform 0.14s var(--spring), background 0.15s;
+    }
+    .c4-cell:hover:not(:disabled) {
+      transform: scale(1.07);
+    }
+    .c4-cell.p1 {
+      background: #f59e0b;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+    }
+    .c4-cell.p2 {
+      background: #ef4444;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+    }
+    .c4-cell.win {
+      outline: 3px solid #10b981;
+      transform: scale(1.06);
+    }
+
+    /* Biscuitele (Dots & Boxes) */
+    .dab-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    .dab-grid {
+      display: grid;
+      grid-template-columns: 14px 56px 14px 56px 14px 56px 14px;
+      grid-template-rows: 14px 56px 14px 56px 14px 56px 14px;
+      align-items: center;
+      justify-items: center;
+    }
+    @media (max-width: 360px) {
+      .dab-grid {
+        grid-template-columns: 12px 46px 12px 46px 12px 46px 12px;
+        grid-template-rows: 12px 46px 12px 46px 12px 46px 12px;
+      }
+    }
+    .dab-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+    .dab-h {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      transition: background 0.14s, transform 0.12s;
+    }
+    .dab-v {
+      width: 10px;
+      height: 100%;
+      border-radius: 999px;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      transition: background 0.14s, transform 0.12s;
+    }
+    .dab-h:hover:not(:disabled),
+    .dab-v:hover:not(:disabled) {
+      background: var(--accent);
+      opacity: 0.65;
+    }
+    .dab-h.p1, .dab-v.p1 { background: var(--accent); opacity: 1; }
+    .dab-h.p2, .dab-v.p2 { background: var(--rose-text); opacity: 1; }
+    .dab-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .dab-box.p1 {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .dab-box.p2 {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Battleships (7x7) */
+    .bs-grids {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    @media (max-width: 520px) {
+      .bs-grids {
+        grid-template-columns: 1fr;
+      }
+    }
+    .bs-board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .bs-board-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .bs-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      width: min(238px, 74vw);
+      aspect-ratio: 1 / 1;
+      background: var(--border-strong);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .bs-cell {
+      border: none;
+      border-radius: 5px;
+      background: var(--sky-bg);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .bs-cell:hover:not(:disabled) {
+      background: var(--accent-soft);
+      transform: scale(1.06);
+    }
+    .bs-cell.ship {
+      background: var(--accent);
+      color: #fff;
+    }
+    .bs-cell.miss {
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .bs-cell.hit {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Memory Pairs (4x4) */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      width: min(290px, 84vw);
+      aspect-ratio: 1 / 1;
+    }
+    .mem-card {
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: var(--soft);
+      font-size: 1.45rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s var(--spring), background 0.15s, border-color 0.15s;
+    }
+    .mem-card.open {
+      background: var(--surface-solid);
+      border-color: var(--accent);
+      transform: scale(1.03);
+    }
+    .mem-card.matched {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      opacity: 0.85;
     }
 
     /* Setup & PIN Slots */
@@ -1768,30 +2119,24 @@
   <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="rules-modal-title">Cum se joacă „F sau Punct”?</h2>
+        <h2 id="rules-modal-title">Regulile jocurilor din Arcade</h2>
         <button id="btn-close-rules" class="btn-close" type="button">✕</button>
       </div>
       <div class="rules-list">
         <div class="rule-item">
-          <strong>1. Alege un cod secret</strong> format din 3–6 cifre <strong>distincte</strong> (fără cifre repetate). Prima cifră nu poate fi <span class="mono">0</span>.
+          <strong>🔢 F sau Punct:</strong> Ghicește codul secret din cifre distincte. <span class="pill-p">P</span> = cifră pe locul ei; <span class="pill-f">F</span> = cifră prezentă, dar pe altă poziție.
         </div>
         <div class="rule-item">
-          <strong>2. Ghicește codul adversarului</strong> pe rând. După fiecare încercare primești două indicii:
-          <div style="margin-top:6px;display:flex;flex-direction:column;gap:5px;">
-            <div><span class="pill-p">P</span> <strong>Punct:</strong> cifră corectă, exact pe poziția ei.</div>
-            <div><span class="pill-f">F</span> <strong>Fără loc (F):</strong> cifră prezentă în cod, dar pe altă poziție.</div>
-          </div>
+          <strong>🚢 Bătălia Navală (7×7):</strong> Fiecare jucător are 4 nave (lungimi 3, 2, 2, 1). Trage pe rând în grila adversarului până scufunzi toate cele 8 segmente.
         </div>
         <div class="rule-item">
-          <strong>Exemplu rapid:</strong>
-          <div class="rule-example">
-            <div>Cod secret: <strong>4815</strong></div>
-            <div>Încercare: <strong>4195</strong> → <span class="pill-p">2P</span> <span class="pill-f">1F</span></div>
-            <div style="color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.74rem;">(<strong>4</strong> și <strong>5</strong> sunt pe locul lor = 2P; <strong>1</strong> este în cod dar mutat = 1F)</div>
-          </div>
+          <strong>🟦 Biscuitele (Dots &amp; Boxes):</strong> Unește două puncte vecine pe rând. Când închizi a 4-a latură a unui pătrat, câștigi acel „biscuit” și mai primești o mutare!
         </div>
         <div class="rule-item">
-          <strong>3. Sfat de deducție:</strong> În timpul jocului, <strong>ține apăsat</strong> pe orice cifră din tastatură pentru a o tăia ca eliminată!
+          <strong>❌ X și 0 &amp; 🔴 4 în Linie:</strong> Aliniază 3 simboluri (pe 3×3) sau 4 discuri (pe 7×6 cu gravitație) pe orizontală, verticală sau diagonală.
+        </div>
+        <div class="rule-item">
+          <strong>🧠 Memorie în 2:</strong> Întoarce câte 2 cărți pe rând. Dacă sunt identice, primești 1 punct și continui!
         </div>
       </div>
     </div>
@@ -1814,21 +2159,38 @@
   <main class="container">
     <header class="app-header">
       <div class="brand-row">
-        <span class="brand-badge f">F</span>
-        <h1>F sau Punct</h1>
-        <span class="brand-badge p">P</span>
+        <span class="brand-badge f">2P</span>
+        <h1 id="main-app-title">Arcade în 2</h1>
+        <span class="brand-badge p">LIVE</span>
       </div>
-      <div class="app-subtitle">Logică &amp; Deducție • Multiplayer</div>
+      <div id="main-app-subtitle" class="app-subtitle">Colecție de jocuri • Online &amp; Vs Robot</div>
     </header>
 
-    <!-- LOBBY VIEW -->
-    <section id="lobby-view" class="card lobby-card">
-      <div class="profile-grid">
+    <!-- MAIN GAMES HUB MENU -->
+    <section id="hub-view" class="card lobby-card">
+      <div class="hub-intro">
+        <p>Alege un joc pentru 2 jucători — poți juca <strong>Online</strong> cu prietenii sau <strong>Vs Robot</strong>.</p>
+      </div>
+      <div class="games-hub-grid" id="games-hub-grid"></div>
+      <div class="sec-head" style="margin-top:4px;margin-bottom:0;">
+        <span>Status rețea</span>
+        <span id="hub-net-pill" class="net-pill">Se conectează...</span>
+      </div>
+    </section>
+
+    <!-- LOBBY VIEW (Shared for all games) -->
+    <section id="lobby-view" class="card lobby-card hidden">
+      <div class="lobby-top-nav">
+        <button id="btn-back-hub" class="btn xs secondary" type="button">← Toate jocurile</button>
+        <span id="lobby-selected-game" class="selected-game-badge">🔢 F sau Punct</span>
+      </div>
+
+      <div class="profile-grid" id="lobby-profile-grid">
         <div class="field-wrap">
           <label class="field-label" for="player-name-input">1. Nume jucător</label>
           <input id="player-name-input" type="text" maxlength="18" placeholder="ex: Ionuț" autocomplete="off" />
         </div>
-        <div class="field-wrap">
+        <div class="field-wrap" id="digits-setting-wrap">
           <span class="field-label">2. Lungime cod</span>
           <div id="digits-choices" class="seg-control">
             <button type="button" class="digit-choice-btn" data-digits="3">3</button>
@@ -1840,7 +2202,7 @@
       </div>
 
       <div class="sec-head" style="margin-bottom:8px;">
-        <span>3. Mod de joc &amp; Sală</span>
+        <span>Mod de joc &amp; Sală</span>
         <span id="net-pill" class="net-pill">Se conectează...</span>
       </div>
 
@@ -1884,7 +2246,7 @@
       </div>
     </section>
 
-    <!-- SETUP VIEW -->
+    <!-- SETUP VIEW (F sau Punct) -->
     <section id="setup-view" class="hidden">
       <div class="card setup-card">
         <div class="setup-top">
@@ -1946,46 +2308,46 @@
           <div id="chat-messages" class="chat-messages">
             <div class="chat-empty">Niciun mesaj încă. Salută sala!</div>
           </div>
-          <div id="chat-typing-indicator" class="typing-indicator hidden" role="status" aria-live="polite"></div>
-          <form id="chat-form" class="chat-form" autocomplete="off">
-            <input id="chat-input" type="text" maxlength="140" placeholder="Scrie un mesaj în sală..." />
-            <button class="btn small primary" type="submit">➤</button>
-          </form>
+      <!-- F sau Punct Specific Arena -->
+      <div id="fp-arena">
+        <div class="card guess-card stagger-2" id="guess-card">
+          <div class="guess-controls">
+            <div id="guess-boxes" class="pin-group compact"></div>
+          </div>
+          <p id="guess-hint" class="live-hint"></p>
+        </div>
+
+        <div class="history-grid stagger-3">
+          <div class="card history-card">
+            <h3 id="my-history-title" class="history-title me-col">Tu</h3>
+            <div class="history-scroll" id="my-history-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
+                </thead>
+                <tbody id="my-history"></tbody>
+              </table>
+            </div>
+            <p id="my-empty" class="empty-note">Nicio încercare</p>
+          </div>
+          <div class="card history-card">
+            <h3 id="opp-history-title" class="history-title opp-col">Coleg</h3>
+            <div class="history-scroll" id="opp-history-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
+                </thead>
+                <tbody id="opp-history"></tbody>
+              </table>
+            </div>
+            <p id="opp-empty" class="empty-note">Nicio încercare</p>
+          </div>
         </div>
       </div>
 
-      <div class="card guess-card stagger-2" id="guess-card">
-        <div class="guess-controls">
-          <div id="guess-boxes" class="pin-group compact"></div>
-        </div>
-        <p id="guess-hint" class="live-hint"></p>
-      </div>
-
-      <div class="history-grid stagger-3">
-        <div class="card history-card">
-          <h3 id="my-history-title" class="history-title me-col">Tu</h3>
-          <div class="history-scroll" id="my-history-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
-              </thead>
-              <tbody id="my-history"></tbody>
-            </table>
-          </div>
-          <p id="my-empty" class="empty-note">Nicio încercare</p>
-        </div>
-        <div class="card history-card">
-          <h3 id="opp-history-title" class="history-title opp-col">Coleg</h3>
-          <div class="history-scroll" id="opp-history-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Număr</th><th>P</th><th>F</th></tr>
-              </thead>
-              <tbody id="opp-history"></tbody>
-            </table>
-          </div>
-          <p id="opp-empty" class="empty-note">Nicio încercare</p>
-        </div>
+      <!-- Mini-Games Arena (Battleships, Biscuitele, X și 0, 4 în Linie, Memorie) -->
+      <div id="minigame-arena" class="hidden">
+        <div class="card minigame-card stagger-2" id="minigame-board-container"></div>
       </div>
     </section>
   </main>
@@ -2268,14 +2630,58 @@
         return { p, f };
       };
 
+      // Games Catalog
+      const GAMES_CATALOG = [
+        { id: "fp", icon: "🔢", title: "F sau Punct", tag: "Logică", desc: "Ghicește codul secret din 3–6 cifre pe baza indiciilor P și F.", featured: true },
+        { id: "battleships", icon: "🚢", title: "Bătălia Navală", tag: "Strategie 7×7", desc: "Scufundă cele 4 nave ale adversarului înainte să le găsească pe ale tale." },
+        { id: "biscuitele", icon: "🟦", title: "Biscuitele", tag: "Dots & Boxes", desc: "Unește punctele și închide cât mai multe pătrate pe tablă." },
+        { id: "tictactoe", icon: "❌", title: "X și 0", tag: "Clasic 3×3", desc: "Duel rapid pe 3×3. Primul cu 3 simboluri aliniate câștigă." },
+        { id: "connect4", icon: "🔴", title: "4 în Linie", tag: "Tactică 7×6", desc: "Plasează discurile pe coloane și conectează 4 la rând." },
+        { id: "memory", icon: "🧠", title: "Memorie în 2", tag: "Atenție 4×4", desc: "Descoperă perechile identice de simboluri și adună puncte." }
+      ];
+      let selectedGameType = "fp";
+      const getGameMeta = (gid = selectedGameType) => GAMES_CATALOG.find((g) => g.id === gid) || GAMES_CATALOG[0];
+
+      function renderGamesHub() {
+        const grid = $("games-hub-grid");
+        if (!grid) return;
+        grid.innerHTML = GAMES_CATALOG.map((g) => `
+          <button type="button" class="game-tile${g.featured ? " featured" : ""}" data-game-id="${g.id}">
+            <div class="game-tile-top">
+              <span class="game-tile-icon">${g.icon}</span>
+              <span class="game-tile-tag">${esc(g.tag)}</span>
+            </div>
+            <div class="game-tile-title">${esc(g.title)}</div>
+            <div class="game-tile-desc">${esc(g.desc)}</div>
+          </button>
+        `).join("");
+        grid.querySelectorAll(".game-tile").forEach((btn) => {
+          btn.onclick = () => selectGameFromHub(btn.dataset.gameId);
+        });
+      }
+
+      function selectGameFromHub(gid) {
+        selectedGameType = GAMES_CATALOG.some((g) => g.id === gid) ? gid : "fp";
+        const meta = getGameMeta(selectedGameType);
+        $("lobby-selected-game").textContent = `${meta.icon} ${meta.title}`;
+        $("digits-setting-wrap").classList.toggle("hidden", selectedGameType !== "fp");
+        $("lobby-profile-grid").style.gridTemplateColumns = selectedGameType === "fp" ? "1fr auto" : "1fr";
+        showScreen("lobby");
+      }
+
+      on("btn-back-hub", "click", () => {
+        showScreen("hub");
+      });
+
       const makeSlot = (name = "Coleg") => ({ id: "", name, secret: "", wins: 0, guesses: [], ready: false });
-      let activeScreen = "lobby", gameMode = "online", roomId = "", roomLabel = "", roomOwnerName = "", myRole = "host";
+      let activeScreen = "hub", gameMode = "online", roomId = "", roomLabel = "", roomOwnerName = "", myRole = "host";
       let roomIsPrivate = false, roomPassword = "", pendingPrivateRoom = null;
       let roundNum = 1, starterId = "", currentTurnId = "", starterSolved = false, winner = null, draws = 0;
       let secretVisible = false, winnerShown = false, pendingReady = null, specSynced = false;
       let rematchVotes = new Set();
       let slots = { host: makeSlot("Gazdă"), guest: makeSlot("Coleg") };
       let botPool = [];
+      let mgState = null; // State for Battleships, Biscuitele, X și 0, 4 în Linie, Memorie
 
       let chatMessages = [], lobbyChatMessages = [], chatOpen = false, unreadChat = 0, lastChatAt = 0;
       const seenChat = new Set(), seenLobbyChat = new Set(), seenRoomActionIds = new Set(), announcedClosedRooms = new Set();
@@ -2369,7 +2775,9 @@
         if (!roomId || gameMode !== "online") return window.location.href;
         const u = new URL(window.location.href);
         u.searchParams.set("room", roomId);
-        u.searchParams.set("digits", String(codeLength));
+        u.searchParams.set("game", selectedGameType);
+        if (selectedGameType === "fp") u.searchParams.set("digits", String(codeLength));
+        else u.searchParams.delete("digits");
         if (roomIsPrivate) u.searchParams.set("priv", "1");
         else u.searchParams.delete("priv");
         return u.toString();
@@ -2452,6 +2860,7 @@
         rejoinApplied = true;
 
         resetAll();
+        selectedGameType = GAMES_CATALOG.some((g) => g.id === s.gameType) ? s.gameType : "fp";
         gameMode = s.gameMode === "bot" ? "bot" : "online";
         myRole = safeRole(s.myRole);
         roomId = String(s.roomId);
@@ -2466,8 +2875,7 @@
         starterSolved = Boolean(s.starterSolved);
         winner = s.winner || null;
         draws = Number(s.draws) || 0;
-
-        if (s.host) {
+        if (s.mgState) mgState = s.mgState;
           slots.host = {
             ...makeSlot("Gazdă"),
             id: String(s.host.id || ""),
@@ -2539,7 +2947,7 @@
       }
 
       function tryHandlePendingInvite() {
-        if (inviteHandled || !pendingInviteRoomId || isDeviceLockedOut || activeScreen !== "lobby") return;
+        if (inviteHandled || !pendingInviteRoomId || isDeviceLockedOut || (activeScreen !== "lobby" && activeScreen !== "hub")) return;
         const targetRoom = lobbyRooms.get(pendingInviteRoomId);
         if (targetRoom) {
           inviteHandled = true;
@@ -2547,6 +2955,7 @@
           pendingInviteRoomId = "";
           clearInviteUrlParams();
           if (r.hostId === playerId) return;
+          selectGameFromHub(r.gameType || "fp");
           const now = Date.now();
           const guestOnline = r.guestId && onlinePlayers.has(r.guestId) && (now - (onlinePlayers.get(r.guestId)?.updatedAt || 0) < PRESENCE_STALE_MS);
           const isOpen = !guestOnline && (r.status === "waiting" || !r.guestId || !guestOnline);
@@ -2590,23 +2999,36 @@
         if (name !== "lobby") { stopTyping("lobby"); lobbyTyping.clear(); renderTypingIndicator("lobby-typing-indicator", lobbyTyping); }
         activeScreen = name;
         const isSpec = name === "game" && myRole === "spectator";
-        document.body.classList.toggle("spectator-mode", isSpec);
+        const isFp = selectedGameType === "fp";
+        document.body.classList.toggle("spectator-mode", isSpec || !isFp);
         document.body.classList.remove("chat-typing");
+        $("hub-view").classList.toggle("hidden", name !== "hub");
         $("lobby-view").classList.toggle("hidden", name !== "lobby");
         $("setup-view").classList.toggle("hidden", name !== "setup");
         $("game-view").classList.toggle("hidden", name !== "game");
         $("secret-numpad-wrap").classList.toggle("hidden", name !== "setup");
-        $("guess-numpad-wrap").classList.toggle("hidden", name !== "game" || isSpec);
+        $("guess-numpad-wrap").classList.toggle("hidden", name !== "game" || isSpec || !isFp);
         $("reaction-picker").classList.add("hidden");
+
+        const meta = getGameMeta(selectedGameType);
+        if (name === "hub") {
+          $("main-app-title").textContent = "Arcade în 2";
+          $("main-app-subtitle").textContent = "Colecție de jocuri • Online & Vs Robot";
+        } else {
+          $("main-app-title").textContent = `${meta.icon} ${meta.title}`;
+          $("main-app-subtitle").textContent = `${meta.tag} • Multiplayer`;
+        }
+
         updateInviteButtons();
         syncOwnerLabels();
-        if (name !== "lobby") saveSession();
+        if (name !== "lobby" && name !== "hub") saveSession();
         publishPresence();
         if (gameMode === "online" && myRole === "host" && roomId) pubHostMeta();
         renderOnlinePlayers();
         renderNetworkStatus();
-        if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); }
-        else if (name === "game" && !isSpec) { guessPin.restoreCrossed(); }
+        if (name === "hub") { renderGamesHub(); discover(); }
+        else if (name === "lobby") { discover(); renderRooms(); renderLobbyChat(); }
+        else if (name === "game" && !isSpec && isFp) { guessPin.restoreCrossed(); }
       }
 
       // Live typing indicators
@@ -3037,7 +3459,7 @@
       }
 
       function renderNetworkStatus(message = "") {
-        const elements = [$("net-pill"), $("game-net-pill")].filter(Boolean);
+        const elements = [$("net-pill"), $("game-net-pill"), $("hub-net-pill")].filter(Boolean);
         const defaultLabel = usingLocalFallback ? "● Local (Sandbox)" : "● Online";
         const label = message || (isDeviceLockedOut ? "Blocat (alt tab)" : connected ? defaultLabel : "Se conectează...");
         for (const el of elements) {
@@ -3052,7 +3474,7 @@
         if (gamePill) gamePill.classList.toggle("hidden", !(gameMode === "online" && activeScreen === "game"));
       }
 
-      const myStatus = () => activeScreen === "lobby" ? "În lobby" : gameMode === "bot" ? "Vs Robot" : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `În joc • ${roomLabel}`;
+      const myStatus = () => activeScreen === "hub" ? "În meniu" : activeScreen === "lobby" ? `Lobby • ${getGameMeta().title}` : gameMode === "bot" ? `${getGameMeta().title} (Bot)` : myRole === "spectator" ? `Se uită • ${roomLabel}` : activeScreen === "setup" ? `Alege codul • ${roomLabel}` : !oppSlot().id ? `Așteaptă • ${roomLabel}` : `${getGameMeta().title} • ${roomLabel}`;
 
       function publishPresence(offline = false) {
         if (isDeviceLockedOut) return;
@@ -3081,12 +3503,12 @@
       const pubLobby = (rid, data) => !isDeviceLockedOut && connected && rid && client?.publish(`${PREFIX}/lobby/${rid}`, data ? JSON.stringify(data) : "", { retain: true, qos: 1 });
 
       function pubHostMeta() {
-        if (isDeviceLockedOut || gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby") return;
+        if (isDeviceLockedOut || gameMode !== "online" || myRole !== "host" || !roomId || activeScreen === "lobby" || activeScreen === "hub") return;
         const specs = getSpecNames();
         roomOwnerName = getMyName();
         lastHostMetaAt = Date.now();
         pubLobby(roomId, {
-          roomId, label: roomLabel, digits: codeLength, isPrivate: roomIsPrivate, password: roomIsPrivate ? roomPassword : "",
+          roomId, gameType: selectedGameType, label: roomLabel, digits: codeLength, isPrivate: roomIsPrivate, password: roomIsPrivate ? roomPassword : "",
           hostId: playerId, hostDeviceId: deviceId, hostName: roomOwnerName,
           guestId: slots.guest.id || null, guestName: slots.guest.id ? slots.guest.name : null,
           spectatorCount: specs.length, spectatorNames: specs,
@@ -3425,6 +3847,7 @@
       function enterOnlineRoom(r) {
         if (isDeviceLockedOut) return;
         resetAll();
+        selectedGameType = GAMES_CATALOG.some((g) => g.id === r.gameType) ? r.gameType : "fp";
         gameMode = "online";
         myRole = "guest";
         roomId = r.roomId;
@@ -3438,6 +3861,18 @@
         starterId = r.hostId;
         currentTurnId = r.hostId;
         syncOwnerLabels();
+
+        if (selectedGameType !== "fp") {
+          initMiniGame(selectedGameType);
+          subRoom(roomId, () => {
+            pubRoom({ type: "mg_join", name: getMyName() });
+            pubRoom({ type: "sync_request" });
+          });
+          showScreen("game");
+          renderGame();
+          return;
+        }
+
         subRoom(roomId, () => pubRoom({ type: "sync_request" }));
         $("setup-room-tag").textContent = roomLabel;
         $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
@@ -3466,11 +3901,12 @@
             lobbyRooms.delete(rid);
             continue;
           }
-          if (r.hostId !== playerId) active.push(r);
+          const rGame = r.gameType || "fp";
+          if (r.hostId !== playerId && rGame === selectedGameType) active.push(r);
         }
         const el = $("room-list");
         if (!active.length) {
-          el.innerHTML = `<div class="lobby-empty">${connected ? "Nicio sală activă momentan. Creează una mai sus!" : "Se conectează la rețea... sau joacă vs Robot"}</div>`;
+          el.innerHTML = `<div class="lobby-empty">${connected ? `Nicio sală activă pentru ${getGameMeta().title}. Creează una mai sus!` : "Se conectează la rețea... sau joacă vs Robot"}</div>`;
           return;
         }
         active.sort((a, b) => (a.status === "waiting" ? 0 : 1) - (b.status === "waiting" ? 0 : 1));
@@ -3480,12 +3916,12 @@
           const guestOnline = r.guestId && onlinePlayers.has(r.guestId) && (now - (onlinePlayers.get(r.guestId)?.updatedAt || 0) < PRESENCE_STALE_MS);
           const effectiveGuestName = guestOnline ? r.guestName : null;
           const open = !effectiveGuestName && (r.status === "waiting" || !r.guestId || !guestOnline);
-          const pCount = (hostOnline ? 1 : 0) + (effectiveGuestName ? 1 : 0);
           const dig = clampDigits(r.digits || 4);
           const ownerDisp = String(r.hostName || "Gazdă");
           const row = document.createElement("div");
           row.className = "room-item" + (open ? " open" : "");
-          row.innerHTML = `<div class="room-info"><div class="room-name">${r.isPrivate ? "🔒 " : ""}${esc(r.label)} • ${esc(effectiveGuestName ? `${ownerDisp} vs ${effectiveGuestName}` : ownerDisp)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? "Loc liber" : "În joc"}</span><span class="room-pill digits">${dig} cifre</span>${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
+          const extraPill = (r.gameType || "fp") === "fp" ? `<span class="room-pill digits">${dig} cifre</span>` : `<span class="room-pill digits">${esc(getGameMeta(r.gameType).tag)}</span>`;
+          row.innerHTML = `<div class="room-info"><div class="room-name">${r.isPrivate ? "🔒 " : ""}${esc(r.label)} • ${esc(effectiveGuestName ? `${ownerDisp} vs ${effectiveGuestName}` : ownerDisp)}</div><div class="room-meta"><span class="room-pill ${open ? "open" : "full"}">${open ? "Loc liber" : "În joc"}</span>${extraPill}${r.spectatorCount > 0 ? `<span class="room-pill specs" title="Se uită: ${esc((r.spectatorNames || []).join(", "))}">👁️ ${r.spectatorCount}</span>` : ""}</div></div><div class="room-actions"></div>`;
           const act = row.querySelector(".room-actions");
           const wBtn = document.createElement("button");
           wBtn.type = "button";
@@ -3531,7 +3967,44 @@
       function onRoomMsg(m) {
         if (isDeviceLockedOut) return;
         if (m.type === "sync_request") {
+          if (selectedGameType !== "fp" && myRole === "host") {
+            sendMiniGameSync();
+            return;
+          }
           if (myRole !== "spectator" && isValidCode(mySlot().secret, codeLength)) sendSync(false);
+          return;
+        }
+        if (m.type === "mg_join" && myRole === "host" && selectedGameType !== "fp") {
+          if (slots.guest.id && slots.guest.id !== m.senderId) return;
+          slots.guest = { ...slots.guest, id: m.senderId, name: String(m.name || "Coleg").slice(0, 18), ready: true };
+          if (!mgState) initMiniGame(selectedGameType);
+          starterId = roundNum % 2 === 1 ? playerId : m.senderId;
+          currentTurnId = starterId;
+          mgState.turnId = currentTurnId;
+          pubHostMeta();
+          saveSession();
+          sendMiniGameSync();
+          if (activeScreen === "game") renderGame();
+          return;
+        }
+        if (m.type === "mg_sync" && selectedGameType !== "fp") {
+          if (m.round && m.round < roundNum) return;
+          roundNum = m.round || roundNum;
+          if (m.host) slots.host = { ...slots.host, ...m.host };
+          if (m.guest) slots.guest = { ...slots.guest, ...m.guest };
+          draws = Math.max(draws, m.draws || 0);
+          starterId = m.starterId || starterId;
+          currentTurnId = m.currentTurnId || "";
+          winner = m.winner || null;
+          if (m.mgState) mgState = m.mgState;
+          if (myRole === "spectator") specSynced = true;
+          saveSession();
+          if (activeScreen === "game") renderGame();
+          return;
+        }
+        if (m.type === "mg_move" && selectedGameType !== "fp") {
+          if (m.round && m.round !== roundNum) return;
+          applyMiniGameMove(m.move, m.senderId, false);
           return;
         }
         if (m.type === "guess" && m.messageId) {
@@ -3760,10 +4233,424 @@
             winnerShown = false;
             starterSolved = false;
             rematchVotes.clear();
+            if (selectedGameType !== "fp") initMiniGame(selectedGameType);
             if (myRole === "host") { starterId = playerId; currentTurnId = playerId; pubHostMeta(); }
             saveSession();
             renderGame();
           }
+        }
+      }
+
+      // ============================================================
+      // MINI-GAMES ENGINE (Battleships, Biscuitele, X și 0, 4 în Linie, Memorie)
+      // ============================================================
+      function sendMiniGameSync() {
+        if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator") return;
+        pubRoom({
+          type: "mg_sync",
+          round: roundNum,
+          starterId,
+          currentTurnId,
+          winner,
+          draws,
+          host: { id: slots.host.id, name: slots.host.name, wins: slots.host.wins, ready: slots.host.ready },
+          guest: { id: slots.guest.id, name: slots.guest.name, wins: slots.guest.wins, ready: slots.guest.ready },
+          mgState
+        });
+      }
+
+      function randomShips7x7() {
+        // 4 ships of lengths [3, 2, 2, 1] = 8 total ship cells on 7x7
+        const sizes = [3, 2, 2, 1];
+        const grid = Array(49).fill(0);
+        for (const sz of sizes) {
+          let placed = false, tries = 0;
+          while (!placed && tries++ < 200) {
+            const horiz = Math.random() < 0.5;
+            const r = Math.floor(Math.random() * (horiz ? 7 : 7 - sz + 1));
+            const c = Math.floor(Math.random() * (horiz ? 7 - sz + 1 : 7));
+            let ok = true;
+            for (let k = 0; k < sz; k++) {
+              const nr = r + (horiz ? 0 : k);
+              const nc = c + (horiz ? k : 0);
+              if (grid[nr * 7 + nc] !== 0) { ok = false; break; }
+            }
+            if (ok) {
+              for (let k = 0; k < sz; k++) {
+                const nr = r + (horiz ? 0 : k);
+                const nc = c + (horiz ? k : 0);
+                grid[nr * 7 + nc] = 1;
+              }
+              placed = true;
+            }
+          }
+        }
+        return grid;
+      }
+
+      function initMiniGame(type) {
+        const firstTurn = starterId || slots.host.id || playerId;
+        if (type === "tictactoe") {
+          mgState = { board: Array(9).fill(""), winLine: [] };
+        } else if (type === "connect4") {
+          mgState = { board: Array(42).fill(""), winLine: [] };
+        } else if (type === "biscuitele") {
+          // 4x4 dots => 3x4 = 12 horizontal edges, 4x3 = 12 vertical edges, 3x3 = 9 boxes
+          mgState = { h: Array(12).fill(""), v: Array(12).fill(""), boxes: Array(9).fill("") };
+        } else if (type === "battleships") {
+          mgState = {
+            hostShips: randomShips7x7(),
+            guestShips: randomShips7x7(),
+            hostShots: Array(49).fill(0), // 0 = unknown, 1 = miss, 2 = hit
+            guestShots: Array(49).fill(0)
+          };
+        } else if (type === "memory") {
+          const icons = ["🚀", "💎", "🔥", "⚡", "🎯", "🎲", "🍀", "👑"];
+          const deck = [...icons, ...icons];
+          for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+          }
+          mgState = { deck, matched: Array(16).fill(""), flipped: [], scores: { host: 0, guest: 0 }, lock: false };
+        }
+        currentTurnId = firstTurn;
+      }
+
+      function checkTTTWin(b) {
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for (const [a, c, d] of lines) if (b[a] && b[a] === b[c] && b[a] === b[d]) return [a, c, d];
+        return null;
+      }
+
+      function checkC4Win(b) {
+        const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 7; c++) {
+            const p = b[r * 7 + c];
+            if (!p) continue;
+            for (const [dr, dc] of dirs) {
+              const cells = [r * 7 + c];
+              for (let k = 1; k < 4; k++) {
+                const nr = r + dr * k, nc = c + dc * k;
+                if (nr < 0 || nr >= 6 || nc < 0 || nc >= 7 || b[nr * 7 + nc] !== p) break;
+                cells.push(nr * 7 + nc);
+              }
+              if (cells.length === 4) return cells;
+            }
+          }
+        }
+        return null;
+      }
+
+      function finishMiniGame(winId) {
+        winner = winId;
+        currentTurnId = "";
+        if (winId === "draw") draws++;
+        else if (winId === slots.host.id) slots.host.wins++;
+        else if (winId === slots.guest.id) slots.guest.wins++;
+        if (myRole === "host") pubHostMeta();
+      }
+
+      function applyMiniGameMove(move, actorId, isLocal) {
+        if (!mgState || winner) return;
+        const actorRole = actorId === slots.host.id ? "host" : "guest";
+        const oppId = actorRole === "host" ? slots.guest.id : slots.host.id;
+
+        if (selectedGameType === "tictactoe") {
+          const idx = Number(move.idx);
+          if (mgState.board[idx]) return;
+          mgState.board[idx] = actorRole === "host" ? "X" : "O";
+          sfx.digit();
+          const line = checkTTTWin(mgState.board);
+          if (line) { mgState.winLine = line; finishMiniGame(actorId); }
+          else if (!mgState.board.includes("")) finishMiniGame("draw");
+          else currentTurnId = oppId;
+        } else if (selectedGameType === "connect4") {
+          const col = Number(move.col);
+          let target = -1;
+          for (let r = 5; r >= 0; r--) if (!mgState.board[r * 7 + col]) { target = r * 7 + col; break; }
+          if (target === -1) return;
+          mgState.board[target] = actorRole;
+          sfx.digit();
+          const line = checkC4Win(mgState.board);
+          if (line) { mgState.winLine = line; finishMiniGame(actorId); }
+          else if (!mgState.board.includes("")) finishMiniGame("draw");
+          else currentTurnId = oppId;
+        } else if (selectedGameType === "biscuitele") {
+          const { kind, idx } = move;
+          const arr = kind === "h" ? mgState.h : mgState.v;
+          if (!arr || arr[idx]) return;
+          arr[idx] = actorRole;
+          sfx.digit();
+          let scored = 0;
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const bi = r * 3 + c;
+              if (mgState.boxes[bi]) continue;
+              const top = mgState.h[r * 3 + c];
+              const bot = mgState.h[(r + 1) * 3 + c];
+              const left = mgState.v[r * 4 + c];
+              const right = mgState.v[r * 4 + (c + 1)];
+              if (top && bot && left && right) {
+                mgState.boxes[bi] = actorRole;
+                scored++;
+              }
+            }
+          }
+          if (scored > 0) sfx.reaction();
+          if (!mgState.boxes.includes("")) {
+            const hCount = mgState.boxes.filter((x) => x === "host").length;
+            const gCount = mgState.boxes.filter((x) => x === "guest").length;
+            finishMiniGame(hCount > gCount ? slots.host.id : gCount > hCount ? slots.guest.id : "draw");
+          } else if (scored === 0) {
+            currentTurnId = oppId;
+          }
+        } else if (selectedGameType === "battleships") {
+          const idx = Number(move.idx);
+          const shots = actorRole === "host" ? mgState.hostShots : mgState.guestShots;
+          const targetShips = actorRole === "host" ? mgState.guestShips : mgState.hostShips;
+          if (shots[idx] !== 0) return;
+          const isHit = targetShips[idx] === 1;
+          shots[idx] = isHit ? 2 : 1;
+          isHit ? sfx.reaction() : sfx.erase();
+          const hitsTotal = shots.filter((x) => x === 2).length;
+          if (hitsTotal >= 8) finishMiniGame(actorId);
+          else currentTurnId = oppId;
+        } else if (selectedGameType === "memory") {
+          const idx = Number(move.idx);
+          if (mgState.lock || mgState.matched[idx] || mgState.flipped.includes(idx)) return;
+          mgState.flipped.push(idx);
+          sfx.digit();
+          if (mgState.flipped.length === 2) {
+            const [a, b] = mgState.flipped;
+            if (mgState.deck[a] === mgState.deck[b]) {
+              mgState.matched[a] = actorRole;
+              mgState.matched[b] = actorRole;
+              mgState.scores[actorRole] = (mgState.scores[actorRole] || 0) + 1;
+              mgState.flipped = [];
+              sfx.reaction();
+              if (!mgState.matched.includes("")) {
+                const hs = mgState.scores.host || 0, gs = mgState.scores.guest || 0;
+                finishMiniGame(hs > gs ? slots.host.id : gs > hs ? slots.guest.id : "draw");
+              }
+            } else {
+              mgState.lock = true;
+              renderGame();
+              setTimeout(() => {
+                if (!mgState) return;
+                mgState.flipped = [];
+                mgState.lock = false;
+                currentTurnId = oppId;
+                saveSession();
+                renderGame();
+                if (gameMode === "bot" && currentTurnId === "bot" && !winner) scheduleBotMiniGameMove();
+              }, 750);
+              if (isLocal && gameMode === "online") {
+                pubRoom({ type: "mg_move", round: roundNum, move });
+                setTimeout(() => sendMiniGameSync(), 780);
+              }
+              return;
+            }
+          }
+        }
+
+        if (isLocal && gameMode === "online") {
+          pubRoom({ type: "mg_move", round: roundNum, move });
+          sendMiniGameSync();
+        }
+        saveSession();
+        renderGame();
+        if (isLocal && gameMode === "bot" && currentTurnId === "bot" && !winner) {
+          scheduleBotMiniGameMove();
+        }
+      }
+
+      function scheduleBotMiniGameMove() {
+        setTimeout(() => {
+          if (winner || currentTurnId !== "bot" || !mgState) return;
+          if (selectedGameType === "tictactoe") {
+            const empty = mgState.board.map((v, i) => v ? -1 : i).filter((i) => i !== -1);
+            if (!empty.length) return;
+            // Smart pick: win or block or random
+            let pick = null;
+            for (const sym of ["O", "X"]) {
+              for (const i of empty) {
+                const copy = [...mgState.board];
+                copy[i] = sym;
+                if (checkTTTWin(copy)) { pick = i; break; }
+              }
+              if (pick !== null) break;
+            }
+            if (pick === null) pick = empty.includes(4) ? 4 : empty[Math.floor(Math.random() * empty.length)];
+            applyMiniGameMove({ idx: pick }, "bot", false);
+          } else if (selectedGameType === "connect4") {
+            const validCols = [];
+            for (let c = 0; c < 7; c++) if (!mgState.board[c]) validCols.push(c);
+            if (!validCols.length) return;
+            const col = validCols[Math.floor(Math.random() * validCols.length)];
+            applyMiniGameMove({ col }, "bot", false);
+          } else if (selectedGameType === "biscuitele") {
+            const moves = [];
+            mgState.h.forEach((v, i) => { if (!v) moves.push({ kind: "h", idx: i }); });
+            mgState.v.forEach((v, i) => { if (!v) moves.push({ kind: "v", idx: i }); });
+            if (!moves.length) return;
+            const mv = moves[Math.floor(Math.random() * moves.length)];
+            applyMiniGameMove(mv, "bot", false);
+          } else if (selectedGameType === "battleships") {
+            const avail = mgState.guestShots.map((v, i) => v === 0 ? i : -1).filter((i) => i !== -1);
+            if (!avail.length) return;
+            const idx = avail[Math.floor(Math.random() * avail.length)];
+            applyMiniGameMove({ idx }, "bot", false);
+          } else if (selectedGameType === "memory") {
+            const avail = mgState.matched.map((v, i) => (!v && !mgState.flipped.includes(i)) ? i : -1).filter((i) => i !== -1);
+            if (!avail.length) return;
+            const idx = avail[Math.floor(Math.random() * avail.length)];
+            applyMiniGameMove({ idx }, "bot", false);
+          }
+        }, 480);
+      }
+
+      function renderMiniGameBoard() {
+        const box = $("minigame-board-container");
+        if (!box || !mgState) return;
+        const isSpec = myRole === "spectator";
+        const myTurn = !isSpec && !winner && currentTurnId === playerId && (gameMode === "bot" || Boolean(slots.guest.id));
+
+        if (selectedGameType === "tictactoe") {
+          box.innerHTML = `
+            <div class="mg-subbar"><span>Tu: <strong>${myRole === "guest" ? "O" : "X"}</strong></span><span>3 aliniate câștigă</span></div>
+            <div class="ttt-board">
+              ${mgState.board.map((v, i) => {
+                const cls = v === "X" ? " x" : v === "O" ? " o" : "";
+                const win = mgState.winLine?.includes(i) ? " win" : "";
+                return `<button type="button" class="ttt-cell${cls}${win}" data-idx="${i}" ${!myTurn || v ? "disabled" : ""}>${v}</button>`;
+              }).join("")}
+            </div>`;
+          box.querySelectorAll(".ttt-cell").forEach((b) => {
+            b.onclick = () => applyMiniGameMove({ idx: Number(b.dataset.idx) }, playerId, true);
+          });
+        } else if (selectedGameType === "connect4") {
+          box.innerHTML = `
+            <div class="mg-subbar"><span>🟡 ${esc(slots.host.name)}</span><span>🔴 ${esc(slots.guest.id ? slots.guest.name : "Așteptăm...")}</span></div>
+            <div class="c4-board">
+              ${mgState.board.map((v, i) => {
+                const col = i % 7;
+                const cls = v === "host" ? " p1" : v === "guest" ? " p2" : "";
+                const win = mgState.winLine?.includes(i) ? " win" : "";
+                return `<button type="button" class="c4-cell${cls}${win}" data-col="${col}" ${!myTurn || mgState.board[col] ? "disabled" : ""}></button>`;
+              }).join("")}
+            </div>`;
+          box.querySelectorAll(".c4-cell").forEach((b) => {
+            b.onclick = () => applyMiniGameMove({ col: Number(b.dataset.col) }, playerId, true);
+          });
+        } else if (selectedGameType === "biscuitele") {
+          const hCount = mgState.boxes.filter((x) => x === "host").length;
+          const gCount = mgState.boxes.filter((x) => x === "guest").length;
+          let html = `<div class="mg-subbar"><span>🟦 ${esc(slots.host.name)}: <strong>${hCount}</strong></span><span>🟥 ${esc(slots.guest.id ? slots.guest.name : "Coleg")}: <strong>${gCount}</strong></span></div><div class="dab-wrap"><div class="dab-grid">`;
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const evenR = r % 2 === 0, evenC = c % 2 === 0;
+              if (evenR && evenC) {
+                html += `<div class="dab-dot"></div>`;
+              } else if (evenR && !evenC) {
+                const hi = (r / 2) * 3 + Math.floor(c / 2);
+                const owner = mgState.h[hi];
+                const cls = owner === "host" ? " p1" : owner === "guest" ? " p2" : "";
+                html += `<button type="button" class="dab-h${cls}" data-kind="h" data-idx="${hi}" ${!myTurn || owner ? "disabled" : ""}></button>`;
+              } else if (!evenR && evenC) {
+                const vi = Math.floor(r / 2) * 4 + (c / 2);
+                const owner = mgState.v[vi];
+                const cls = owner === "host" ? " p1" : owner === "guest" ? " p2" : "";
+                html += `<button type="button" class="dab-v${cls}" data-kind="v" data-idx="${vi}" ${!myTurn || owner ? "disabled" : ""}></button>`;
+              } else {
+                const bi = Math.floor(r / 2) * 3 + Math.floor(c / 2);
+                const owner = mgState.boxes[bi];
+                const cls = owner === "host" ? " p1" : owner === "guest" ? " p2" : "";
+                const label = owner === "host" ? esc(slots.host.name.slice(0, 2).toUpperCase()) : owner === "guest" ? esc((slots.guest.name || "C").slice(0, 2).toUpperCase()) : "";
+                html += `<div class="dab-box${cls}">${label}</div>`;
+              }
+            }
+          }
+          html += `</div></div>`;
+          box.innerHTML = html;
+          box.querySelectorAll(".dab-h, .dab-v").forEach((b) => {
+            b.onclick = () => applyMiniGameMove({ kind: b.dataset.kind, idx: Number(b.dataset.idx) }, playerId, true);
+          });
+        } else if (selectedGameType === "battleships") {
+          const myShips = myRole === "guest" ? mgState.guestShips : mgState.hostShips;
+          const myShots = myRole === "guest" ? mgState.guestShots : mgState.hostShots;
+          const oppShots = myRole === "guest" ? mgState.hostShots : mgState.guestShots;
+          const myHits = myShots.filter((x) => x === 2).length;
+          const oppHits = oppShots.filter((x) => x === 2).length;
+
+          const enemyCells = myShots.map((st, i) => {
+            const cls = st === 2 ? " hit" : st === 1 ? " miss" : "";
+            const txt = st === 2 ? "💥" : st === 1 ? "•" : "";
+            return `<button type="button" class="bs-cell${cls}" data-idx="${i}" ${!myTurn || st !== 0 ? "disabled" : ""}>${txt}</button>`;
+          }).join("");
+
+          const ownCells = myShips.map((hasShip, i) => {
+            const shot = oppShots[i];
+            const cls = shot === 2 ? " hit" : hasShip && !isSpec ? " ship" : shot === 1 ? " miss" : "";
+            const txt = shot === 2 ? "💥" : hasShip && !isSpec ? "🚢" : shot === 1 ? "•" : "";
+            return `<div class="bs-cell${cls}">${txt}</div>`;
+          }).join("");
+
+          box.innerHTML = `
+            <div class="mg-subbar"><span>Lovituri date: <strong>${myHits}/8</strong></span><span>Lovituri primite: <strong>${oppHits}/8</strong></span></div>
+            <div class="bs-grids">
+              <div class="bs-board-wrap">
+                <div class="bs-board-title">🎯 Flota adversarului</div>
+                <div class="bs-grid">${enemyCells}</div>
+              </div>
+              <div class="bs-board-wrap">
+                <div class="bs-board-title">🛡️ Flota ta</div>
+                <div class="bs-grid">${ownCells}</div>
+              </div>
+            </div>`;
+          box.querySelectorAll("button.bs-cell").forEach((b) => {
+            b.onclick = () => applyMiniGameMove({ idx: Number(b.dataset.idx) }, playerId, true);
+          });
+        } else if (selectedGameType === "memory") {
+          const hs = mgState.scores?.host || 0;
+          const gs = mgState.scores?.guest || 0;
+          box.innerHTML = `
+            <div class="mg-subbar"><span>${esc(slots.host.name)}: <strong>${hs}</strong></span><span>${esc(slots.guest.id ? slots.guest.name : "Coleg")}: <strong>${gs}</strong></span></div>
+            <div class="mem-grid">
+              ${mgState.deck.map((icon, i) => {
+                const isMatched = Boolean(mgState.matched[i]);
+                const isOpen = isMatched || mgState.flipped.includes(i);
+                const cls = isMatched ? " matched" : isOpen ? " open" : "";
+                return `<button type="button" class="mem-card${cls}" data-idx="${i}" ${!myTurn || isOpen || mgState.lock ? "disabled" : ""}>${isOpen ? icon : "?"}</button>`;
+              }).join("")}
+            </div>`;
+          box.querySelectorAll(".mem-card").forEach((b) => {
+            b.onclick = () => applyMiniGameMove({ idx: Number(b.dataset.idx) }, playerId, true);
+          });
+        }
+      }
+
+      // Game Actions
+      function resetRoundData() {
+        slots.host.secret = "";
+        slots.guest.secret = "";
+        slots.host.guesses = [];
+        slots.guest.guesses = [];
+        slots.host.ready = false;
+        slots.guest.ready = false;
+        starterSolved = false;
+        winner = null;
+        winnerShown = false;
+        secretVisible = false;
+        rematchVotes.clear();
+        pendingGuessActionId = "";
+        $("winner-banner").classList.add("hidden");
+        $("winner-banner").innerHTML = "";
+        guessPin.clear();
+        guessPin.clearCrossed(true);
+        guessPin.setDisabled(false);
+        if (selectedGameType !== "fp") initMiniGame(selectedGameType);
+      }
         }
       }
 
@@ -3823,10 +4710,19 @@
         roomOwnerName = getMyName();
         roomIsPrivate = priv;
         roomPassword = priv ? pass : "";
-        slots.host = { ...makeSlot(roomOwnerName), id: playerId };
+        slots.host = { ...makeSlot(roomOwnerName), id: playerId, ready: selectedGameType !== "fp" };
         starterId = playerId;
         currentTurnId = playerId;
         syncOwnerLabels();
+
+        if (selectedGameType !== "fp") {
+          initMiniGame(selectedGameType);
+          subRoom(roomId, () => pubHostMeta());
+          showScreen("game");
+          renderGame();
+          return;
+        }
+
         subRoom(roomId, () => pubHostMeta());
         $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""}`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
@@ -3839,6 +4735,7 @@
         if (isDeviceLockedOut) return;
         if (!connected) { $("lobby-hint").textContent = "Se conectează la rețea..."; return; }
         resetAll();
+        selectedGameType = GAMES_CATALOG.some((g) => g.id === r.gameType) ? r.gameType : "fp";
         gameMode = "online";
         myRole = "spectator";
         roomId = r.roomId;
@@ -3850,6 +4747,7 @@
         currentTurnId = starterId;
         slots.host = { ...makeSlot(roomOwnerName), id: r.hostId || "", ready: false };
         slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: false };
+        if (selectedGameType !== "fp") initMiniGame(selectedGameType);
         syncOwnerLabels();
         spectators.set(playerId, { name: getMyName(), ts: Date.now() });
         subRoom(roomId, () => pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }));
@@ -3870,7 +4768,18 @@
         roomOwnerName = "Robot 🤖";
         slots.host = { ...makeSlot(getMyName()), id: playerId, ready: true };
         slots.guest = { ...makeSlot("Robot 🤖"), id: "bot", ready: true };
+        starterId = playerId;
+        currentTurnId = playerId;
         syncOwnerLabels();
+
+        if (selectedGameType !== "fp") {
+          initMiniGame(selectedGameType);
+          showScreen("game");
+          sfx.ready();
+          renderGame();
+          return;
+        }
+
         $("setup-room-tag").textContent = roomLabel;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
         secretPin.clear();
@@ -4017,6 +4926,21 @@
         if (notify && gameMode === "online") pubRoom({ type: "rematch", round: roundNum });
         addChatMsg({ id: `sys_r_${roundNum}`, role: "system", text: `— Runda ${roundNum} —`, ts: Date.now() }, false);
         resetRoundData();
+
+        if (selectedGameType !== "fp") {
+          starterId = roundNum % 2 === 1 ? slots.host.id : (slots.guest.id || slots.host.id);
+          currentTurnId = starterId;
+          initMiniGame(selectedGameType);
+          if (myRole === "host") {
+            pubHostMeta();
+            sendMiniGameSync();
+          }
+          saveSession();
+          renderGame();
+          if (gameMode === "bot" && currentTurnId === "bot") scheduleBotMiniGameMove();
+          return;
+        }
+
         if (myRole === "spectator") {
           slots.host.ready = false;
           slots.guest.ready = false;
@@ -4078,9 +5002,13 @@
         updateInviteButtons();
         syncOwnerLabels();
         const isSpec = myRole === "spectator", dots = "•".repeat(codeLength);
+        const isFp = selectedGameType === "fp";
         const left = myRole === "guest" ? slots.guest : slots.host;
         const right = myRole === "guest" ? slots.host : slots.guest;
         if (myRole !== "spectator") left.name = getMyName();
+
+        $("fp-arena").classList.toggle("hidden", !isFp);
+        $("minigame-arena").classList.toggle("hidden", isFp);
 
         $("game-room-label").textContent = roundNum > 1 ? `${roomLabel} • Runda ${roundNum}` : roomLabel;
         renderSpecsBar();
@@ -4090,16 +5018,22 @@
         $("sb-my-wins").textContent = left.wins;
         $("sb-opp-name").textContent = right.id ? right.name : "Așteptăm...";
         $("sb-opp-wins").textContent = right.wins;
-        $("my-history-title").textContent = left.name;
-        $("opp-history-title").textContent = right.id ? right.name : "Coleg";
-        renderRows("my-history", "my-empty", "my-history-scroll", left.guesses);
-        renderRows("opp-history", "opp-empty", "opp-history-scroll", right.guesses);
+
+        if (isFp) {
+          $("my-history-title").textContent = left.name;
+          $("opp-history-title").textContent = right.id ? right.name : "Coleg";
+          renderRows("my-history", "my-empty", "my-history-scroll", left.guesses);
+          renderRows("opp-history", "opp-empty", "opp-history-scroll", right.guesses);
+        } else {
+          renderMiniGameBoard();
+        }
 
         const secEl = $("my-secret"), togBtn = $("btn-toggle-secret"), badge = $("turn-badge"), gCard = $("guess-card"), ban = $("winner-banner");
-        secEl.classList.toggle("spec-badge", isSpec);
+        secEl.classList.toggle("spec-badge", isSpec || !isFp);
         $("btn-rematch").classList.toggle("hidden", isSpec);
-        gCard.classList.toggle("hidden", isSpec);
+        gCard.classList.toggle("hidden", isSpec || !isFp);
         if (isSpec) { secEl.textContent = "👁️ Spectator"; togBtn.classList.add("hidden"); }
+        else if (!isFp) { secEl.textContent = `${getGameMeta().icon} ${getGameMeta().title}`; togBtn.classList.add("hidden"); }
         else { togBtn.classList.remove("hidden"); secEl.textContent = secretVisible ? left.secret : dots; }
 
         if (winner) {
@@ -4114,7 +5048,7 @@
             ban.classList.remove("hidden");
             if (winner === "draw" || winner === playerId) sfx.win();
             else sfx.lose();
-            const codes = isSpec ? ` (${left.secret || dots} / ${right.secret || dots})` : ` Codul era ${right.secret || dots}`;
+            const codes = !isFp ? "" : isSpec ? ` (${left.secret || dots} / ${right.secret || dots})` : ` Codul era ${right.secret || dots}`;
             const txt = winner === "draw" ? `Egalitate!${codes}` : winner === playerId ? `Ai câștigat, ${left.name}!${codes}` : winner === left.id ? `${left.name} a câștigat!${codes}` : `${right.name} a câștigat!${codes}`;
             if (winner === "draw" || winner === playerId) launchConfetti();
             ban.innerHTML = `<h3>${esc(txt)}</h3><div id="rematch-status-text" class="rematch-status"></div><div class="winner-actions">${isSpec ? "" : `<button id="ban-rematch" class="btn primary">Votează revanșa</button>`}<button id="ban-leave" class="btn secondary">← Înapoi la săli</button></div>`;
@@ -4127,6 +5061,15 @@
         winnerShown = false;
         ban.classList.add("hidden");
         guessPin.setDisabled(false);
+
+        if (!isFp) {
+          const activeName = currentTurnId === slots.host.id ? slots.host.name : slots.guest.name;
+          if (!right.id) { badge.className = "badge wait"; badge.textContent = "Așteptăm colegul..."; }
+          else if (isSpec) { badge.className = "badge turn"; badge.textContent = `Mută ${activeName || "..."}`; }
+          else if (currentTurnId === playerId) { badge.className = "badge turn"; badge.textContent = "Rândul tău!"; }
+          else { badge.className = "badge wait"; badge.textContent = gameMode === "bot" ? "Gândește Robotul..." : `Mută ${right.name}...`; }
+          return;
+        }
 
         if (isSpec) {
           const t = getTurnInfo();
@@ -4175,7 +5118,12 @@
       window.addEventListener("beforeunload", onUnload);
 
       if (!tryRestoreSavedSession()) {
-        showScreen("lobby");
+        const initGame = urlParams.get("game");
+        if (initGame && GAMES_CATALOG.some((g) => g.id === initGame)) {
+          selectGameFromHub(initGame);
+        } else {
+          showScreen("hub");
+        }
       }
 
       renderNetworkStatus();
@@ -4186,3 +5134,4 @@
   </script>
 </body>
 </html>
+```
