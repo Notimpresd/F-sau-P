@@ -26,7 +26,7 @@
       --r:20px; --spring:cubic-bezier(.34,1.56,.64,1);
       --shadow:0 10px 28px rgba(59,39,62,.06),0 2px 6px rgba(230,73,128,.07),inset 0 1px 0 rgba(255,255,255,.95);
     }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body {
       font-family:"Quicksand","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
       font-weight:700; color:var(--text); min-height:100vh; padding:48px 12px 172px; line-height:1.45; overflow-x:hidden;
@@ -83,7 +83,7 @@
     .p-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:130px; font-weight:800; }
     .p-tag { font-size:.69rem; font-weight:800; color:var(--muted); background:var(--soft); padding:2px 7px; border-radius:999px; white-space:nowrap; }
 
-    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); white-space:nowrap; }
+    .net-pill { font-size:.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--amber); color:var(--amber-t); border:1px solid var(--amber-b); white-space:nowrap; flex-shrink:0; }
     .net-pill.online { background:var(--mint); color:var(--mint-t); border-color:var(--mint-b); }
     button:focus-visible, input:focus-visible { outline:3px solid rgba(111,78,242,.35); outline-offset:2px; }
 
@@ -168,7 +168,9 @@
 
     /* Game HUD & Scoreboard */
     .top-hud { padding:9px 10px; background:linear-gradient(135deg,#fff,#fdf6fa 55%,#f6f2ff); display:flex; flex-direction:column; gap:7px; position:relative; }
-    .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; }
+    .hud-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; min-width:0; }
+    .hud-meta-left { display:flex; align-items:center; gap:6px; min-width:0; flex:1; overflow:hidden; }
+    .hud-meta-left .room-tag { overflow:hidden; text-overflow:ellipsis; }
     .sb-bar {
       display:flex; align-items:center; justify-content:center; gap:6px;
       background:var(--soft); border:1.5px solid var(--border); border-radius:13px; padding:5px 8px;
@@ -186,9 +188,9 @@
     .sb-sep { font-size:.78rem; font-weight:800; color:var(--muted); flex-shrink:0; }
     .sb-draws { font-size:.7rem; font-weight:800; color:var(--muted); background:#fff; border:1px solid var(--border); padding:1px 5px; border-radius:6px; flex-shrink:0; }
     .secret-pill, .hud-actions, .hud-social { display:flex; align-items:center; gap:4px; flex-shrink:0; }
-    .secret-mask { letter-spacing:2px; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 8px; border-radius:9px; font-size:.84rem; font-variant-numeric:tabular-nums; }
+    .secret-mask { letter-spacing:2px; font-weight:800; color:var(--pink-d); background:var(--pink-s); border:1px solid var(--border-s); padding:2px 8px; border-radius:9px; font-size:.84rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
     .secret-mask.spec-badge { letter-spacing:0; background:var(--sky); color:var(--sky-t); border-color:var(--sky-b); font-size:.75rem; }
-    .badge { padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px; }
+    .badge { flex:1; min-width:0; padding:4px 10px; border-radius:999px; font-size:.78rem; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .badge.turn { background:var(--mint); color:var(--mint-t); border:1.5px solid var(--mint-b); animation:softPulse 1.8s ease-in-out infinite; }
     .badge.wait { background:var(--lav-s); color:var(--lav); border:1.5px solid #d5c8fb; }
 
@@ -317,7 +319,9 @@
       .app-header h1 { font-size:1.18rem; }
       .card { margin-bottom:10px; border-radius:16px; }
       .sb-name { max-width:85px; font-size:.8rem; }
-      .badge { max-width:136px; font-size:.73rem; padding:4px 8px; }
+      .badge { font-size:.76rem; padding:4px 8px; }
+      .secret-mask { padding:2px 6px; font-size:.78rem; letter-spacing:1.5px; }
+      .btn-react { padding:0 6px; font-size:.82rem; }
       .pin-group.compact .pin-box { width:42px; height:44px; font-size:1.34rem; }
       .pin-group.compact.many .pin-box { width:35px; height:40px; font-size:1.2rem; }
       .numpad-key { height:39px; font-size:1.1rem; }
@@ -333,7 +337,7 @@
     @keyframes confettiFall { to{transform:translateY(105vh) rotate(540deg);opacity:0} }
     @keyframes reactFloat {
       0%{opacity:0;transform:translate(-50%,16px) scale(.6)} 15%{opacity:1;transform:translate(-50%,0) scale(1.08)}
-      28%{transform:translate(-50%,-4px) scale(1)} 80%{opacity:1;transform:translate(-50%,-34px) scale(1)} 100%{opacity:0;transform:translate(-50%,-56px) scale(.92)}
+      28%{opacity:1;transform:translate(-50%,-4px) scale(1)} 80%{opacity:1;transform:translate(-50%,-34px) scale(1)} 100%{opacity:0;transform:translate(-50%,-56px) scale(.92)}
     }
   </style>
 </head>
@@ -451,7 +455,10 @@
       <div id="winner-banner" class="winner-banner hidden"></div>
       <div class="card top-hud stagger-1">
         <div class="hud-row">
-          <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
+          <div class="hud-meta-left">
+            <span id="game-room-label" class="room-tag">Sala • 4c • R1</span>
+            <span id="game-net-pill" class="net-pill hidden" aria-live="polite">Se conectează...</span>
+          </div>
           <div class="hud-actions">
             <button id="btn-game-invite" class="btn-icon hidden" type="button" title="Copiază link de invitație">🔗</button>
             <button id="btn-rematch" class="btn-icon" type="button" title="Votează revanșa">↻</button>
@@ -472,7 +479,6 @@
         </div>
         <div class="hud-row">
           <div class="secret-pill"><strong id="my-secret" class="secret-mask">••••</strong><button id="btn-toggle-secret" class="btn-icon" type="button" title="Arată / Ascunde codul">👁️</button></div>
-          <span id="game-net-pill" class="net-pill hidden" aria-live="polite">Se conectează...</span>
           <span id="turn-badge" class="badge wait">Așteptăm colegul...</span>
           <div class="hud-social">
             <button id="btn-chat" class="btn-react chat-btn" type="button" title="Chat în sală">💬<span id="chat-badge" class="chat-badge hidden">0</span></button>
@@ -521,7 +527,6 @@
       const safeRole = (r) => ["host", "guest", "spectator", "system"].includes(r) ? r : "host";
       const fmtTime = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
-      // Single account / single active session per device
       let deviceId = sGet(localStorage, "fsp_dev_id");
       if (!deviceId || !/^d_[a-z0-9]{6,20}$/i.test(deviceId)) {
         deviceId = "d_" + Math.random().toString(36).slice(2, 12);
@@ -603,7 +608,6 @@
         }
       });
 
-      // Sound effects
       let soundEnabled = sGet(localStorage, "fsp_sound") !== "0";
       let audioContext = null;
 
@@ -783,8 +787,6 @@
 
       const clearSession = () => sDel(localStorage, SESS_KEY);
 
-      // Persist the local player's complete state so an accidental refresh/reopen
-      // can resume the same room. Secrets remain in this browser's localStorage only.
       function saveSession() {
         if (gameMode !== "online" || !roomId || isDeviceLockedOut) return;
         try {
@@ -886,7 +888,6 @@
         else if (name === "game" && !isSpec) { guessPin.restoreCrossed(); }
       }
 
-      // Live typing indicators
       function renderTypingIndicator(elementId, typingMap) {
         const el = $(elementId);
         if (!el) return;
@@ -945,7 +946,6 @@
         typingStopTimers[scope] = setTimeout(() => stopTyping(scope), TYPING_IDLE_MS);
       }
 
-      // Lobby Global Chat
       function addLobbyChatMsg(m) {
         if (!m?.id || !m?.text || seenLobbyChat.has(m.id)) return;
         seenLobbyChat.add(m.id);
@@ -982,7 +982,6 @@
         if (connected) client?.publish(`${PREFIX}/lobby_chat`, JSON.stringify(m), { qos: 0 });
       });
 
-      // Room Chat & Reactions
       function updateChatBadge() {
         $("btn-chat").classList.toggle("active", chatOpen);
         const b = $("chat-badge");
@@ -1068,7 +1067,6 @@
       on("btn-react", "click", (e) => { e.stopPropagation(); const w = $("reaction-picker").classList.toggle("hidden"); if (!w && chatOpen) setChatOpen(false); });
       document.addEventListener("click", (e) => { if (!e.target.closest("#reaction-picker,#btn-react")) $("reaction-picker").classList.add("hidden"); });
 
-      // Side Widget for Online Players (view-only)
       function openSideOnlineWidget() {
         renderOnlinePlayers();
         $("online-side-widget")?.classList.remove("hidden");
@@ -1101,7 +1099,6 @@
         enterOnlineRoom(r);
       });
 
-      // PIN Controller + Numpad
       function createPin(boxId, padId, hintId, ph, onEnter, opts = {}) {
         const group = $(boxId), pad = $(padId), hint = $(hintId);
         let boxes = [], len = 4, idx = 0, nativeKb = false, disabled = false;
@@ -1248,7 +1245,6 @@
         setTimeout(() => l.innerHTML = "", 4500);
       }
 
-      // MQTT & Presence
       const PREFIX = "fsp_kawaii_v12", BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
       const FAST_ROOM_TYPES = new Set(["chat", "typing", "react", "spec_ping", "spec_leave", "guess_ack", "rematch_vote"]);
       let client = null, bIdx = 0, connected = false, subTopic = "", retryTimer = null;
@@ -1449,9 +1445,6 @@
           if (topic.startsWith(`${PREFIX}/presence/`)) {
             const pid = topic.slice(`${PREFIX}/presence/`.length);
             if (!raw) {
-              // Presence can disappear during a Wi-Fi switch, refresh or broker reconnect.
-              // Do not delete the room here: only its host's retained room tombstone or
-              // an expired room heartbeat may remove it.
               onlinePlayers.delete(pid);
               renderRooms();
             } else try { onlinePlayers.set(pid, JSON.parse(raw)); } catch {}
@@ -1586,7 +1579,6 @@
         });
       }
 
-      // Room Sync & Messages
       function sendSync(reply = false) {
         if (isDeviceLockedOut || gameMode !== "online" || myRole === "spectator" || !isValidCode(mySlot().secret, codeLength)) return;
         pubRoom({ type: "state_sync", reply, round: roundNum, digits: codeLength, starterId, currentTurnId: computeExpectedTurnId() || currentTurnId, starterSolved, winner, draws, host: cloneSlot(slots.host), guest: cloneSlot(slots.guest), chatHistory: chatMessages.slice(-25) });
@@ -1805,7 +1797,6 @@
         }
       }
 
-      // Game Actions
       function resetRoundData() {
         slots.host.secret = ""; slots.guest.secret = ""; slots.host.guesses = []; slots.guest.guesses = [];
         slots.host.ready = false; slots.guest.ready = false;
@@ -2094,9 +2085,6 @@
       on("btn-toggle-secret", "click", () => { if (myRole !== "spectator") { secretVisible = !secretVisible; $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength); } });
 
       const onUnload = () => {
-        // Do not publish a room tombstone on pagehide: browsers fire this for
-        // refreshes, mobile tab suspension and navigation as well as real exits.
-        // MQTT Last Will handles presence; the room heartbeat expires stale rooms.
         if (!isDeviceLockedOut) saveSession();
       };
       window.addEventListener("pagehide", onUnload);
