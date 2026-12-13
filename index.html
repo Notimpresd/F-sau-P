@@ -730,7 +730,7 @@
       const typingStopTimers = { room: null, lobby: null };
       const typingLocalActive = { room: false, lobby: false };
       const TYPING_IDLE_MS = 1700, TYPING_REFRESH_MS = 850, TYPING_TTL_MS = 4300;
-      const SESS_KEY = "fsp_sess_v6";
+      const SESS_KEY = "fsp_sess_v7";
 
       const getCrossStorageKey = () => {
         const key = roomId || gameMode || "default";
@@ -782,6 +782,60 @@
       }
 
       const clearSession = () => sDel(localStorage, SESS_KEY);
+
+      // Persist the local player's complete state so an accidental refresh/reopen
+      // can resume the same room. Secrets remain in this browser's localStorage only.
+      function saveSession() {
+        if (gameMode !== "online" || !roomId || isDeviceLockedOut) return;
+        try {
+          const snapshot = {
+            version: 1, savedAt: Date.now(), gameMode, activeScreen, myRole, roomId, roomLabel,
+            roomIsPrivate, roomPassword, codeLength, roundNum, starterId, currentTurnId,
+            starterSolved, winner, draws, winnerShown, specSynced,
+            slots, chatMessages: chatMessages.slice(-25)
+          };
+          sSet(localStorage, SESS_KEY, JSON.stringify(snapshot));
+        } catch (err) { console.warn("Nu am putut salva sesiunea locală.", err); }
+      }
+
+      function restoreSession() {
+        let d;
+        try { d = JSON.parse(sGet(localStorage, SESS_KEY) || "null"); } catch { d = null; }
+        if (!d || d.version !== 1 || d.gameMode !== "online" || !/^room_[a-f0-9]{12,40}$/i.test(d.roomId || "") ||
+            !["host", "guest", "spectator"].includes(d.myRole) ||
+            !["setup", "game"].includes(d.activeScreen) ||
+            Date.now() - Number(d.savedAt || 0) > 24 * 60 * 60 * 1000) return false;
+        try {
+          gameMode = "online"; activeScreen = "lobby"; myRole = d.myRole;
+          roomId = d.roomId; roomLabel = String(d.roomLabel || "Sala").slice(0, 40);
+          roomIsPrivate = Boolean(d.roomIsPrivate); roomPassword = String(d.roomPassword || "");
+          roundNum = Math.max(1, Number(d.roundNum) || 1); starterId = d.starterId || "";
+          currentTurnId = d.currentTurnId || ""; starterSolved = Boolean(d.starterSolved);
+          winner = d.winner || null; draws = Math.max(0, Number(d.draws) || 0);
+          winnerShown = Boolean(d.winnerShown); specSynced = Boolean(d.specSynced);
+          applyDigits(d.codeLength || 4);
+          const validSlot = (x, fallback) => ({
+            ...makeSlot(String(x?.name || fallback).slice(0, 18)),
+            id: String(x?.id || ""), secret: /^\d{3,6}$/.test(String(x?.secret || "")) ? String(x.secret) : "",
+            wins: Math.max(0, Number(x?.wins) || 0),
+            guesses: Array.isArray(x?.guesses) ? x.guesses.slice(-500) : [],
+            ready: Boolean(x?.ready && /^\d{3,6}$/.test(String(x?.secret || "")))
+          });
+          slots = { host: validSlot(d.slots?.host, "Gazdă"), guest: validSlot(d.slots?.guest, "Coleg") };
+          chatMessages = Array.isArray(d.chatMessages) ? d.chatMessages.slice(-25) : [];
+          subTopic = `${PREFIX}/room/${roomId}`;
+          showScreen(d.activeScreen);
+          if (d.activeScreen === "setup") {
+            $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre • R${roundNum}`;
+            $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
+            if (isValidCode(mySlot().secret, codeLength)) secretPin.setVal(mySlot().secret);
+          } else renderGame();
+          return true;
+        } catch (err) {
+          console.warn("Sesiunea salvată nu a putut fi restaurată.", err);
+          clearSession(); return false;
+        }
+      }
 
       function areBothPlayersReady() {
         const h = slots.host, g = slots.guest;
@@ -1266,12 +1320,24 @@
       }
 
       function subRoom(rid, cb) {
+        if (!rid) return;
         const next = `${PREFIX}/room/${rid}`;
-        if (client && subTopic && subTopic !== next) client.unsubscribe(subTopic);
+        if (client && subTopic && subTopic !== next) {
+          try { client.unsubscribe(subTopic); } catch {}
+        }
         subTopic = next;
-        if (client && connected && !isDeviceLockedOut) client.subscribe(next, { qos: 1 }, () => cb?.());
+        if (client && connected && !isDeviceLockedOut) {
+          const c = client;
+          c.subscribe(next, { qos: 1 }, (err) => {
+            if (!err && c === client && subTopic === next && connected && !isDeviceLockedOut) cb?.();
+          });
+        }
       }
-      function unsubRoom() { clearInterval(retryTimer); retryTimer = null; if (client && subTopic) client.unsubscribe(subTopic); subTopic = ""; }
+      function unsubRoom() {
+        clearInterval(retryTimer); retryTimer = null;
+        const old = subTopic; subTopic = "";
+        if (client && old) { try { client.unsubscribe(old); } catch {} }
+      }
 
       function startRetry(fn, ms = 750, max = 999, onFail = null) {
         clearInterval(retryTimer);
@@ -1286,7 +1352,8 @@
       function connectMqtt() {
         if (isDeviceLockedOut) return;
         if (typeof mqtt === "undefined") { $("net-pill").textContent = "Offline"; return; }
-        if (client && !client.disconnected) return;
+        if (client && !client.disconnected && !client.disconnecting) return;
+        if (client) { try { client.end(true); } catch {} client = null; }
         const generation = ++mqttGeneration;
         connected = false;
         $("net-pill").classList.remove("online"); $("net-pill").textContent = "Se conectează...";
@@ -1314,16 +1381,20 @@
             publishPresence();
             if (subTopic && gameMode === "online" && roomId) {
               subRoom(roomId, () => {
-                if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: !specSynced });
+                saveSession();
+                if (myRole === "spectator") pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true });
                 else if (isValidCode(mySlot().secret, codeLength)) {
                   if (myRole === "host") pubHostMeta();
                   if (!oppSlot().ready || !isValidCode(oppSlot().secret, codeLength)) sendHandShake();
-                  else startRetry(() => sendSync(true), 650, 4);
+                  else { sendSync(false); startRetry(() => sendSync(false), 900, 3); }
                 } else {
                   pubRoom({ type: "sync_request" });
                 }
               });
-            } else discover();
+            } else {
+              discover();
+              if (gameMode === "online" && myRole === "host" && roomId) pubHostMeta();
+            }
             renderRooms(); renderOnlinePlayers();
           });
         });
@@ -1378,8 +1449,10 @@
           if (topic.startsWith(`${PREFIX}/presence/`)) {
             const pid = topic.slice(`${PREFIX}/presence/`.length);
             if (!raw) {
+              // Presence can disappear during a Wi-Fi switch, refresh or broker reconnect.
+              // Do not delete the room here: only its host's retained room tombstone or
+              // an expired room heartbeat may remove it.
               onlinePlayers.delete(pid);
-              for (const [rid, r] of lobbyRooms) if (r.hostId === pid) { lobbyRooms.delete(rid); if (activeScreen === "lobby") pubLobby(rid, null); }
               renderRooms();
             } else try { onlinePlayers.set(pid, JSON.parse(raw)); } catch {}
             renderOnlinePlayers(); return;
@@ -1394,7 +1467,10 @@
             } catch {}
             renderRooms(); return;
           }
-          if (topic === subTopic && raw) try { const m = JSON.parse(raw); if (m.senderId !== playerId) onRoomMsg(m); } catch {}
+          if (topic === subTopic && raw) try {
+            const m = JSON.parse(raw);
+            if (m.senderId !== playerId) { onRoomMsg(m); saveSession(); }
+          } catch {}
         });
       }
 
@@ -1412,6 +1488,7 @@
         const now = Date.now();
         if (connected && now - lastPresenceAt >= 5000) publishPresence();
         if (gameMode === "online" && activeScreen !== "lobby") {
+          saveSession();
           if (myRole === "host" && now - lastHostMetaAt >= 3000) pubHostMeta();
           if (myRole === "spectator" && activeScreen === "game") {
             spectators.set(playerId, { name: getMyName(), ts: Date.now() });
@@ -1466,7 +1543,7 @@
         subRoom(roomId, () => pubRoom({ type: "sync_request" }));
         $("setup-room-tag").textContent = `${roomLabel} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Intri contra ${slots.host.name} (${codeLength} cifre)`;
-        showScreen("setup"); secretPin.focusFirst();
+        showScreen("setup"); secretPin.focusFirst(); saveSession();
       }
 
       function requestJoinRoom(r) {
@@ -1757,7 +1834,7 @@
         subRoom(roomId, () => pubHostMeta());
         $("setup-room-tag").textContent = `${roomLabel}${roomIsPrivate ? " 🔒" : ""} • ${codeLength} cifre`;
         $("setup-subtitle").textContent = `Alege numărul tău secret (${codeLength} cifre)`;
-        secretPin.clear(); showScreen("setup"); secretPin.focusFirst();
+        secretPin.clear(); showScreen("setup"); secretPin.focusFirst(); saveSession();
       }
 
       function joinAsSpectator(r) {
@@ -1769,11 +1846,12 @@
         slots.guest = { ...makeSlot(r.guestName || "Coleg"), id: r.guestId || "", ready: false };
         spectators.set(playerId, { name: getMyName(), ts: Date.now() });
         subRoom(roomId, () => pubRoom({ type: "spec_ping", name: getMyName(), requestSync: true }));
-        setChatOpen(true); showScreen("game"); renderGame();
+        setChatOpen(true); showScreen("game"); renderGame(); saveSession();
       }
 
       function startBotGame() {
         if (isDeviceLockedOut) return;
+        clearSession();
         resetAll(); applyDigits(preferredDigits); setChatOpen(false);
         gameMode = "bot"; myRole = "host"; roomId = "bot"; roomLabel = "Vs Robot";
         slots.host = { ...makeSlot(getMyName()), id: playerId, ready: true };
@@ -1790,6 +1868,7 @@
         const keepOpp = { ...oppSlot() };
         resetRoundData();
         mySlot().id = playerId; mySlot().name = getMyName(); mySlot().secret = chosen; mySlot().ready = true;
+        saveSession();
         if (gameMode === "bot") {
           slots.guest.secret = randomCode(codeLength); slots.guest.ready = true;
           botPool = [];
@@ -1812,7 +1891,7 @@
           if (!oppSlot().ready) sendHandShake();
           else pubRoom({ type: "ready_ack", round: roundNum, starterId, currentTurnId, name: getMyName(), sec: encodeCode(chosen) });
         });
-        showScreen("game"); guessPin.restoreCrossed(); sfx.ready(); renderGame();
+        showScreen("game"); guessPin.restoreCrossed(); sfx.ready(); renderGame(); saveSession();
       }
 
       function voteRematch() {
@@ -1929,7 +2008,8 @@
           if (myRole === "host") pubLobby(old, null);
           unsubRoom();
         }
-        resetAll(); gameMode = "online"; myRole = "host"; roomId = ""; setChatOpen(false); applyDigits(preferredDigits); showScreen("lobby");
+        resetAll(); gameMode = "online"; myRole = "host"; roomId = ""; clearSession(); setChatOpen(false); applyDigits(preferredDigits); showScreen("lobby");
+        if (connected) { publishPresence(); discover(); }
       }
 
       function renderRows(tbId, empId, rows) {
@@ -2014,24 +2094,19 @@
       on("btn-toggle-secret", "click", () => { if (myRole !== "spectator") { secretVisible = !secretVisible; $("my-secret").textContent = secretVisible ? mySlot().secret : "•".repeat(codeLength); } });
 
       const onUnload = () => {
-        const cur = readDeviceLock();
-        if (cur?.ownerTab === tabInstanceId) sDel(localStorage, DEVICE_LOCK_KEY);
-        if (!isDeviceLockedOut) {
-          clearSession();
-          if (gameMode === "online" && myRole === "host" && roomId) pubLobby(roomId, null);
-          publishPresence(true);
-        }
+        // Do not publish a room tombstone on pagehide: browsers fire this for
+        // refreshes, mobile tab suspension and navigation as well as real exits.
+        // MQTT Last Will handles presence; the room heartbeat expires stale rooms.
+        if (!isDeviceLockedOut) saveSession();
       };
       window.addEventListener("pagehide", onUnload);
       window.addEventListener("beforeunload", onUnload);
 
-      clearSession();
-      showScreen("lobby");
+      const hadRestorableSession = restoreSession();
+      if (!hadRestorableSession) showScreen("lobby");
 
       renderNetworkStatus();
-      if (enforceSingleDeviceSession()) {
-        connectMqtt();
-      }
+      if (enforceSingleDeviceSession()) connectMqtt();
     })();
   </script>
 </body>
